@@ -1,10 +1,46 @@
 # Doksana çalışma kuralları
 
-- Ürün adı Doksana, depo `oonacitarhan/doksana`.
-- Kullanıcının isteğiyle her tamamlanan adım doğrulanır, odaklı ve açıklayıcı bir commit yapılır, GitHub’a gönderilir. Tamamlanmış adımları biriktirme.
-- Arayüz, yeni proje belgeleri ve kullanıcı iletişimi Türkçe olmalı. Teknik adları ve kanonik yabancı isimleri koru.
-- Kabul edilmiş ürün kararları ve henüz öneri olan teknik/ürün tercihleri `docs/UYGULAMA_PLANI.md` içinde ayrı tutulur. Yeni kullanıcı yanıtı önce bu kaydı günceller.
-- Mevcut aşama uygulama planının incelenmesidir; plan önerisini uygulama geliştirme veya ücretli servis satın alma yetkisi olarak yorumlama.
-- `research/soru_havuzu_35.json` inceleme havuzudur. Boş nadirlik/puan alanlarını ölçülmüş veri gibi doldurma veya yayıma hazır kabul etme.
-- `LONGSHOTS_WEBSITE_ANALYSIS.md` ve `research/longshots_evidence_index.json` ilk araştırma temelidir. Gözlem, kamuya açık frontend bulgusu ve bilinmeyen sunucu davranışını ayrı tut.
-- Kimlik bilgisi, özel ortam dosyası, bağımlılık klasörü veya yerel ajan ayarı commit etme.
+## Proje ve karar kaynakları
+
+- Ürün Doksana; depo `oonacitarhan/doksana`.
+- Arayüz, yeni belgeler, commit açıklamaları ve kullanıcı iletişimi Türkçe olmalı. Teknik adları, kanonik yabancı isimleri ve mevcut referans araştırmasının dilini koru.
+- Kabul edilmiş ürün kararlarının ana kaydı [uygulama planının 1. bölümü](docs/UYGULAMA_PLANI.md); açık tercihler 18. bölümde. Yeni kullanıcı yanıtı bu kayıtları ve etkilediği açıklamaları günceller. Kullanıcının en yeni açık talimatı eski belgeye üstün gelir.
+- [ADR 0001](docs/decisions/0001-tam-yigin-onerisi.md) hâlâ öneridir. React/Vite, Hono/Workers ve Supabase seçimi kabul edilmiş sayılmaz. Teknoloji kesinleşmeden bu seçeneği kalıcı uygulama bağımlılığına dönüştürme.
+- Kullanıcı planı inceliyor. Bu aşamadaki yetki belge/çalışma kuralları güncellemesi ve beceri araştırmasıdır. Kullanıcı uygulamaya geçme talimatı verince bu aşama kaydını güncelle; eski kaydı yeni bir onay engeline dönüştürme.
+- Belirsiz ürün davranışını veya bütçe/servis tercihini varsayma. Kararı gerektiren noktayı sor; yanıttan bağımsız yetkili işi sürdür. Daha önce verilmiş kararı yeniden onaya sunma.
+
+## Korunacak oyun ve içerik kuralları
+
+- Erkek futbolu: Süper Lig, kulüplerinin Avrupa maçları, Türk futbolcuların yurt dışı kariyerleri ve Türkiye millî takımı. Vatandaşlık veya millî temsil kapsamını isim/kökenden çıkarma; planın K10–K13 sınırlarını uygula.
+- Günlük 5 soru, soru başına 30 saniye; her yeni soruyu oyuncu başlatır. Yanlış cevap sonrası kalan sürede tekrar denenebilir. Her doğru cevap kesin gol olur.
+- Nadirlik önceden belirlenir; kademeler 20/40/60/80/100 puandır. Nadirlik değişikliği gelecek yayınlara uygulanır; canlı kullanıcı oranı günlük puanı değiştirmez. En nadir cevap üst köşeye gider.
+- Gün `Europe/Istanbul` ile belirlenir. Resmî tur 00.00’da kapanır; bitmeyen sorular 0 puandır. Türkçe/ASCII yazımlar kabul edilir; fiziksel ölçüler metrik tutulur.
+- Günde tek resmî tur; yenileme veya cihaz değişimi yeni süre vermez. Google ile giriş cihazlar arası devam ve arşiv sağlar; misafir günlük oyun açıktır. Arşiv tekrarları sınırsızdır ve resmî sonucu değiştirmez.
+- Kamu sıralaması Google hesabı ve seçilmiş takma ad gerektirir; eşit puan aynı sırayı paylaşır. Hesapta aynı günün resmî turu varsa misafir turuyla değiştirilmez veya birleştirilmez.
+- İçerik hatasında herkes için aynı düzeltme uygulanır: süre içinde kaydedilmiş gönderimlerden düzeltilmiş kümeye göre ilk geçerli cevap sayılır. Eski sonuç ve düzeltme gerekçesi korunur. Saklama süresini açık Ö08 kararı yerine varsayma.
+- İlk sürümde Google dışında giriş, reklam ve ödeme ekleme. Günlük sıralama, paylaşılabilir sonuç görseli ve içerik yönetimi kabul edilmiş kapsamdadır.
+- Başlangıç hedefi 100 günlük aktif oyuncu; ilk ay altyapı bütçesi alan adı hariç 1.000–2.000 TL. Yeni sürekli servis veya plan artışında güncel toplam maliyeti görünür tut; ücretsiz kotayı sınırsız kapasite olarak sunma.
+
+## Kanıt ve güvenlik
+
+- [35 soruluk JSON](research/soru_havuzu_35.json) inceleme verisidir. Boş puan/nadirlik alanlarını ölçülmüş veri gibi doldurma veya içeriği yayıma hazır kabul etme.
+- Her soru için tarih/kapsam sınırı, geçerli cevapların tamamı, kaynak ve alias çakışma kontrolü gerekir. Kadro, ilk 11, maç içi gol ve seri penaltıyı ayrı tut. Soru/cevap değişirse Markdown ve JSON karşılıklarını birlikte güncelle.
+- İlk referanslar `LONGSHOTS_WEBSITE_ANALYSIS.md` ve `research/longshots_evidence_index.json`. Gözlem, kamuya açık frontend bulgusu ve bilinmeyen sunucu davranışını ayır; özgün olmayan tasarım/varlıkları kopyalama.
+- Uygulama geliştirilirken resmî süre, cevap ve puanın otoritesi sunucudur. Kimlik/sahiplik denetimi, atomik yazma ve yinelenen istekte tek etki korunmalı; cevap anahtarı veya ayrıcalıklı anahtar tarayıcı paketine girmemeli.
+- Kimlik bilgisi, token, özel ortam dosyası, bağımlılık klasörü veya yerel ajan ayarı commit etme. Hassas istek gövdelerini loglama. Gerekli veri saklama/silme tercihlerini kabul edilmiş kararlarla eşleştir.
+
+## Küçük adımlar, doğrulama ve GitHub
+
+- Kullanıcının isteğiyle her tamamlanan mantıksal adım: değişiklik → uygun doğrulama → odaklı commit → GitHub push. Push sonucunu kontrol et; başarısızsa gönderilmiş gibi raporlama.
+- Uygulama kodu için kısa ömürlü dal açılıyorsa `codex/` önekini kullan. İlgisiz düzenlemeleri aynı adıma ekleme; kullanıcının değişikliklerini silme.
+- Test/build komutlarını mevcut proje yapılandırmasından öğren; henüz uygulama iskeleti yokken varmış gibi `npm test` veya başarılı build raporlama.
+- Süre, normalleştirme, puanlama, yetki veya eşzamanlılık değişikliğinde davranışı kanıtlayan testler kullan. Belge/statik içerik değişikliğinde gerekli tutarlılık ve bağlantı kontrolleri yeterlidir.
+- Tamamlamadan önce diff’i incele, gizli bilgi ve yanlışlıkla eklenmiş dosya kontrolü yap. Uygulama kodu birleşmeden önce doğruluk, sadelik, mimari, güvenlik ve performans incelemesi yap. Raporunda ne değiştiğini, nasıl doğrulandığını ve kalan belirsizliği açıkla.
+
+## Beceri kullanımı
+
+- [Beceri rehberi](docs/BECERI_REHBERI.md) mevcut becerileri, koşullu ek adayları ve kullanım aşamalarını listeler. Liste, kurulum veya sağlayıcı erişimi kanıtı değildir; yeni oturumda gerçek kullanılabilirliği kontrol et.
+- İlgili beceriyi kullanmadan önce `SKILL.md` dosyasını oku; yalnız görevle ilgili becerileri uygula. Kullanıcının açık talimatları beceri yönergelerine üstün gelir.
+- Belge/karar kaydında `documentation-and-adrs`; çok dosyalı uygulamada `incremental-implementation`; davranış değişikliğinde `test-driven-development`; Git işlemlerinde `git-workflow-and-versioning` kullan.
+- PostgreSQL şemasında `postgresql-table-design`; kimlik, kullanıcı girdisi ve veri erişiminde `security-and-hardening`; kod incelemesinde `code-review-and-quality` kullan.
+- “Beceri bul” talebini otomatik global kurulum sayma. Uzak becerinin içeriğini ve gereksinimlerini incele; aday ile kurulmuş/çağrılabilir beceriyi ayrı belirt. Yeni hizmet, ücret veya erişim yetkisini beceri önerisiyle varsayma.
