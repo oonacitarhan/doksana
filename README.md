@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 3. adımı tamamlandı: içerik şeması ve inceleme önizlemesi hazır.** React/Vite arayüzü ve Hono/Workers API’si birlikte çalışır. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; oyun mantığı ve giriş sonraki adımlarda geliştirilecek.
+**Planın 4. adımı tamamlandı: tek soruluk uçtan uca deneme hazır.** Misafir oturumu, sunucunun belirlediği 30 saniye, atomik cevap işlemi ve sonuç ekranı gerçek PostgreSQL/PostgREST bağlantısıyla çalışır. Deneme içeriği sentetiktir; resmî günlük sonuç üretmez. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; günlük beşli ve Google girişi sonraki adımlarda geliştirilecek.
 
 ## Yerel çalışma
 
@@ -17,8 +17,10 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 
 | Komut | İşlev |
 | --- | --- |
+| `npm run dev:game` | Docker ile geçici PostgreSQL/PostgREST ve oynanabilir sentetik deneme |
 | `npm run dev` | Arayüz ve API, aynı yerel adreste; kaynak değişiklikleri canlı yenilenir |
-| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, API testleri, istemci ve Worker derlemesi |
+| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 9 hızlı test, istemci ve Worker derlemesi |
+| `npm run test:db` | 31 gerçek PostgreSQL ve HTTP/RPC bütünleşme testi; Docker gerekir |
 | `npm run build` | `dist/client` ve `dist/worker` üretim çıktıları |
 | `npm run preview` | Önceden derlenmiş uygulamayı `http://127.0.0.1:4173/` adresinde çalıştırır |
 | `npm audit` | Tüm bağımlılıklar; geliştirme araçlarının bulguları da görünür |
@@ -26,9 +28,15 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 
 `src/` tarayıcıya giden arayüz, `worker/` sunucu API’sidir. Araştırma JSON’u istemciye aktarılmaz. Cloudflare Vite eklentisi yerelde gerçek Workers çalışma ortamını kullanır; `/api` ve `/api/*` yönlendirmeleri SPA HTML geri dönüşüne düşmez. [Resmî kurulum kaynağı](https://developers.cloudflare.com/workers/vite-plugin/tutorial/).
 
-GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run check` ve yüksek/kritik bağımlılık bulgusu kontrolü çalıştırır. Dağıtım yapmaz. `.npmrc` bağımlılık kurulum betiklerini kapatır; bu iskelet platforma özel optional paketlerle betiksiz kurulup doğrulandı. Yeni bağımlılıklar için bu korumayı kaldırmadan betik gereksinimi ayrıca incelenir. Gizli değerler `.env*` / `.dev.vars*` içinde kalır ve Git’e girmez.
+GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run check`, `npm run test:db`, içerik inceleme raporu ve yüksek/kritik bağımlılık bulgusu kontrolü çalıştırır. Dağıtım yapmaz. `.npmrc` bağımlılık kurulum betiklerini kapatır; bu iskelet platforma özel optional paketlerle betiksiz kurulup doğrulandı. Yeni bağımlılıklar için bu korumayı kaldırmadan betik gereksinimi ayrıca incelenir. Gizli değerler `.env*` / `.dev.vars*` içinde kalır ve Git’e girmez.
 
 5 Kasım 2026 denetiminde üretim bağımlılıklarında bulgu yoktur. Geliştirme zincirindeki `minimatch@10.2.6`, [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) nedeniyle toplam 10 orta seviye kayıt üretir. Saldırı, dışarıdan sağlanan glob desenini gerektirir; mevcut lint/TypeScript desenleri depoda sabittir ve paket üretim çalışma yoluna girmez. Üst bağımlılıklar henüz düzeltilmiş ana sürümü seçmediği için zorlayıcı ana sürüm override/downgrade uygulanmadı. **Yeniden inceleme:** 12 Kasım 2026 veya ilk bağımlılık güncellemesi/genel yayın öncesi, hangisi önceyse. Bu tarih otomatik görev oluşturmaz.
+
+## Tek soruluk deneme
+
+Çalışan Docker ile `npm run dev:game` komutunu kullan. `http://127.0.0.1:5173/` adresinde soruyu başlat, cevap yaz ve sonucu gör. Yenileme yeni süre vermez; yanlış cevap kalan sürede yeniden denenebilir. Süre ve puanı DB belirler. Araştırmadaki 35 soru bu denemeye yayımlanmaz.
+
+Komut geçici test DB’si oluşturur; `Ctrl+C` yalnız bu oturumun kaynaklarını kapatır. Yeniden başlatma yeni bir sentetik ortamdır. Ayrıcalıklı anahtarlar yalnız sunucuda ve Git dışında üretilir; hesap veya bulut hizmeti gerekmez. Ağ, çerez, API ve doğrulama sınırları [tek soruluk tur rehberinde](docs/TEK_SORULUK_TUR.md).
 
 ## Kaynaklı içeriği yerelde inceleme
 
@@ -53,4 +61,4 @@ Araştırma tarihi: **5 Kasım 2026**. Referansın tasarımı ve varlıkları Do
 
 ## Çalışma biçimi
 
-Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 3. adım tamamlandı. Sıradaki dilim 4. adım: tek soruluk uçtan uca tur; güncel sınırlar geliştirme devrinde kayıtlı.
+Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 4. adım tamamlandı. Sıradaki dilim 5. adım: günlük beşli; güncel sınırlar geliştirme devrinde kayıtlı.

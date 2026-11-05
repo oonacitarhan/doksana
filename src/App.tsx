@@ -1,3 +1,5 @@
+import Game from './Game'
+
 export default function App() {
   return (
     <main className="stadium">
@@ -36,10 +38,7 @@ export default function App() {
           <p><strong>500</strong><span>en yüksek puan</span></p>
         </div>
 
-        <div className="notice">
-          <span className="badge">YAKINDA SAHADA</span>
-          <p>İlk düdük için hazırlanıyoruz. Günlük oyun henüz açılmadı.</p>
-        </div>
+        <Game />
       </section>
 
       <footer>Türk futbolundan beş soru. <span>Her gün yeni bir maç.</span></footer>

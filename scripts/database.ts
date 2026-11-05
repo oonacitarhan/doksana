@@ -12,20 +12,23 @@ function docker(args: string[], input?: string) {
 }
 
 /** Yalnız bu süreç için ağsız, geçici PostgreSQL; mevcut DB'lere bağlanmaz. */
-export async function createDatabase() {
+export async function createDatabase(network = 'none', manageSignals = true, password?: string) {
   const name = `doksana-content-${process.pid}-${Date.now()}`
-  docker(['run', '--detach', '--rm', '--name', name, '--network', 'none',
+  const auth = password ? ['--env', `POSTGRES_PASSWORD=${password}`, '--env', 'POSTGRES_HOST_AUTH_METHOD=scram-sha-256',
+    '--env', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256'] : ['--env', 'POSTGRES_HOST_AUTH_METHOD=trust']
+  docker(['run', '--detach', '--rm', '--name', name, '--network', network,
     '--user', 'postgres', '--read-only', '--cap-drop', 'ALL',
     '--security-opt', 'no-new-privileges', '--pids-limit', '128', '--memory', '512m',
     '--tmpfs', '/var/lib/postgresql/data:rw,mode=1777',
     '--tmpfs', '/var/run/postgresql:rw,mode=1777', '--tmpfs', '/tmp:rw,mode=1777',
     '--env', 'PGDATA=/var/lib/postgresql/data/pgdata',
-    '--env', 'POSTGRES_HOST_AUTH_METHOD=trust', image])
+    ...auth, image])
 
-  const sql = (input: string) => docker(['exec', '-i', name, 'psql', '-X', '-q', '-A', '-t',
+  const credentials = password ? ['-e', `PGPASSWORD=${password}`] : []
+  const sql = (input: string) => docker(['exec', '-i', ...credentials, name, 'psql', '-X', '-q', '-A', '-t',
     '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'], input)
   const sqlAsync = (input: string, applicationName: string) => new Promise<string>((resolve, reject) => {
-    const child = spawn('docker', ['exec', '-i', '-e', `PGAPPNAME=${applicationName}`, name,
+    const child = spawn('docker', ['exec', '-i', ...credentials, '-e', `PGAPPNAME=${applicationName}`, name,
       'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'])
     let stdout = ''; let stderr = ''
     child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk })
@@ -42,7 +45,7 @@ export async function createDatabase() {
     process.off('SIGINT', onSignal).off('SIGTERM', onSignal)
     docker(['stop', '--time', '2', name])
   }
-  process.once('SIGINT', onSignal).once('SIGTERM', onSignal)
+  if (manageSignals) process.once('SIGINT', onSignal).once('SIGTERM', onSignal)
   try {
     let ready = false
     // İmajın initdb sırasında açtığı geçici sunucu yalnız socket dinler.
@@ -51,9 +54,11 @@ export async function createDatabase() {
       try { sql('select 1;'); ready = true; break } catch { await setTimeout(100) }
     }
     if (!ready) throw new Error('Yerel PostgreSQL başlatılamadı.')
+    // Supabase'de bulunan API rolleri; burada yalnız PostgreSQL yetkileri sınanır.
+    sql('create role anon nologin; create role authenticated nologin; create role service_role nologin;')
     const migrations = readdirSync('supabase/migrations').filter((file) => file.endsWith('.sql')).sort()
     for (const file of migrations) sql(readFileSync(`supabase/migrations/${file}`, 'utf8'))
-    return { sql, sqlAsync, close }
+    return { name, sql, sqlAsync, close }
   } catch (error) {
     close()
     throw error
