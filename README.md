@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 5. adımı tamamlandı: günlük beşli hazır.** İstanbul gününe bağlı sabit beş soru, misafir başına tek resmî tur, soru başına sunucu denetimli 30 saniye ve 500 puanlık toplam gerçek PostgreSQL/PostgREST bağlantısıyla çalışır. Yerel içerik sentetiktir ve kamu sıralamasına yazılmaz; gerçek içerik yayını henüz yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; penaltı deneyimi ve Google girişi sonraki adımlarda geliştirilecek.
+**Planın 6. adımı tamamlandı: penaltı deneyimi hazır.** Sunucu sonucunu izleyen SVG/CSS sahnesi, beş gol bölgesi, maç sonu haritası, mobil cevap alanı ve azaltılmış hareket seçimi eklendi. İstanbul gününe bağlı sabit beş soru, misafir başına tek resmî tur, soru başına sunucu denetimli 30 saniye ve 500 puanlık toplam gerçek PostgreSQL/PostgREST bağlantısıyla çalışır. Yerel içerik sentetiktir ve kamu sıralamasına yazılmaz; gerçek içerik yayını henüz yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; Google girişi sonraki adımda geliştirilecek.
 
 ## Yerel çalışma
 
@@ -19,7 +19,7 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 | --- | --- |
 | `npm run dev:game` | Docker ile geçici PostgreSQL/PostgREST ve oynanabilir sentetik beşli |
 | `npm run dev` | Arayüz ve API, aynı yerel adreste; kaynak değişiklikleri canlı yenilenir |
-| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 13 hızlı test, istemci ve Worker derlemesi |
+| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 21 hızlı test, istemci ve Worker derlemesi |
 | `npm run test:db` | 48 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
 | `npm run build` | `dist/client` ve `dist/worker` üretim çıktıları |
 | `npm run preview` | Önceden derlenmiş uygulamayı `http://127.0.0.1:4173/` adresinde çalıştırır |
@@ -37,6 +37,8 @@ GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run che
 Çalışan Docker ile `npm run dev:game` komutunu kullan. `http://127.0.0.1:5173/` adresinde beş soruyu ayrı ayrı başlat, cevap yaz ve 500 üzerinden toplamı gör. Yenileme yeni süre vermez; yanlış cevap kalan sürede yeniden denenebilir. Süre ve puanı DB belirler; İstanbul 00.00’da bitmemiş sorular 0 olur. Araştırmadaki 35 soru bu denemeye yayımlanmaz.
 
 Komut geçici test DB’si oluşturur; `Ctrl+C` yalnız bu oturumun kaynaklarını kapatır. Yeniden başlatma yeni bir sentetik ortamdır. Ayrıcalıklı anahtarlar yalnız sunucuda ve Git dışında üretilir; hesap veya bulut hizmeti gerekmez. Ağ, çerez, API ve doğrulama sınırları [günlük beşli rehberinde](docs/GUNLUK_BESLI.md).
+
+Sahne kaydedilmiş golün kademesini ve yönünü gösterir; animasyon sonraki soruyu veya puanı bekletmez. Hareket seçimi sistem ayarına uyar veya azaltılabilir. Maç sonu haritasında aynı hedefe gelen goller birlikte numaralanır. Mobil ve erişilebilirlik doğrulama sınırları [penaltı deneyimi rehberinde](docs/PENALTI_DENEYIMI.md).
 
 ## Kaynaklı içeriği yerelde inceleme
 
@@ -61,4 +63,4 @@ Araştırma tarihi: **5 Kasım 2026**. Referansın tasarımı ve varlıkları Do
 
 ## Çalışma biçimi
 
-Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 5. adım tamamlandı. Sıradaki dilim 6. adım: penaltı deneyimi; güncel sınırlar geliştirme devrinde kayıtlı.
+Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 6. adım tamamlandı. Sıradaki dilim 7. adım: Google ve senkronizasyon; güncel sınırlar geliştirme devrinde kayıtlı.

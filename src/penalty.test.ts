@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest'
+import type { GameState, QuestionState } from '../shared/game'
+import { goalTarget, goalGroups, penaltyView } from './penalty'
+
+const ready = (position: number): QuestionState => ({ position, status: 'ready', prompt: null, scope_note: null,
+  started_at: null, deadline: null, points: 0, revision: 0, answer: null, tier: null, side: null })
+const active: QuestionState = { ...ready(1), status: 'active', prompt: 'Sentetik', scope_note: 'Deneme',
+  started_at: '2026-11-06T10:00:00Z', deadline: '2026-11-06T10:00:30Z', revision: 1 }
+function round(questions: QuestionState[]): GameState {
+  return { id: '00000000-0000-4000-8000-000000000001', mode: 'official', is_demo: true,
+    publication_id: '00000000-0000-4000-8000-000000000002', publication_revision: 1, scoring_version: 'v1',
+    play_date: '2026-11-06', opens_at: '2026-11-05T21:00:00Z', closes_at: '2026-11-06T21:00:00Z',
+    server_now: '2026-11-06T10:00:01Z', status: 'in_progress', total_points: 0, completed_at: null,
+    revision: 1, questions }
+}
+
+describe('Sunucu sonucundan penaltı görünümü', () => {
+  it('her kademeyi kale içinde tutar; nadirlik arttıkça merkezden üst köşeye ilerler', () => {
+    const left = [1, 2, 3, 4, 5].map((tier) => goalTarget(tier, 'left'))
+    expect(left.every((target) => target.x > 88 && target.x < 320 && target.y > 52 && target.y < 234)).toBe(true)
+    expect(left.slice(1).every((target, index) => target.x < left[index].x && target.y < left[index].y)).toBe(true)
+    expect(left[4]).toMatchObject({ label: 'Doksana', x: 104, y: 68 })
+    for (const [index, target] of left.entries()) {
+      const right = goalTarget(index + 1, 'right')
+      expect(right.x + target.x).toBe(640)
+      expect(right.y).toBe(target.y)
+    }
+  })
+
+  it('her doğruda sunucunun kademesini ve tarafını gol olarak gösterir', () => {
+    for (const tier of [1, 2, 3, 4, 5]) for (const side of ['left', 'right'] as const) {
+      const goal: QuestionState = { ...active, status: 'goal', answer: 'Sentetik oyuncu', tier, side, points: tier * 20, revision: 2 }
+      const view = penaltyView(round([goal, ready(2), ready(3), ready(4), ready(5)]))
+      expect(view.kind).toBe('goal')
+      expect(view.target).toEqual(goalTarget(tier, side))
+      expect(view.description).toContain(`${tier * 20} puan`)
+    }
+  })
+
+  it('eski yanlış geri bildirimi ve belirsiz ağ yanıtı kaydedilmiş golü değiştiremez', () => {
+    const goal: QuestionState = { ...active, status: 'goal', answer: 'Sentetik oyuncu', tier: 5, side: 'right', points: 100, revision: 3 }
+    const state = round([goal, ready(2)])
+    const previous = { roundId: state.id, position: 1, revision: 2, outcome: 'wrong' as const, requestId: 'eski' }
+    expect(penaltyView(state, { feedback: previous, uncertain: true, submitting: true }).kind).toBe('goal')
+    expect(penaltyView(structuredClone(state)).key).toBe(penaltyView(state).key)
+  })
+
+  it('yanlış ve belirsiz gönderimi yalnız ait olduğu aktif soruda gösterir', () => {
+    const state = round([{ ...active, revision: 2 }, ready(2)])
+    const feedback = { roundId: state.id, position: 1, revision: 2, outcome: 'wrong' as const, requestId: 'bir' }
+    expect(penaltyView(state, { feedback }).kind).toBe('wrong')
+    expect(penaltyView(state, { feedback: { ...feedback, outcome: 'ambiguous' } }).kind).toBe('ambiguous')
+    expect(penaltyView(state, { feedback: { ...feedback, roundId: 'baska' } }).kind).toBe('active')
+    expect(penaltyView(state, { feedback: { ...feedback, revision: 1 } }).kind).toBe('active')
+    expect(penaltyView(round([{ ...active, position: 2 }]), { feedback }).kind).toBe('active')
+  })
+
+  it('bekleyen veya ağda belirsiz gönderimi gol ilan etmez; yalnız DB kapanışı süre doldu olur', () => {
+    const state = round([active, ready(2)])
+    expect(penaltyView(state, { submitting: true }).kind).toBe('pending')
+    expect(penaltyView(state, { uncertain: true }).kind).toBe('unconfirmed')
+    const expired = { ...active, status: 'expired' as const, revision: 2 }
+    expect(penaltyView(round([expired, ready(2)]), { submitting: true }).kind).toBe('expired')
+    expect(penaltyView(round([ready(1), ready(2)])).kind).toBe('ready')
+  })
+
+  it('sonuç haritasında aynı hedefe giden iki vuruşun numaralarını korur; bekleyen/sıfır soruya gol çizmez', () => {
+    const goal: QuestionState = { ...active, status: 'goal', answer: 'Sentetik oyuncu', tier: 5, side: 'left', points: 100 }
+    const groups = goalGroups([goal, { ...goal, position: 2 }, { ...active, position: 3, status: 'expired' }, ready(4), ready(5)])
+    expect(groups).toHaveLength(1)
+    expect(groups[0].positions).toEqual([1, 2])
+    expect(groups[0].target).toEqual(goalTarget(5, 'left'))
+  })
+})

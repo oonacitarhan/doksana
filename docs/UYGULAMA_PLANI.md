@@ -626,7 +626,7 @@ Bu plan kabul edilmiştir; kullanıcı 5 Kasım 2026’da 2. adımdan uygulamaya
 | 3 — Şema ve kaynaklı içerik | Migration, varlık/alias, sürümlü soru/cevap, inceleme içe aktarma | Tamamlandı; gerçek PostgreSQL testleri, 35 sorunun yerel önizlemesi ve eksik içerikle yayın engeli doğrulandı |
 | 4 — Tek soruluk uçtan uca tur | Misafir kimliği, sunucu zamanlayıcı, cevap RPC, basit sonuç | Tamamlandı; gerçek PostgreSQL/PostgREST ile yanlış→doğru, süre sonu, yenileme, yanıt kaybı/tekrar ve eşzamanlı istekte tek sonuç doğrulandı; sentetik prototip, resmî günlük tur değil |
 | 5 — Günlük beşli | İstanbul günü, yayın sürümü, beş soru, 500 puan toplam | Tamamlandı; İstanbul yayınına bağlı tek resmî tur, beş soru ve 500 toplam; gece yarısı, yeni gün ve iki sekme testleri geçti. Yerel içerik sentetik; gerçek yayın henüz yok |
-| 6 — Penaltı deneyimi | Beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş | Her doğru gol; animasyon sonucu değiştirmiyor; azaltılmış hareket modu |
+| 6 — Penaltı deneyimi | Beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş | Tamamlandı; sunucu sonucuna bağlı beş hedef ve maç sonu haritası, yanlış/süre doldu görünümleri, mobil form ve azaltılmış hareket doğrulandı. Gerçek telefon klavye kontrolü beta öncesinde yapılmalı |
 | 7 — Google ve senkronizasyon | OAuth, sunucu çerezleri, guest claim, hesap sayfası | İki cihazda aynı soru/son zaman; başka oyuncunun turuna erişim yok |
 | 8 — Arşiv | Hesapla erişim, sınırsız ayrı antrenman turları | Gelecek gün kapalı; tekrar günlük puanı değiştirmiyor |
 | 9 — Sıralama ve paylaşım | Günlük liste, eşitlik kuralı, Türkçe PNG/metin | Resmî sonuçtan tek güncelleme; e-posta/cevap sızıntısı yok |

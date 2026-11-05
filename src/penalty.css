@@ -1,0 +1,55 @@
+.penalty-scene,.shot-map { margin:0; min-width:0; }
+.scene-svg,.shot-map svg { display:block; width:100%; height:auto; border-radius:12px; }
+.shot-caption { text-align:center; padding:14px 8px 4px; }
+.shot-number { color:#b0c1ce; font-size:10px; font-weight:700; letter-spacing:2px; }
+.shot-verdict { color:#f3f4f6; font-size:27px; font-weight:900; margin:7px 0 0; letter-spacing:-.5px; }
+.shot-description { color:#b0c1ce; font-size:13px; margin:4px 0 8px; }
+.scene-goal .shot-verdict { color:#ffd166; }
+.scene-wrong .shot-verdict,.scene-expired .shot-verdict { color:#e0b3b8; }
+.shot-ball { transform:translate(var(--ball-x),var(--ball-y)) scale(var(--ball-scale)); }
+.scene-goal .shot-ball,.scene-wrong .shot-ball { animation:penalty-flight .6s cubic-bezier(.18,.65,.34,1) both; }
+.scene-wrong .shot-ball { opacity:.55; }
+.scene-expired .shot-ball { opacity:.3; }
+.keeper { transform-origin:320px 220px; }
+.scene-goal .keeper { transform:translateX(var(--dive-x)) rotate(var(--dive-angle)); animation:keeper-dive .55s ease-out both; }
+.shot-map { margin:16px 0; }
+.shot-map figcaption { color:#b0c1ce; font-size:12px; margin-top:8px; }
+.penalty-play { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:26px; align-items:start; }
+.question-controls { min-width:0; }
+.motion-control { display:flex; gap:10px; align-items:center; justify-content:flex-end; color:#b0c1ce; font-size:12px; margin:0 0 12px; }
+.motion-control select { font:inherit; color:#f3f4f6; background:#0b1420; border:1px solid #718598; border-radius:6px; padding:8px; min-height:40px; }
+.motion-control select:focus-visible { outline:3px solid #53d6f4; outline-offset:3px; }
+.tier-legend { margin-top:18px; font-size:12px; color:#b0c1ce; }
+.tier-legend ol { display:flex; list-style:none; padding:0; gap:8px; flex-wrap:wrap; }
+.tier-legend li { border:1px solid #536577; padding:8px; border-radius:6px; }
+.tier-legend strong { color:#ffd166; }
+.game-panel .answer-form { position:sticky; bottom:0; background:#101f2d; padding:8px 0; grid-template-columns:minmax(0,1fr) auto; }
+.answer-form label,.answer-form .game-score { grid-column:1/-1; }
+.answer-form .game-score { padding:0; font-size:15px; }
+.answer-form button { min-width:64px; }
+.answer-form input[aria-invalid="true"] { border-color:#e0b3b8; }
+@keyframes penalty-flight {
+  from { transform:translate(320px,300px) scale(1); }
+  60% { transform:translate(var(--arc-x),var(--arc-y)) scale(.8); }
+  to { transform:translate(var(--ball-x),var(--ball-y)) scale(var(--ball-scale)); }
+}
+@keyframes keeper-dive {
+  from { transform:translateX(0) rotate(0); }
+  to { transform:translateX(var(--dive-x)) rotate(var(--dive-angle)); }
+}
+[data-motion="reduced"] .shot-ball,[data-motion="reduced"] .keeper { animation:none; }
+@media (prefers-reduced-motion:reduce) {
+  .shot-ball,.keeper { animation:none !important; }
+}
+@media (max-width:640px) {
+  .penalty-play { grid-template-columns:1fr; gap:14px; }
+  .scene-svg { max-height:190px; }
+  .shot-caption { padding:8px 0 0; }
+  .shot-verdict { font-size:24px; }
+  .scene-active .shot-description,.scene-pending .shot-description { display:none; }
+  .game-panel:focus-within .scene-svg { max-height:135px; }
+  .answer-form { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+}
+@media (max-height:560px) and (max-width:640px) {
+  .game-panel:focus-within .scene-svg { max-height:95px; }
+}
