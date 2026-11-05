@@ -50,7 +50,9 @@ ${databasePassword}
 \\.
       do $$ begin execute format('alter role doksana_authenticator password %L',
         (select value from local_credential)); end $$; commit;`)
-    db.sql(readFileSync('tests/fixtures/prototype.sql', 'utf8'))
+    for (const file of ['prototype', 'daily-content', 'daily-schedule']) {
+      db.sql(readFileSync(`tests/fixtures/${file}.sql`, 'utf8'))
+    }
     const secret = randomBytes(48).toString('hex')
     const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')
     const payload = Buffer.from(JSON.stringify({ role: 'service_role', exp: Math.floor(Date.now() / 1000) + 86400 })).toString('base64url')

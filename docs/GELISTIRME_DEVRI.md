@@ -1,14 +1,14 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–4. adımları tamamlandı; sırada günlük beşli var.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–5. adımları tamamlandı; sırada penaltı deneyimi var.
 
 ## Mevcut durum
 
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
-- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda misafir oturumu, tek soruluk atomik DB işlemleri, gerçek HTTP/RPC bağlantısı ve basit sonuç ekranı tamamlandı. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adımın çalışma dalı `codex/tek-soruluk-tur`.
+- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adımın çalışma dalı `codex/gunluk-besli`.
 
 ## Okuma sırası
 
@@ -52,7 +52,7 @@
 
 ## Tamamlanan 4. adım: tek soruluk uçtan uca tur
 
-- `npm run dev:game`: oturuma özel geçici PostgreSQL + PostgREST + Vite/Worker. Sentetik DEMO-01 kadrosu; hiçbir araştırma sorusuna puan atanmadı. Yenileme süreyi/sonucu korur; ortam yeniden başlatılırsa yeni test DB’si oluşur.
+- 4. adımda `npm run dev:game`: oturuma özel geçici PostgreSQL + PostgREST + Vite/Worker. Sentetik DEMO-01 kadrosu; hiçbir araştırma sorusuna puan atanmadı. Yenileme süreyi/sonucu korur; ortam yeniden başlatılırsa yeni test DB’si oluşur.
 - Misafir için HttpOnly/SameSite=Strict çerez; DB’de yalnız SHA-256 özeti. Üretim varsayılanı Secure/`__Host-`; HTTP istisnası açık yerel bayrak ve loopback ile sınırlı. Sahiplik RPC’de denetlenir, ayrıcalıklı anahtar tarayıcıya gitmez.
 - DB satır kilidinden sonra güncel saat alınır. Yanlış cevap tekrar denenir; belirsiz alias tam ad ister. İlk doğru kesin gol, süre sonu 0; gün kapanışı pencereyi kısaltır. Aynı istek tekrarı ve eşzamanlı doğru cevap ikinci etki üretmez.
 - Doğrulama: 31 gerçek DB/HTTP testi ve 9 hızlı test; lint/tür/build. DB’nin golü yazmasından sonra yanıtın kaybolması, tekrar isteği, iki bağlantıda kilit beklemesi ve kesin son zaman sınandı. `>=` karşılaştırması geçici olarak `>` yapıldığında sınır testi beklenen biçimde başarısız oldu; özgün kod geri yüklendi.
@@ -60,9 +60,20 @@
 - Gönderimlerin 30 günlük silme fonksiyonu hazır; zamanlanmış görev 11. aşamada bağlanmalı. Supabase yönetilen ağ geçidi/Auth ve üretim dağıtımı doğrulanmadı. Bulut kaynağı, gerçek hesap veya resmî sonuç yok. [Ayrıntılı rehber](TEK_SORULUK_TUR.md).
 - Geri alma: yalnız geçici yerel test verisi var; kod commit’leri geri alınabilir. Kalıcı DB’ye migration uygulanmadı.
 
+## Tamamlanan 5. adım: günlük beşli
+
+- Yayın bir İstanbul gününe ve beş farklı yayımlanmış soru sürümüne bağlıdır. Tam beşli yayın kapısı, yayımdan sonra gün/sıra/sürüm kilidi ve yayın–düzenleme yarışının iki yönlü testleri var.
+- Misafir/günlük yayın başına tek resmî tur; tek aktif soru. Her soru oyuncunun isteğiyle başlar. Yenileme ve iki sekme yeni süre vermez; eski sorunun cevabı yeni soruya uygulanmaz. Doğru/yanlış/alias kuralları ve sunucu saati otoritesi korunur.
+- İstanbul 00.00’da kalan soruların hakkı biter; ilk ilgili RPC bunları 0 ile kayda geçirir. Yeni günün turu açılırken eski yarım tur da kesinleşir. Beş sonuçtan türetilen `official_results` özeti tek kez oluşur; toplam 0–500.
+- `npm run dev:game` artık beş sentetik soru ve dün/bugün/yarın yayınlarıyla çalışır. `is_demo=true` yerel sonuçlar kamu sıralamasına yazılmaz. Araştırmadaki 35 soru/nadirlik alanı değişmedi. Ortam kapanınca test DB’si silinir; yeniden başlatma yeni denemedir.
+- Güncel yollar: `/api/gun/bugun`, `/api/turlar`, konumlu soru başlat/bitir ve sahiplik denetimli sonuç. Başlamamış soruların metni/cevabı kapalı; tarayıcıya yalnız izin verilen alanlar gider. Tek soruluk yolların yerini bu sözleşme aldı.
+- Doğrulama: 48 gerçek PostgreSQL/HTTP/migration testi ve 13 hızlı test; lint/tür/build. Yayın, iki sekme, 500 puanlık tek sonuç, yanıt kaybı/tekrar, kilit sonrası saat, gece yarısı/yeni gün ve 30 günlük silme sınandı. `>=` → `>` mutasyonu sınır testini başarısız kıldı ve geri yüklendi. Önceki şemada kaydedilmiş prototip golünün migration sonrası korunması ayrıca sınandı.
+- Gerçek tarayıcıda beş gol/500 puan, yenilemede aynı sonuç, ikinci sekmede aynı soru/süre ve eski sekme cevabının sonraki soruya geçmemesi; 360 px ekranda sürenin 0 ile bitip yeni soruyu bekletmesi doğrulandı. Konsol hatası ve yatay taşma görülmedi.
+- Şimdiki kimlik misafir oturumudur; çerez silerek yeni misafir açmayı engelleme veya Google senkronizasyonu iddiası yok. Yönetilen Supabase/Auth, üretim yükü ve gerçek yayın henüz doğrulanmadı. Saklama/silme zamanlaması 11. aşamada genel yayından önce bağlanmalı. [Rehber](GUNLUK_BESLI.md), [ADR 0002](decisions/0002-gunluk-yayin-ve-resmi-tur.md).
+
 ## Sıradaki uygulama işi
 
-Planın **0–4. adımları tamamlandı**. Kullanıcının devam talimatıyla **5. adım: günlük beşli** uygulanacak: İstanbul günü, yayın sürümü, beş soru, 500 puan toplam ve gün/oyuncu için tek resmî tur. Gece yarısı ve iki sekme testleri gereklidir. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru.
+Planın **0–5. adımları tamamlandı**. Kullanıcının devam talimatıyla **6. adım: penaltı deneyimi** uygulanacak: beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş ve azaltılmış hareket modu. Her doğru gol olmalı; animasyon sunucudaki sonucu değiştiremez. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru.
 
 Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
@@ -76,4 +87,4 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 4. adımı tamamlandı; 5. adım olan günlük beşliden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 5. adımı tamamlandı; 6. adım olan penaltı deneyiminden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.

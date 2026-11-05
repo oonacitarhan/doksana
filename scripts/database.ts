@@ -12,7 +12,7 @@ function docker(args: string[], input?: string) {
 }
 
 /** Yalnız bu süreç için ağsız, geçici PostgreSQL; mevcut DB'lere bağlanmaz. */
-export async function createDatabase(network = 'none', manageSignals = true, password?: string) {
+export async function createDatabase(network = 'none', manageSignals = true, password?: string, throughMigration?: string) {
   const name = `doksana-content-${process.pid}-${Date.now()}`
   const auth = password ? ['--env', `POSTGRES_PASSWORD=${password}`, '--env', 'POSTGRES_HOST_AUTH_METHOD=scram-sha-256',
     '--env', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256'] : ['--env', 'POSTGRES_HOST_AUTH_METHOD=trust']
@@ -56,7 +56,8 @@ export async function createDatabase(network = 'none', manageSignals = true, pas
     if (!ready) throw new Error('Yerel PostgreSQL başlatılamadı.')
     // Supabase'de bulunan API rolleri; burada yalnız PostgreSQL yetkileri sınanır.
     sql('create role anon nologin; create role authenticated nologin; create role service_role nologin;')
-    const migrations = readdirSync('supabase/migrations').filter((file) => file.endsWith('.sql')).sort()
+    const migrations = readdirSync('supabase/migrations')
+      .filter((file) => file.endsWith('.sql') && (!throughMigration || file <= throughMigration)).sort()
     for (const file of migrations) sql(readFileSync(`supabase/migrations/${file}`, 'utf8'))
     return { name, sql, sqlAsync, close }
   } catch (error) {

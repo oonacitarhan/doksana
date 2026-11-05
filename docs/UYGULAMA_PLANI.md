@@ -625,7 +625,7 @@ Bu plan kabul edilmiştir; kullanıcı 5 Kasım 2026’da 2. adımdan uygulamaya
 | 2 — İskelet ve yerel çalışma | React/TS/Vite, Hono Worker, Türkçe başlangıç ekranı, CI | Tamamlandı; tek komutla yerel çalışma, lint/tür/test/build ve sağlık uç noktası doğrulandı; ayrıntılar geliştirme devrinde |
 | 3 — Şema ve kaynaklı içerik | Migration, varlık/alias, sürümlü soru/cevap, inceleme içe aktarma | Tamamlandı; gerçek PostgreSQL testleri, 35 sorunun yerel önizlemesi ve eksik içerikle yayın engeli doğrulandı |
 | 4 — Tek soruluk uçtan uca tur | Misafir kimliği, sunucu zamanlayıcı, cevap RPC, basit sonuç | Tamamlandı; gerçek PostgreSQL/PostgREST ile yanlış→doğru, süre sonu, yenileme, yanıt kaybı/tekrar ve eşzamanlı istekte tek sonuç doğrulandı; sentetik prototip, resmî günlük tur değil |
-| 5 — Günlük beşli | İstanbul günü, yayın sürümü, beş soru, 500 puan toplam | Bir gün/oyuncu için tek resmî tur; gece yarısı ve iki sekme testleri |
+| 5 — Günlük beşli | İstanbul günü, yayın sürümü, beş soru, 500 puan toplam | Tamamlandı; İstanbul yayınına bağlı tek resmî tur, beş soru ve 500 toplam; gece yarısı, yeni gün ve iki sekme testleri geçti. Yerel içerik sentetik; gerçek yayın henüz yok |
 | 6 — Penaltı deneyimi | Beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş | Her doğru gol; animasyon sonucu değiştirmiyor; azaltılmış hareket modu |
 | 7 — Google ve senkronizasyon | OAuth, sunucu çerezleri, guest claim, hesap sayfası | İki cihazda aynı soru/son zaman; başka oyuncunun turuna erişim yok |
 | 8 — Arşiv | Hesapla erişim, sınırsız ayrı antrenman turları | Gelecek gün kapalı; tekrar günlük puanı değiştirmiyor |
