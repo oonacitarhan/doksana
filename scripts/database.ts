@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
 
@@ -23,17 +23,37 @@ export async function createDatabase() {
     '--env', 'POSTGRES_HOST_AUTH_METHOD=trust', image])
 
   const sql = (input: string) => docker(['exec', '-i', name, 'psql', '-X', '-q', '-A', '-t',
-    '-v', 'ON_ERROR_STOP=1', '-U', 'postgres'], input)
-  const close = () => { docker(['stop', '--time', '2', name]) }
+    '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'], input)
+  const sqlAsync = (input: string, applicationName: string) => new Promise<string>((resolve, reject) => {
+    const child = spawn('docker', ['exec', '-i', '-e', `PGAPPNAME=${applicationName}`, name,
+      'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'])
+    let stdout = ''; let stderr = ''
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk })
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk })
+    child.on('error', reject)
+    child.on('close', (code) => { if (code === 0) resolve(stdout.trim()); else reject(new Error(stderr)) })
+    child.stdin.end(input)
+  })
+  let closed = false
+  const onSignal = () => { close(); process.exit(130) }
+  const close = () => {
+    if (closed) return
+    closed = true
+    process.off('SIGINT', onSignal).off('SIGTERM', onSignal)
+    docker(['stop', '--time', '2', name])
+  }
+  process.once('SIGINT', onSignal).once('SIGTERM', onSignal)
   try {
     let ready = false
+    // İmajın initdb sırasında açtığı geçici sunucu yalnız socket dinler.
+    // TCP kontrolü, migration'ın asıl sunucu başlamadan çalışmasını önler.
     for (let attempt = 0; attempt < 100; attempt++) {
       try { sql('select 1;'); ready = true; break } catch { await setTimeout(100) }
     }
     if (!ready) throw new Error('Yerel PostgreSQL başlatılamadı.')
     const migrations = readdirSync('supabase/migrations').filter((file) => file.endsWith('.sql')).sort()
     for (const file of migrations) sql(readFileSync(`supabase/migrations/${file}`, 'utf8'))
-    return { sql, close }
+    return { sql, sqlAsync, close }
   } catch (error) {
     close()
     throw error

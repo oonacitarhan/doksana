@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createDatabase } from '../../scripts/database'
+import { setTimeout } from 'node:timers/promises'
 
 let db: Awaited<ReturnType<typeof createDatabase>>
 beforeAll(async () => { db = await createDatabase() })
@@ -29,6 +30,14 @@ update doksana_content.question_versions set scope_reviewed = true, answers_revi
   aliases_reviewed = true, evidence_reviewed = true;`
 
 const publish = `update doksana_content.question_versions set status = 'published';`
+
+async function waitForWriter() {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    if (db.sql("select count(*) from pg_stat_activity where application_name = 'doksana_writer' and wait_event = 'PgSleep';") === '1') return
+    await setTimeout(25)
+  }
+  throw new Error('Yazarın kilit aldığı gözlenemedi.')
+}
 
 describe('İçerik migration ve yayın kapısı', () => {
   it('Türkçe, ASCII ve birleşik nokta yazımlarını aynı DB kuralıyla eşler', () => {
@@ -89,5 +98,44 @@ describe('İçerik migration ve yayın kapısı', () => {
       grant usage on schema doksana_content to doksana_test_anon;
       grant select on doksana_content.answers to doksana_test_anon;
       set local role doksana_test_anon; select count(*) from doksana_content.answers; rollback;`)).toBe('0')
+  })
+
+  it('belirsiz kısa yazımı editör kararıyla saklar; iki cevaptan birini sessizce kabul etmez', () => {
+    expect(db.sql(`begin; ${fixture} ${reviewed}
+      insert into doksana_content.entities (id, kind, canonical_name)
+      values ('10000000-0000-0000-0000-000000000002', 'futbolcu', 'İlhan Diğer');
+      insert into doksana_content.answers (id, question_version_id, entity_id, display_name, rarity_tier,
+        rarity_rationale, rarity_confidence, goal_side)
+      values ('30000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001',
+        '10000000-0000-0000-0000-000000000002', 'İlhan Diğer', 5, 'Sentetik', 'low', 'right');
+      insert into doksana_content.answer_spellings (question_version_id, answer_id, spelling, kind, approved)
+      select question_version_id, id, display_name, 'canonical', true from doksana_content.answers
+        where display_name = 'İlhan Diğer';
+      insert into doksana_content.answer_evidence (question_version_id, answer_id, evidence_id)
+      select question_version_id, id, '40000000-0000-0000-0000-000000000001' from doksana_content.answers
+        where display_name = 'İlhan Diğer';
+      insert into doksana_content.answer_spellings (question_version_id, answer_id, spelling, kind, ambiguous)
+      select question_version_id, id, 'İlhan', 'alias', true from doksana_content.answers;
+      ${publish}
+      select count(*) from doksana_content.answer_spellings where normalized_key = 'ilhan' and approved;
+      rollback;`)).toBe('0')
+  })
+
+  it('yayın eşzamanlı cevap değişikliğini bekler ve son geçerli içerikle denetlenir', async () => {
+    db.sql(`truncate doksana_content.questions, doksana_content.entities cascade; ${fixture} ${reviewed}`)
+    const writer = db.sqlAsync('begin; update doksana_content.answers set rarity_tier = 4; select pg_sleep(1.5); commit;', 'doksana_writer')
+    await waitForWriter()
+    const publishing = expect(db.sqlAsync(publish, 'doksana_publisher')).rejects.toThrow(/100 puanlık/)
+    await writer
+    await publishing
+  })
+
+  it('yayından sonra kilide gelen cevap değişikliğini reddeder', async () => {
+    db.sql(`truncate doksana_content.questions, doksana_content.entities cascade; ${fixture} ${reviewed}`)
+    const writer = db.sqlAsync(`begin; ${publish} select pg_sleep(1.5); commit;`, 'doksana_writer')
+    await waitForWriter()
+    const changing = expect(db.sqlAsync("update doksana_content.answers set goal_side = 'right';", 'doksana_editor')).rejects.toThrow(/Yayımlanmış/)
+    await writer
+    await changing
   })
 })

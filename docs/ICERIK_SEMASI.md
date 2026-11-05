@@ -12,7 +12,7 @@
 
 ## Yayın koşulları
 
-`publication_issues(uuid)` eksikleri Türkçe listeler. Yayın için kapsam, tam cevap kümesi, kaynak ve alias inceleme bayrakları açık olmalı; her cevap kademe, gerekçe, güven ve sabit yön taşımalı; en az bir cevap 100 puan almalı. Her cevaba kanıt bağlanmalı ve kanonik yazım onaylanmalı. Ek yazımlar onaylanmalı veya çıkarılmalıdır. Aynı soru içinde farklı cevaplara giden normalize yazımlar yayın engelidir. Beş kademenin tamamını doldurmak gerekmez.
+`publication_issues(uuid)` eksikleri Türkçe listeler. Yayın için kapsam, tam cevap kümesi, kaynak ve alias inceleme bayrakları açık olmalı; her cevap kademe, gerekçe, güven ve sabit yön taşımalı; en az bir cevap 100 puan almalı. Her cevaba kanıt bağlanmalı ve kanonik yazım onaylanmalı. Ek yazımlar kabul veya belirsiz olarak incelenmeli ya da çıkarılmalıdır. Aynı soru içinde farklı cevaplara giden normalize yazım, bütün karşılıkları açıkça belirsiz işaretlenmedikçe yayın engelidir. Belirsiz yazım `approved` olamaz; sonraki oyun RPC’si bu anahtarda tam ad isteyecektir. Beş kademenin tamamını doldurmak gerekmez.
 
 Doğrudan `status = 'published'` yazımı da aynı trigger kontrolünden geçer. Yayımlanmış sürümün metni, kapsamı, cevabı, alias’ı veya kanıtı değiştirilemez; yeni revizyon oluşturulur. Çocuk kayıtları, yayın işlemiyle aynı ebeveyn satırını kilitler. İçerik düzeltmesinin geçmiş sonuçlara uygulanması bu aşamada yoktur; K26/K29 kapsamındaki sonuç revizyonu ileride ayrıca geliştirilecektir.
 
@@ -27,6 +27,23 @@ npm ci
 npm run test:db
 ```
 
-Test yardımcısı digest ile sabit PostgreSQL 16 imajında, ağsız ve port yayımlamayan geçici bir container oluşturur. Veriler `tmpfs` içindedir; mevcut DB’ye veya bulut hesabına bağlanmaz. `trust` yalnız bu yalıtılmış test container’ının yerel socket erişimi içindir. Test bitince yalnız oluşturduğu container durdurulur. İlk çalışmada imaj indirilmesi gerekebilir. Bu, gerçek PostgreSQL testidir; tüm Supabase Auth/Data API yığınının doğrulandığı anlamına gelmez.
+Test yardımcısı digest ile sabit PostgreSQL 16 imajında, ağsız ve port yayımlamayan geçici bir container oluşturur. Veriler `tmpfs` içindedir; mevcut DB’ye veya bulut hesabına bağlanmaz. `trust` yalnız bu yalıtılmış test container’ının container içindeki loopback erişimi içindir. Test bitince yalnız oluşturduğu container durdurulur. İlk çalışmada imaj indirilmesi gerekebilir. Bu, gerçek PostgreSQL testidir; tüm Supabase Auth/Data API yığınının doğrulandığı anlamına gelmez.
 
 Başarısız test işlemleri bağlantı kapanınca rollback olur. Kapsanan davranışlar: Türkçe/ASCII/Unicode eşleme, kademe sınırı, üretilen puan, eksik içerikle yayın engeli, 100 puan zorunluluğu, alias çakışması, yayımlanmış kayıt kilidi ve anonim erişim/RLS.
+
+## İnceleme içe aktarımı ve önizleme
+
+```sh
+npm run content:review
+npm run content:preview
+```
+
+İki komut da yeni, geçici bir PostgreSQL ortamı açar; migration’ları uygular ve mevcut JSON’u yalnız inceleme taslağı olarak içe aktarır. Gerçek bir proje veya kalıcı DB’ye bağlanmaz. İlk komut `.local/icerik-inceleme.json` ve `.local/icerik-onizleme.html` üretip çıkar; ikinci komut ayrıca `http://127.0.0.1:4174/` adresinde yerel önizlemeyi sunar. `Ctrl+C` sunucuyu kapatır. DB rapor üretildikten sonra durdurulmuştur; bu ekran bir yönetim veya yayın API’si değildir. `.local/` Git’e ve tarayıcı uygulama paketine girmez.
+
+İçe aktarımda JSON ve digest, SQL’e metin eklemek yerine `COPY CSV` verisiyle taşınır. `import_research(jsonb, text)` bütün paketi tek işlemde yazar; SHA-256 özeti aynı paket için ikinci kayıt oluşmasını engeller. Değişmiş paket soru sürümlerine yeni revizyon ekler, eski metni değiştirmez. Kimlikler yalnız aynı türdeki tam kanonik ada göre paylaşılır; vatandaşlık, millî temsil veya fuzzy kimlik eşlemesi çıkarılmaz. Konu/grup değişikliği editör incelemesi gerektirir ve sessizce eski kaydın üzerine yazılmaz.
+
+Mevcut sonuç: **35 soru, 346 cevap kaydı, 204 varlık ve 37 farklı kaynak**. Puanlı veya yayımlanmış cevap/soru yoktur. DB normalleştirmesine göre soru içi alias çakışması bulunmadı; bu sonuç alias’ları editör onaylı yapmaz. Tüm kapsam/cevap/kaynak inceleme bayrakları kapalı, cevap–kanıt ilişkileri henüz seçilmemiştir. Havuzun tamamında yayın engeli vardır. Araştırma tarihi, sorunun zaman kesimi olarak otomatik kullanılmaz; özgün soru ve kapsam metni korunur.
+
+Önizleme her sorunun tam metnini, kapsamını, editör notunu, bütün cevap/yazımları, DB anahtarlarını, eksik yayın koşullarını ve kayıtlı kaynakları gösterir. HTML çıktısı metinleri escape eder, script çalıştırmaz ve yalnız loopback adresine bağlanır. Kaynaklar bu teknik içe aktarım sırasında yeniden araştırılmış sayılmaz.
+
+Ek testler aynı dosyanın tekrarını, hatalı kaynakta tam rollback’i, eski/yeni revizyonları, SQL/HTML işaretlerinin veri olarak kalmasını ve iki eşzamanlı DB bağlantısında yayın–düzenleme kilidini doğrular. Test izolasyonu varsayılan PostgreSQL `READ COMMITTED` düzeyindedir. Bulutta kullanılacak PostgreSQL sürümü, Supabase Data API/Auth ve gerçek yetkili RPC akışı ilgili kurulum adımında ayrıca doğrulanacaktır.

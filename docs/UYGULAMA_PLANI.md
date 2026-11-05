@@ -623,7 +623,7 @@ Bu plan kabul edilmiştir; kullanıcı 5 Kasım 2026’da 2. adımdan uygulamaya
 | 0 — Bu plan | Kararlar, mimari, 35 kaynaklı soru | Tamamlandı; kaynaklı belgeler GitHub’da |
 | 1 — Kararları kapatma | Ö01–Ö08 kabul kaydı, kabul edilmiş mimari ADR | Plan incelemesiyle tamamlandı; hesap/alan adı bilgileri ileride dağıtımda sağlanacak |
 | 2 — İskelet ve yerel çalışma | React/TS/Vite, Hono Worker, Türkçe başlangıç ekranı, CI | Tamamlandı; tek komutla yerel çalışma, lint/tür/test/build ve sağlık uç noktası doğrulandı; ayrıntılar geliştirme devrinde |
-| 3 — Şema ve kaynaklı içerik | Migration, varlık/alias, sürümlü soru/cevap, inceleme içe aktarma | Tüm 35 sorunun önizlemesi; eksik puanlı içeriğin yayımlanamaması |
+| 3 — Şema ve kaynaklı içerik | Migration, varlık/alias, sürümlü soru/cevap, inceleme içe aktarma | Tamamlandı; gerçek PostgreSQL testleri, 35 sorunun yerel önizlemesi ve eksik içerikle yayın engeli doğrulandı |
 | 4 — Tek soruluk uçtan uca tur | Misafir kimliği, sunucu zamanlayıcı, cevap RPC, basit sonuç | Yanlış→doğru, süre sonu, yenileme ve tekrar isteğinde tek sonuç |
 | 5 — Günlük beşli | İstanbul günü, yayın sürümü, beş soru, 500 puan toplam | Bir gün/oyuncu için tek resmî tur; gece yarısı ve iki sekme testleri |
 | 6 — Penaltı deneyimi | Beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş | Her doğru gol; animasyon sonucu değiştirmiyor; azaltılmış hareket modu |
@@ -691,4 +691,4 @@ Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementa
 | Arama ilgisinin sınırları | [Google Trends verisi](https://support.google.com/trends/answer/4365533?hl=tr), [Trends API duyurusu](https://developers.google.com/search/blog/2025/07/trends-api) |
 | Kur | [e-Devlet döviz kurları](https://turkiye.gov.tr/doviz-kurlari), kontrol tarihi 5 Kasım 2026 |
 
-Bu dosya kabul edilmiş uygulama planıdır; uygulanmış sistem veya yük testi raporu değildir. Kullanıcının 5 Kasım 2026 başlangıç talimatıyla 2. adım olan yerel iskelet tamamlandı; gerçekleşen doğrulamalar geliştirme devrinde kaydedilir. Kararların kabulü ile ölçüm, içerik puanlama ve sağlayıcı kurulumu birbirinden ayrıdır.
+Bu dosya kabul edilmiş uygulama planıdır; uygulanmış sistem veya yük testi raporu değildir. Kullanıcının 5 Kasım 2026 başlangıç talimatıyla 2. adım olan yerel iskelet ve 3. adım olan içerik şeması/önizleme tamamlandı; gerçekleşen doğrulamalar geliştirme devrinde kaydedilir. Kararların kabulü ile ölçüm, içerik puanlama ve sağlayıcı kurulumu birbirinden ayrıdır.
