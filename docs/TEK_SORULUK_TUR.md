@@ -1,5 +1,7 @@
 # Tek soruluk tur — 4. aşama
 
+**Tarihsel kayıt:** 5. aşamada bu sözleşme günlük beşliyle değiştirildi. Güncel yerel komut, HTTP yolları ve sonuç biçimi için [günlük beşli rehberini](GUNLUK_BESLI.md) kullan. Aşağıdaki test sayıları ve uç noktalar 4. aşamanın tamamlandığı anı anlatır.
+
 6 Kasım 2026. Bu aşama tek soruluk, açıkça sentetik bir yerel denemedir. Resmî günlük beşli ve sıralama 5. aşama ve sonrasında geliştirilecektir. Araştırma havuzuna puan atanmaz.
 
 ## DB otoritesi

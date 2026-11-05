@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 4. adımı tamamlandı: tek soruluk uçtan uca deneme hazır.** Misafir oturumu, sunucunun belirlediği 30 saniye, atomik cevap işlemi ve sonuç ekranı gerçek PostgreSQL/PostgREST bağlantısıyla çalışır. Deneme içeriği sentetiktir; resmî günlük sonuç üretmez. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; günlük beşli ve Google girişi sonraki adımlarda geliştirilecek.
+**Planın 5. adımı tamamlandı: günlük beşli hazır.** İstanbul gününe bağlı sabit beş soru, misafir başına tek resmî tur, soru başına sunucu denetimli 30 saniye ve 500 puanlık toplam gerçek PostgreSQL/PostgREST bağlantısıyla çalışır. Yerel içerik sentetiktir ve kamu sıralamasına yazılmaz; gerçek içerik yayını henüz yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; penaltı deneyimi ve Google girişi sonraki adımlarda geliştirilecek.
 
 ## Yerel çalışma
 
@@ -17,10 +17,10 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 
 | Komut | İşlev |
 | --- | --- |
-| `npm run dev:game` | Docker ile geçici PostgreSQL/PostgREST ve oynanabilir sentetik deneme |
+| `npm run dev:game` | Docker ile geçici PostgreSQL/PostgREST ve oynanabilir sentetik beşli |
 | `npm run dev` | Arayüz ve API, aynı yerel adreste; kaynak değişiklikleri canlı yenilenir |
-| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 9 hızlı test, istemci ve Worker derlemesi |
-| `npm run test:db` | 31 gerçek PostgreSQL ve HTTP/RPC bütünleşme testi; Docker gerekir |
+| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 13 hızlı test, istemci ve Worker derlemesi |
+| `npm run test:db` | 48 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
 | `npm run build` | `dist/client` ve `dist/worker` üretim çıktıları |
 | `npm run preview` | Önceden derlenmiş uygulamayı `http://127.0.0.1:4173/` adresinde çalıştırır |
 | `npm audit` | Tüm bağımlılıklar; geliştirme araçlarının bulguları da görünür |
@@ -32,11 +32,11 @@ GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run che
 
 5 Kasım 2026 denetiminde üretim bağımlılıklarında bulgu yoktur. Geliştirme zincirindeki `minimatch@10.2.6`, [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) nedeniyle toplam 10 orta seviye kayıt üretir. Saldırı, dışarıdan sağlanan glob desenini gerektirir; mevcut lint/TypeScript desenleri depoda sabittir ve paket üretim çalışma yoluna girmez. Üst bağımlılıklar henüz düzeltilmiş ana sürümü seçmediği için zorlayıcı ana sürüm override/downgrade uygulanmadı. **Yeniden inceleme:** 12 Kasım 2026 veya ilk bağımlılık güncellemesi/genel yayın öncesi, hangisi önceyse. Bu tarih otomatik görev oluşturmaz.
 
-## Tek soruluk deneme
+## Günlük beşli denemesi
 
-Çalışan Docker ile `npm run dev:game` komutunu kullan. `http://127.0.0.1:5173/` adresinde soruyu başlat, cevap yaz ve sonucu gör. Yenileme yeni süre vermez; yanlış cevap kalan sürede yeniden denenebilir. Süre ve puanı DB belirler. Araştırmadaki 35 soru bu denemeye yayımlanmaz.
+Çalışan Docker ile `npm run dev:game` komutunu kullan. `http://127.0.0.1:5173/` adresinde beş soruyu ayrı ayrı başlat, cevap yaz ve 500 üzerinden toplamı gör. Yenileme yeni süre vermez; yanlış cevap kalan sürede yeniden denenebilir. Süre ve puanı DB belirler; İstanbul 00.00’da bitmemiş sorular 0 olur. Araştırmadaki 35 soru bu denemeye yayımlanmaz.
 
-Komut geçici test DB’si oluşturur; `Ctrl+C` yalnız bu oturumun kaynaklarını kapatır. Yeniden başlatma yeni bir sentetik ortamdır. Ayrıcalıklı anahtarlar yalnız sunucuda ve Git dışında üretilir; hesap veya bulut hizmeti gerekmez. Ağ, çerez, API ve doğrulama sınırları [tek soruluk tur rehberinde](docs/TEK_SORULUK_TUR.md).
+Komut geçici test DB’si oluşturur; `Ctrl+C` yalnız bu oturumun kaynaklarını kapatır. Yeniden başlatma yeni bir sentetik ortamdır. Ayrıcalıklı anahtarlar yalnız sunucuda ve Git dışında üretilir; hesap veya bulut hizmeti gerekmez. Ağ, çerez, API ve doğrulama sınırları [günlük beşli rehberinde](docs/GUNLUK_BESLI.md).
 
 ## Kaynaklı içeriği yerelde inceleme
 
@@ -61,4 +61,4 @@ Araştırma tarihi: **5 Kasım 2026**. Referansın tasarımı ve varlıkları Do
 
 ## Çalışma biçimi
 
-Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 4. adım tamamlandı. Sıradaki dilim 5. adım: günlük beşli; güncel sınırlar geliştirme devrinde kayıtlı.
+Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 5. adım tamamlandı. Sıradaki dilim 6. adım: penaltı deneyimi; güncel sınırlar geliştirme devrinde kayıtlı.
