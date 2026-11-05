@@ -1,6 +1,6 @@
 # Penaltı deneyimi — 6. aşama
 
-6 Kasım 2026. Kabul edilmiş gece stadı yönü, özgün SVG/CSS varlıklarıyla uygulanıyor. Oyun işlemleri, API, soru havuzu ve puan otoritesi değişmez.
+6 Kasım 2026. Kabul edilmiş gece stadı yönü, özgün SVG/CSS varlıklarıyla tamamlandı. Oyun işlemleri, API, soru havuzu ve puan otoritesi değişmez.
 
 ## Görsel eşleme
 

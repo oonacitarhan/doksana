@@ -1,13 +1,13 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–5. adımları tamamlandı; 6. adım olan penaltı deneyimi uygulanıyor.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–6. adımları tamamlandı; sırada Google ve senkronizasyon var.
 
 ## Mevcut durum
 
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
-- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
+- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. 6. adımda özgün SVG/CSS penaltı sahnesi, beş görsel hedef, sonuç haritası, mobil form ve azaltılmış hareket eklendi. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
 - Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adımın çalışma dalı `codex/penalti-deneyimi`.
 
 ## Okuma sırası
@@ -71,9 +71,19 @@
 - Gerçek tarayıcıda beş gol/500 puan, yenilemede aynı sonuç, ikinci sekmede aynı soru/süre ve eski sekme cevabının sonraki soruya geçmemesi; 360 px ekranda sürenin 0 ile bitip yeni soruyu bekletmesi doğrulandı. Konsol hatası ve yatay taşma görülmedi.
 - Şimdiki kimlik misafir oturumudur; çerez silerek yeni misafir açmayı engelleme veya Google senkronizasyonu iddiası yok. Yönetilen Supabase/Auth, üretim yükü ve gerçek yayın henüz doğrulanmadı. Saklama/silme zamanlaması 11. aşamada genel yayından önce bağlanmalı. [Rehber](GUNLUK_BESLI.md), [ADR 0002](decisions/0002-gunluk-yayin-ve-resmi-tur.md).
 
+## Tamamlanan 6. adım: penaltı deneyimi
+
+- `src/penalty.ts` sunucunun soru sonucu/kademe/yönünü çizime dönüştürür. Beş hedef kale içinde; 100 puan üst köşede, sağ/sol cevap sürümüne bağlıdır. Görsel model puan hesaplamaz, süre başlatmaz ve istek göndermez.
+- Özgün SVG/CSS gece stadı, ağ, kaleci, top ve vuruş izi; doğru/yanlış/belirsiz/bekleyen/süre doldu durumları. Her doğru gol; kaleci karşıya açılır. Sonraki soru düğmesi animasyon sonunu beklemez.
+- Kanonik cevap, kademe, yön ve puan metinle/erişilebilir canlı sonuçla sunulur. Maç sonu haritası yalnız golleri işaretler; aynı noktadaki vuruşların numaraları korunur.
+- Sistem azaltılmış hareket tercihi ve sayfa içi azaltılmış seçim animasyonları kapatıp kayıtlı son konumu gösterir. Bu aşama ses üretmez; hareket seçimi hesap tercihi olarak saklanmaz.
+- Mobil cevap formunda sayaç ve gönderim aynı bölgede; Enter gönderimi, otomatik düzeltmenin kapatılması, odak koruma ve IME kompozisyon koruması var. Görünür alan daralınca odaktaki form tekrar görünür olur.
+- Doğrulama: 21 hızlı test (8 penaltı modeli/sahne testi), lint/tür/build. Eski revizyon koşulu geçici kaldırıldığında test başarısız oldu ve kod geri yüklendi. API/SQL değişmedi; mevcut 48 DB/HTTP/migration testi CI'da korunur.
+- Gerçek tarayıcıda yanlış/belirsiz/Enter, 20/40/100 puanlık goller, sabit sol/sağ hedef, süre sonunda 0 ve 260 puanlık maç sonu haritası görüldü. Manuel azaltılmış harekette animasyon `none`, hedef aynıydı. 360×800 ve 360×480 görünümünde yatay taşma yok; sayaç/alan/düğme görünür, konsol temizdi. Gerçek iOS/Android klavye ve fiziksel IME cihaz testi henüz yapılmadı; beta öncesi gereklidir. [Rehber](PENALTI_DENEYIMI.md).
+
 ## Sıradaki uygulama işi
 
-Planın **0–5. adımları tamamlandı**. **6. adım: penaltı deneyimi** uygulanıyor: beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş ve azaltılmış hareket modu. Her doğru gol olmalı; animasyon sunucudaki sonucu değiştiremez. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru.
+Planın **0–6. adımları tamamlandı**. Kullanıcının devam talimatıyla **7. adım: Google ve senkronizasyon** uygulanacak: OAuth, sunucu çerezleri, misafir turunu hesaba bağlama ve hesap sayfası. İki cihazda aynı soru/son zaman korunmalı, başka oyuncunun turuna erişilememeli. Hesapta aynı günün resmî turu varsa misafir sonucu değiştiremez/birleşemez. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. Sağlayıcı hesabı, OAuth istemcisi veya gizli değerler mevcut sayılmaz; bağlantı gerektirmeyen yetkili işi sürdür.
 
 Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
@@ -87,4 +97,4 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 5. adımı tamamlandı; 6. adım olan penaltı deneyiminden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 6. adımı tamamlandı; 7. adım olan Google ve senkronizasyondan küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
