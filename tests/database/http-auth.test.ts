@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, beforeEach, it, expect } from 'vitest'
+import { beforeAll, afterAll, beforeEach, afterEach, it, expect, vi } from 'vitest'
 import { createLocalGame } from '../../scripts/local-game'
 import { authProvider } from '../helpers/auth-provider'
 import app from '../../worker/index'
@@ -15,6 +15,7 @@ beforeAll(async () => {
 })
 afterAll(async () => { game?.close(); await provider?.close() })
 beforeEach(() => { game.db.sql('truncate doksana_game.guests cascade; truncate doksana_auth.oauth_attempts;'); provider.unavailable(false); provider.google(true) })
+afterEach(() => vi.unstubAllGlobals())
 function device() {
   const cookies = new Map<string, string>()
   return {
@@ -139,4 +140,20 @@ it('arşivde bozuk tarih, fazla alan, bugün ve gelecek günü reddeder', async 
   expect((await a.request('/api/arsiv/2026-02-30/turlar','POST',JSON.stringify({requestId:crypto.randomUUID()}))).status).toBe(400)
   const page=await(await a.request('/api/arsiv')).json()
   expect((await a.request(`/api/arsiv/${page.days[0].play_date}/turlar`,'POST',JSON.stringify({requestId:crypto.randomUUID(),points:500}))).status).toBe(400)
+})
+it('antrenman açıldıktan sonra yanıt kaybolursa aynı istekle tek tur döndürür', async () => {
+  const a=device(); await login(a)
+  const page=await(await a.request('/api/arsiv')).json(); const day=page.days[0].play_date
+  const realFetch=globalThis.fetch;let lose=true
+  vi.stubGlobal('fetch',async(...args:Parameters<typeof fetch>)=>{
+    const response=await realFetch(...args)
+    if(String(args[0]).endsWith('/doksana_open_practice')&&lose){lose=false;throw new Error('Test: yanıt kayboldu.')}
+    return response
+  })
+  const body=JSON.stringify({requestId:crypto.randomUUID()})
+  expect((await a.request(`/api/arsiv/${day}/turlar`,'POST',body)).status).toBe(503)
+  const saved=game.db.sql("select id from doksana_game.rounds where mode='practice';")
+  const retry=await a.request(`/api/arsiv/${day}/turlar`,'POST',body)
+  expect(retry.status).toBe(200);expect((await retry.json()).id).toBe(saved)
+  expect(game.db.sql("select count(*) from doksana_game.rounds where mode='practice';")).toBe('1')
 })

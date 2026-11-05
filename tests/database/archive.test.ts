@@ -83,17 +83,21 @@ it('biten gündeki yarım resmî turu 0 ile kapatır; antrenman golü bu özete 
   expect(list().days[0]).toMatchObject({official_result:{total_points:0},best_practice:{total_points:500}})
 })
 it('yayın tarihlerini 20 günlük sayfalara böler; gelecek tarihli imleç gelecek gün açmaz', () => {
-  db.sql(`insert into doksana_game.daily_publications(play_date,scoring_version,is_demo)
-    select '${yesterday}'::date-n,'archive-pagination-test',true from generate_series(1,22)n;
+  // Ek yayınlar yalnız bu testin işleminde yaşar; test sırası sonucu değiştirmez.
+  const pages=JSON.parse(db.sql(`begin;
+    insert into doksana_game.daily_publications(play_date,scoring_version,is_demo)
+      select '${yesterday}'::date-n,'archive-pagination-test',true from generate_series(1,22)n;
     insert into doksana_game.daily_questions(publication_id,position,question_version_id)
-    select p.id,q.position,q.question_version_id from doksana_game.daily_publications p cross join
-      (select position,question_version_id from doksana_game.daily_questions where publication_id=(select id from doksana_game.daily_publications where play_date='${yesterday}'))q
-      where p.scoring_version='archive-pagination-test';
-    update doksana_game.daily_publications set status='published' where scoring_version='archive-pagination-test';`)
-  const page = list(); expect(page.days).toHaveLength(20)
-  const second = JSON.parse(db.sql(`select public.doksana_archive('${owner}','${page.next_before}');`))
-  expect(second.days).toHaveLength(3); expect(second.next_before).toBeNull()
-  expect(new Set([...page.days,...second.days].map(d=>d.play_date)).size).toBe(23)
-  const future = JSON.parse(db.sql(`select public.doksana_archive('${owner}','2099-01-01');`))
-  expect(future.days[0].play_date).toBe(yesterday)
+      select p.id,q.position,q.question_version_id from doksana_game.daily_publications p cross join
+        (select position,question_version_id from doksana_game.daily_questions where publication_id=(select id from doksana_game.daily_publications where play_date='${yesterday}'))q
+        where p.scoring_version='archive-pagination-test';
+    update doksana_game.daily_publications set status='published' where scoring_version='archive-pagination-test';
+    with first_page as materialized(select public.doksana_archive('${owner}',null) as page)
+      select jsonb_build_object('first',page,'second',public.doksana_archive('${owner}',(page->>'next_before')::date),
+        'future',public.doksana_archive('${owner}','2099-01-01')) from first_page;
+    rollback;`))
+  expect(pages.first.days).toHaveLength(20)
+  expect(pages.second.days).toHaveLength(3); expect(pages.second.next_before).toBeNull()
+  expect(new Set([...pages.first.days,...pages.second.days].map(d=>d.play_date)).size).toBe(23)
+  expect(pages.future.days[0].play_date).toBe(yesterday)
 })

@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px so
 .primary { background: #ffd166; color: #0b1420; border-color: #ffd166; font-weight: 800; }
 .secondary { font-size: 14px; }
 .game-panel { text-align: left; border: 1px solid #536577; border-radius: 16px; padding: clamp(20px,4vw,32px); background: #101f2d; scroll-margin-top: 16px; }
-.game-panel h2 { font-size: 28px; margin: 12px 0; }
+.game-panel :is(h1, h2) { font-size: 28px; margin: 12px 0; }
 .game-panel p { line-height: 1.6; }
 .game-description { color: #b0c1ce; font-size: 13px; }
 .game-score { display:flex; justify-content:space-between; gap:12px; padding:12px 0; color:#ffd166; font-weight:800; font-variant-numeric:tabular-nums; }

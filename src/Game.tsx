@@ -24,6 +24,7 @@ async function loadConnection(archiveRound: string | undefined, isAlive: () => b
 }
 
 export default function Game({ archiveRound }: { archiveRound?: string }) {
+  const Title = archiveRound ? 'h1' : 'h2'
   const [available, setAvailable] = useState(false)
   const [state, setState] = useState<GameState | null>(null)
   const latest = useRef<GameState | null>(null)
@@ -205,7 +206,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
 
   return <section className="game-panel" data-motion={motion} aria-labelledby="game-title">
     <span className="badge">{archiveRound ? (state?.is_demo ? 'SENTETİK ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
-    <h2 id="game-title">{state?.status === 'completed' ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${current?.position ?? 1} / 5`}</h2>
+    <Title id="game-title">{state?.status === 'completed' ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${current?.position ?? 1} / 5`}</Title>
     <p className="game-description">{archiveRound ? 'Bu deneme resmî puanını değiştirmez. Her soruyu sen başlatırsın.' : state?.is_demo ? 'Örnek kadrolarla yerel deneme. Kamu sıralamasına yazılmaz.'
       : 'Her gün tek resmî tur. Her soruyu sen başlatırsın.'}</p>
     {state && <>

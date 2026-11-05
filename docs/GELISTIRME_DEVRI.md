@@ -1,6 +1,6 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–7. adımları tamamlandı; 8. adım olan arşiv uygulanıyor.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–8. adımları tamamlandı; sıradaki adım sıralama ve paylaşım. 8. adımın PR inceleme/merge işlemi kullanıcıya bırakılır.
 
 ## Mevcut durum
 
@@ -91,9 +91,18 @@
 - `.dev.vars` kullanıcı tarafından yerelde dolduruldu; içerik/anahtarları Git'e veya chate taşıma. Yeni chat dosyanın varlığını/biçimini değerleri göstermeden kontrol etmeli. `dev:game` yalnız Auth ayarlarını alır, DB'sini kendisi oluşturur; hosted oyun şeması uygulanmadı. [Rehber](GOOGLE_VE_SENKRONIZASYON.md), [ADR 0003](decisions/0003-google-ve-sunucu-oturumlari.md).
 - Düzenli Auth temizliği, logların 14 günlük ayarı, anahtar değişimi/hesap silme yaşam döngüsü ve hosted migration/dağıtım 11–13. aşamalarda tamamlanmalıdır. Geri alma kod commit'lerini geri almakla mümkündür; gerçek Auth kullanıcısını veya gelecekte kalıcı DB'yi otomatik silme.
 
+## Tamamlanan 8. adım: Arşiv
+
+- Hesapla erişilen, İstanbul'da günü bitmiş yayımların 20 günlük sayfalı listesi; resmî sonuç, son/en iyi antrenman ve son yarım tura dönüş. Bugün/gelecek gün kapalıdır; misafir günlük oyunu açıktır.
+- Her yeni UUID ayrı `practice` turu; tekrar aynı turu döndürür. Ortak motor 30 saniyelik soru, eşleme ve puanı korur. Resmî gece yarısı kapanışı değişmedi; antrenmanın kendi soru son zamanı vardır. Resmî ve antrenman sonuç tabloları ayrı; son/en iyi özetler ayrıntılı turdan bağımsızdır.
+- `/arsiv` ve `/arsiv/tur/:id` menü/hesap bağlantılarıyla çalışır. Yeni tur yanıtı kaybında aynı isteği yeniden deneme; yarım tura dönüş ve günlük maça dönüş var. Yalnız izin verilen API alanları gösterilir, cevap anahtarı/oyuncu özeti istemciye gitmez.
+- Doğrulama: 75 DB/HTTP testi ve 34 hızlı test; lint/tür/build. Biten gün kapısı, misafir/başka hesap reddi, sayfalama, aynı açma isteği/yanıt kaybı, iki cihazda son zaman ve sonuç ayrımı sınandı. Bugünü açan sınır mutasyonu testte yakalandı ve geri yüklendi.
+- Gerçek Google oturumuyla tarayıcıda 500 ve ardından 420 puanlık sentetik antrenman; son 420/en iyi 500. Günlük maçın 0 puanı ve bekleyen ikinci sorusu korundu. Yenileme ve listeden yarım tura dönüş yeni süre vermedi; süre bitince sonraki soru bekledi. 360 pikselde yatay taşma ve konsol hatası görülmedi. İki fiziksel cihaz hâlâ beta öncesi kontrol edilecek.
+- Yerel mevcut test DB'sine `202611060009` uygulandı; Google oturumu korunup PostgREST şeması yenilendi. Hosted DB veya araştırma soruları değiştirilmedi; yeni hizmet/bağımlılık/ücretli plan yok. Ayrıntılı antrenmanların sıkıştırılması, yarım tur yaşam döngüsü ve düzenli silme 11. aşamada genel yayından önce tamamlanmalıdır. [Rehber](ARSIV.md), [ADR 0004](decisions/0004-arsiv-ve-antrenman-sonuclari.md).
+
 ## Sıradaki uygulama işi
 
-Planın **0–7. adımları tamamlandı**. **8. adım: Arşiv** sırada: hesapla erişim, sınırsız ve resmî puandan ayrı antrenman turları; gelecek günler kapalı olmalı. Kullanıcı mevcut PR'ı merge edip devam talimatı verdiğinde başla. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. Supabase/Google Auth yerelde doğrulandı; Cloudflare dağıtımı, hosted oyun şeması ve üretim ayarları hazır sayılmaz.
+Planın **0–8. adımları tamamlandı**. **9. adım: Sıralama ve paylaşım** sırada: Google hesabı ve seçilmiş takma ad, günlük üst 50 + kendi sıra, eşit puana eşit sıra, Türkçe PNG/metin paylaşımı. Yalnız uygun resmî sonuçlar dahil edilmeli; antrenmanlar ve sentetik yayınlar kamu sıralamasına karışmamalı. Kullanıcı mevcut PR'ı merge edip devam talimatı verdiğinde başla. Önce Git durumunu ve güncel talimatları kontrol et; `.dev.vars` içeriğini göstermeden varlığını doğrula, kullanıcı değişikliklerini koru. Üretim hostu, hosted oyun şeması ve fiziksel cihaz kontrolleri henüz tamamlanmış sayılmaz.
 
 Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
@@ -107,4 +116,4 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 7. adımı tamamlandı; PR merge edildiyse 8. adım olan arşivden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 8. adımı tamamlandı; PR merge edildiyse 9. adım olan sıralama ve paylaşımdan küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.

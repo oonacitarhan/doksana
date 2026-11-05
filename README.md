@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 7. adımı tamamlandı: Google ve senkronizasyon hazır.** Google PKCE girişi, HttpOnly cihaz oturumu, misafir turunu hesaba bağlama ve hesap sayfası eklendi. Hesapta aynı günün turu varsa o kayıt korunur; giriş veya cihaz değişimi yeni süre vermez. Gerçek Supabase Auth ile yerel giriş/yenileme/çıkış doğrulandı. Oyun DB'si hâlâ yerel ve sentetiktir; hosted oyun şeması, gerçek içerik yayını ve üretim dağıtımı yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda; genel yayın Workers Paid + Supabase Pro sonrasında yapılacak.
+**Planın 8. adımı tamamlandı: arşiv ve antrenman hazır.** Google hesabıyla günü bitmiş beşliler ayrı turlarda sınırsız tekrar oynanır. Son/en iyi antrenman ve resmî sonuç ayrıdır; bugün ve gelecek günler arşive açılmaz. Soru başına sunucu denetimli 30 saniye ve cihazlar arası devam korunur. Gerçek Google oturumuyla yerel arşiv denendi; oyun DB'si geçici ve içerik sentetiktir. Hosted oyun şeması, gerçek içerik yayını ve üretim dağıtımı yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda; genel yayın Workers Paid + Supabase Pro sonrasında yapılacak.
 
 ## Yerel çalışma
 
@@ -19,8 +19,8 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 | --- | --- |
 | `npm run dev:game` | Docker ile geçici PostgreSQL/PostgREST ve oynanabilir sentetik beşli |
 | `npm run dev` | Arayüz ve API, aynı yerel adreste; kaynak değişiklikleri canlı yenilenir |
-| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 29 hızlı test, istemci ve Worker derlemesi |
-| `npm run test:db` | 65 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
+| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 34 hızlı test, istemci ve Worker derlemesi |
+| `npm run test:db` | 75 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
 | `npm run build` | `dist/client` ve `dist/worker` üretim çıktıları |
 | `npm run preview` | Önceden derlenmiş uygulamayı `http://127.0.0.1:4173/` adresinde çalıştırır |
 | `npm audit` | Tüm bağımlılıklar; geliştirme araçlarının bulguları da görünür |
@@ -45,6 +45,10 @@ Sahne kaydedilmiş golün kademesini ve yönünü gösterir; animasyon sonraki s
 [Kurulum rehberini](docs/GOOGLE_VE_SENKRONIZASYON.md) izleyip `.dev.vars.example` şablonunu Git dışındaki `.dev.vars` dosyasına kopyala. Google Client ID/Secret Supabase panelinde; uygulama anahtarları yalnız yerel dosyada kalır. `npm run dev:game` gerçek Auth ile geçici sentetik oyun DB'sini birlikte kullanabilir. Bu komut hosted DB'ye migration/yayın yüklemez; yeniden başlatma yerel oturumları siler. Sağlayıcı ayarı olmadan misafir denemesi çalışır.
 
 Google ile giriş başlamış sorunun süresini durdurmaz. Hesapta bugünün turu varsa misafir puanı onun yerine geçmez. Çıkış yalnız bu cihazı kapatır. [ADR 0003](docs/decisions/0003-google-ve-sunucu-oturumlari.md) oturumların sunucuda tutulma gerekçesini ve işletim işlerini açıklar.
+
+## Arşiv antrenmanı
+
+Google ile giriş yaptıktan sonra `/arsiv` bitmiş yayınları ve kendi sonuçlarını gösterir. Her yeni deneme ayrı turdur; yarım antrenmana devam etmek süreyi sıfırlamaz. Son ve en iyi özetler ayrı tutulur, günlük resmî puana eklenmez. `dev:game` dün/bugün/yarın sentetik yayınları kurar; arşivde yalnız dün görünür. [Arşiv rehberi](docs/ARSIV.md), API sınırını ve doğrulama kanıtını; [ADR 0004](docs/decisions/0004-arsiv-ve-antrenman-sonuclari.md) veri modelini açıklar.
 
 ## Kaynaklı içeriği yerelde inceleme
 
