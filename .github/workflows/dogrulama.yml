@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   kontrol:
-    name: Lint, türler, test ve derleme
+    name: Lint, türler, DB testleri ve derleme
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -32,5 +32,9 @@ jobs:
         run: npm ci
       - name: Uygulamayı doğrula
         run: npm run check
+      - name: PostgreSQL ve içerik önizlemesini doğrula
+        run: |
+          npm run test:db
+          npm run content:review
       - name: Bağımlılıkları denetle
         run: npm audit --audit-level=high
