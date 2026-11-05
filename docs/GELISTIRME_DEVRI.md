@@ -1,6 +1,6 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–4. adımları tamamlandı; sırada günlük beşli var.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–4. adımları tamamlandı; 5. adım olan günlük beşlinin uygulaması sürüyor.
 
 ## Mevcut durum
 
@@ -8,7 +8,7 @@
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
 - React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda misafir oturumu, tek soruluk atomik DB işlemleri, gerçek HTTP/RPC bağlantısı ve basit sonuç ekranı tamamlandı. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adımın çalışma dalı `codex/tek-soruluk-tur`.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adımın çalışma dalı `codex/gunluk-besli`.
 
 ## Okuma sırası
 
@@ -62,7 +62,7 @@
 
 ## Sıradaki uygulama işi
 
-Planın **0–4. adımları tamamlandı**. Kullanıcının devam talimatıyla **5. adım: günlük beşli** uygulanacak: İstanbul günü, yayın sürümü, beş soru, 500 puan toplam ve gün/oyuncu için tek resmî tur. Gece yarısı ve iki sekme testleri gereklidir. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru.
+Planın **0–4. adımları tamamlandı**. **5. adım: günlük beşli** uygulanıyor: İstanbul günü, yayın sürümü, beş soru, 500 puan toplam ve gün/oyuncu için tek resmî tur. Gece yarısı ve iki sekme testleri gereklidir. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru.
 
 Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
