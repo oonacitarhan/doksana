@@ -22,7 +22,7 @@ Bütün kritik RPC'ler önce turu, sonra soruları kilitler ve `clock_timestamp(
 
 İstek UUID'si tur içinde tekildir. Soru konumu ve normalize cevap aynıysa tekrar önceki gönderim sonucuyla birlikte **güncel turun** görünümünü döndürür. Aynı UUID başka soru/cevap için 409'dur. Eski sekmenin soruya verdiği cevap sonraki soruya taşınmaz. Cevap değerlendirmesi mevcut Türkçe/ASCII DB normalleştiricisini kullanır.
 
-Şimdiki sahiplik misafir çereziyle sınırlıdır; Google ile cihazlar arası kimlik ve misafir turunu hesaba bağlama 7. aşamadadır. Çerezi silerek yeni misafir oluşturmanın önlendiği iddia edilmez. Ham token yalnız HttpOnly çerezde, DB'de SHA-256 özeti vardır. Normalize gönderimlerin 30 günlük silme işlevi korunur; zamanlanması 11. aşamada genel yayından önce bağlanmalıdır.
+Misafir sahipliği HttpOnly çerez özetiyle sürer. 7. aşamada Google hesabı ve atomik misafir bağlama eklendi; hesaplı istekte backend ortak oyuncu kaydını çözer, aynı tur/son zaman korunur. Hesapta aynı günün turu varsa o kayıt üstün gelir. [Google ve senkronizasyon rehberi](GOOGLE_VE_SENKRONIZASYON.md) hesap çerezi ve sağlayıcı doğrulamasını açıklar. Çerezi silerek yeni misafir oluşturmanın önlendiği iddia edilmez. Ham token yalnız HttpOnly çerezde, DB'de SHA-256 özeti vardır. Normalize gönderimlerin 30 günlük silme işlevi korunur; zamanlanması 11. aşamada genel yayından önce bağlanmalıdır.
 
 ## HTTP sözleşmesi
 

@@ -23,7 +23,7 @@ Benzersizlik ve sıralı kilitleme, iki sekmenin ayrı süre veya tur yaratması
 ## Sonuçlar ve bedeller
 
 - Gün kapanışı zaman kontrolünde kesindir; kapalı kayıt ilk ilgili RPC'de kesinleştirilir. Her oyuncuya 00.00'da çalışan bir yazma işi eklenmedi.
-- Sahiplik bugün misafir oturumudur. Google hesabı ve misafir bağlama 7. aşamada, arşiv turları 8. aşamada eklenir; bu işler tamamlanmış sayılmaz.
+- Bu kararın alındığı 5. aşamada sahiplik misafir oturumuydu. Google hesabı/misafir bağlama 7. aşamada [ADR 0003](0003-google-ve-sunucu-oturumlari.md) ile eklendi; aynı günlük tur kuralı ortak sahip kaydında korunur. Arşiv 8. aşamadadır.
 - `is_demo` sentetik yerel yayınları işaretler. Üretim soruları ve editör atamaları migration'a gömülmez.
 - Eski prototip kayıtları korunur; günlük resmî sonuçlara dönüştürülmez. Tek soruluk HTTP sözleşmesi yerel geliştirmede değiştirilmiştir.
 - K26 düzeltmesi bu kilitleri sessizce gevşetemez; gerekçe ve eski sonucu koruyan yetkili revizyon akışı ayrıca geliştirilmelidir.

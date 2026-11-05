@@ -46,7 +46,7 @@ Normal `npm run dev` dış DB ayarı olmadan açılış ekranını sunar. Bağl�
 
 Yazma isteklerinde Origin aynı olmalı. Gövde sınırı 2 KiB, cevap sınırı 120 karakterdir. İstemci oyuncu kimliği, puan, soru sürümü veya saat belirleyemez. RPC yanıtı tür ve durum bakımından doğrulanır; oyuncuya açık alanlar seçilerek döndürülür. SQL hata ayrıntıları, cevap listesi, misafir özeti ve ayrıcalıklı anahtar yanıta konmaz. Tüm oyun yanıtları `no-store` kullanır. [PostgREST rol sistemi](https://docs.postgrest.org/en/stable/references/auth.html), [RPC çağrısı](https://docs.postgrest.org/en/stable/references/api/functions.html).
 
-Bu test PostgreSQL + PostgREST + Hono zincirini gerçekten çalıştırır. Yanıt kaybı denemesinde RPC DB'de tamamlandıktan sonra bağlantı hatası üretilir; aynı istekle tekrar, ikinci puan/kayıt üretmeden önceki sonucu döndürür. Supabase'in yönetilen ağ geçidi, Auth, hesap sahipliği ve üretim kurulumu henüz doğrulanmış değildir.
+Bu test PostgreSQL + PostgREST + Hono zincirini gerçekten çalıştırır. Yanıt kaybı denemesinde RPC DB'de tamamlandıktan sonra bağlantı hatası üretilir; aynı istekle tekrar, ikinci puan/kayıt üretmeden önceki sonucu döndürür. Bu 4. aşama testinde Supabase yönetilen ağ geçidi, Auth ve hesap sahipliği doğrulanmadı. Sonradan eklenen gerçek Google Auth ve hesap doğrulaması [7. aşama rehberinde](GOOGLE_VE_SENKRONIZASYON.md) kayıtlıdır; hosted oyun/üretim kurulumu henüz yapılmadı.
 
 ## Arayüz ve kontrol sonucu
 
