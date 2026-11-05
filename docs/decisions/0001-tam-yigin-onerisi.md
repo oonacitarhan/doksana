@@ -1,6 +1,6 @@
 # ADR 0001 — Doksana tam yığın kararı
 
-**Durum:** Kabul edildi; 5 Kasım 2026 plan incelemesi. Uygulamaya henüz başlanmayacak.
+**Durum:** Kabul edildi; 5 Kasım 2026 plan incelemesi. Sonraki 5 Kasım 2026 talimatıyla yerel uygulama iskeletine başlandı.
 
 **Tarih:** 5 Kasım 2026.
 
@@ -12,7 +12,7 @@ Doksana başlangıçta yaklaşık 100 günlük aktif oyuncuya, alan adı hariç 
 
 React + TypeScript + Vite ile statik arayüz; Cloudflare Workers üzerinde Hono API; Supabase PostgreSQL ve Google Auth; Supabase HTTP/RPC ile atomik oyun işlemleri; GitHub Actions ile doğrulama ve dağıtım. Üç kişilik kapalı beta Workers Free + Supabase Free ile başlayacak; genel yayından önce tek Supabase Pro projesi ve Workers Paid planına geçilecek.
 
-Mimari kabul edildi; şu anda uygulama geliştirme veya hesap açma işlemi yapılmayacak. Avrupa bölgesindeki gerçek gecikme ve ödeme ekranındaki toplam ilgili kurulum adımında doğrulanacak. Planın değiştirilmemiş önerileri kullanıcının açık talimatıyla kabul edilmiştir.
+Mimari kabul edildi; kullanıcının sonraki 5 Kasım 2026 talimatıyla 2. adımdan yerel uygulama geliştirmeye başlandı. Sağlayıcı hesabı açılmadı ve ücretli plan etkinleştirilmedi. Avrupa bölgesindeki gerçek gecikme ve ödeme ekranındaki toplam ilgili kurulum adımında doğrulanacak. Planın değiştirilmemiş önerileri kullanıcının açık talimatıyla kabul edilmiştir.
 
 ## Gerekçe
 

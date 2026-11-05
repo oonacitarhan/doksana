@@ -6,7 +6,7 @@
 - Arayüz, yeni belgeler, commit açıklamaları ve kullanıcı iletişimi Türkçe olmalı. Teknik adları, kanonik yabancı isimleri ve mevcut referans araştırmasının dilini koru.
 - Kabul edilmiş ürün kararlarının ana kaydı [uygulama planının 1. bölümü](docs/UYGULAMA_PLANI.md); inceleme sonrası tercihlerin son durumu 18. bölümde. Yeni kullanıcı yanıtı bu kayıtları ve etkilediği açıklamaları günceller. Kullanıcının en yeni açık talimatı eski belgeye üstün gelir.
 - [ADR 0001](docs/decisions/0001-tam-yigin-onerisi.md) kabul edildi: React/TypeScript/Vite, Hono/Workers ve Supabase PostgreSQL/Auth. Kullanıcı üç kişilik kapalı beta için Free + Free, genel yayından önce Paid + Pro seçti. Değiştirmediği diğer öneriler de kabul edildi; aynı kararları yeniden onaya sunma.
-- Kullanıcı planı inceledi ve kabul etti; **uygulamaya henüz başlanmamasını açıkça istedi**. Şu anda kararları/belgeleri eşleştir ve GitHub’a gönder. Uygulamaya geçme talimatı gelince bu aşama kaydını güncelle; eski kaydı ek onay engeline dönüştürme. Devam bağlamı [geliştirme devrinde](docs/GELISTIRME_DEVRI.md).
+- Kullanıcı planı inceledi ve kabul etti; **5 Kasım 2026’da planın 2. adımından uygulamaya başlama talimatı verdi**. Küçük, doğrulanabilir dilimlerle ilerle; önceki bekleme kaydı kaldırılmıştır. Sağlayıcı hesabı veya ücretli plan kurulmuş sayılmaz. Devam bağlamı [geliştirme devrinde](docs/GELISTIRME_DEVRI.md).
 - Belirsiz ürün davranışını veya bütçe/servis tercihini varsayma. Kararı gerektiren noktayı sor; yanıttan bağımsız yetkili işi sürdür. Daha önce verilmiş kararı yeniden onaya sunma.
 
 ## Korunacak oyun ve içerik kuralları

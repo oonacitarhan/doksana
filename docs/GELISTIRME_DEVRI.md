@@ -1,14 +1,14 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 5 Kasım 2026. **Durum:** Plan kabul edildi; kullanıcı uygulamaya henüz başlanmamasını istedi.
+**Tarih:** 5 Kasım 2026. **Durum:** Kullanıcının yeni talimatıyla uygulamaya başlandı; 2. adım tamamlandı.
 
 ## Mevcut durum
 
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
-- Uygulama kodu, paket iskeleti, migration veya CI henüz oluşturulmadı. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
-- Şu andaki iş belgeleri tutarlı hale getirmek ve GitHub’a göndermek. Bu devir belgesi tek başına uygulamaya başlama talimatı değildir.
+- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. Migration ve oyun mantığı henüz yok. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. Çalışma dalı `codex/iskelet-yerel-calisma`.
 
 ## Okuma sırası
 
@@ -31,13 +31,21 @@
 - Ek ağ toleransı yok; atomik DB işlemindeki güncel sunucu saati son zamandan küçük olmalı. Teknik işlem sırası planın 9. bölümündedir.
 - Türkçe UI ve iletişim, Türkçe/ASCII cevap eşleşmesi. Gece stadı, değiştirilebilir SVG/CSS penaltı sahnesi.
 
-## Başlama talimatı geldiğinde ilk iş
+## Tamamlanan 2. adım: iskelet ve yerel çalışma
 
-Planın **0 ve 1. adımları tamamlandı**. Sıradaki uygulama işi **2. adım: iskelet ve yerel çalışma**. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. Kısa ömürlü bir dal gerekiyorsa `codex/` önekini kullan.
+- Tek komut: `npm run dev`; arayüz ve API aynı adreste (`127.0.0.1:5173`). Önce Node.js 24 ve npm 11.19.0 ile `npm ci`; hesap veya gizli değer gerekmez.
+- `src/` arayüz, `worker/` API. Cloudflare Vite eklentisi yerelde Workers çalışma ortamını kullanır. `/api` ve `/api/*` API’ye ayrılır; diğer yollar statik/SPA sunumundadır.
+- `GET /api/health` uygulama sağlığını bildirir; DB/Auth kontrolü değildir. Türkçe başlangıç ekranı günlük oyunun henüz açılmadığını açıklar; puan veya süre üretmez.
+- CI: lockfile ile betiksiz kurulum → lint → TypeScript → iki API testi → istemci/Worker build → yüksek/kritik bağımlılık kontrolü. Dağıtım yok.
+- Doğrulama: testlerin önce başarısız olduğu görüldü, uygulama sonrası ikisi geçti. Temiz `npm ci` sonrasında `npm run check` geçti. Yerel HTTP’de sağlık ve API/SPA ayrımı; gerçek tarayıcıda geliştirme/üretim başlangıç ekranı ve dar mobil görünüm kontrol edildi.
+- Üretim bağımlılıklarının audit sonucu temiz. Geliştirme araçlarındaki tek `minimatch` açığına bağlı 10 orta seviye bulgunun erişilebilirlik değerlendirmesi ve 12 Kasım 2026 yeniden inceleme tarihi [README](../README.md) içinde.
+- Geri alma: iskelet commit’i geri alınabilir; bulut kaynağı, migration veya kullanıcı verisi oluşturulmadı.
 
-İlk dilim: seçilen TypeScript/React/Vite/Hono yapısının yerel çalışması, Türkçe başlangıç ekranı, sağlık uç noktası ve uygun temel CI doğrulaması. Tek soruluk oyun mantığı planın sonraki adımıdır. Bütün oyunu tek büyük değişiklikte oluşturma. İlgili güncel resmî kurulum belgeleri ve gerçekten kullanılabilir beceriler okunmalı; paket sürümü ve komut uydurulmamalı.
+## Sıradaki uygulama işi
 
-Her tamamlanan mantıksal adımda uygun test/derleme veya belge kontrolü, commit ve push yapılır. Yeni chat, Git deposundaki dosyaları okuyarak kabul edilmiş bağlamı yeniden kurmalıdır; eski chat’in bütün konuşmasının otomatik aktarılacağını varsaymamalıdır.
+Planın **0, 1 ve 2. adımları tamamlandı**. Sıradaki iş **3. adım: şema ve kaynaklı içerik**. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. 3. adımın migration, varlık/alias, sürümlü soru/cevap ve inceleme içe aktarma sınırlarını uygula. Tek soruluk uçtan uca oyun 4. adımdır; bütün oyunu tek büyük değişiklikte oluşturma.
+
+Her tamamlanan mantıksal adımda uygun doğrulama, odaklı commit ve push yapılır. Paket komutları [README](../README.md) ve `package.json` içinde. Güncel resmî belgeler ve gerçekten kullanılabilir beceriler kullanılır; henüz olmayan servis veya performans sonucu varsayılmaz.
 
 ## Daha sonra doğrulanacak ayrıntılar
 
@@ -45,8 +53,6 @@ Google/Cloudflare/Supabase hesap sahipliği, yönetici hesapları, alan adı ve 
 
 Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 kaynak; puan/nadirlik alanları editör ataması yapılmadığından boştur. Planın kabulü cevaplara puan atanmış veya soru sürümleri yayımlanmış olduğu anlamına gelmez.
 
-## İleride yeni chat’te kullanılabilecek başlangıç mesajı
+## Yeni chat’te kullanılabilecek devam mesajı
 
-Bu mesaj ancak kullanıcı uygulamaya başlamaya karar verdiğinde kullanılmak içindir:
-
-> Doksana uygulamasına başlayalım. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 2. adımından küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 2. adımı tamamlandı; 3. adım olan şema ve kaynaklı içerikten küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.

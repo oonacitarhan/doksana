@@ -20,3 +20,9 @@ coverage/
 .venv/
 __pycache__/
 *.py[cod]
+
+# Workers yerel durumu ve gizli ortam değerleri
+.wrangler/
+.dev.vars*
+*.tsbuildinfo
+*.log
