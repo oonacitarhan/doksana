@@ -12,20 +12,23 @@ function docker(args: string[], input?: string) {
 }
 
 /** Yalnız bu süreç için ağsız, geçici PostgreSQL; mevcut DB'lere bağlanmaz. */
-export async function createDatabase(network = 'none') {
+export async function createDatabase(network = 'none', manageSignals = true, password?: string) {
   const name = `doksana-content-${process.pid}-${Date.now()}`
+  const auth = password ? ['--env', `POSTGRES_PASSWORD=${password}`, '--env', 'POSTGRES_HOST_AUTH_METHOD=scram-sha-256',
+    '--env', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256'] : ['--env', 'POSTGRES_HOST_AUTH_METHOD=trust']
   docker(['run', '--detach', '--rm', '--name', name, '--network', network,
     '--user', 'postgres', '--read-only', '--cap-drop', 'ALL',
     '--security-opt', 'no-new-privileges', '--pids-limit', '128', '--memory', '512m',
     '--tmpfs', '/var/lib/postgresql/data:rw,mode=1777',
     '--tmpfs', '/var/run/postgresql:rw,mode=1777', '--tmpfs', '/tmp:rw,mode=1777',
     '--env', 'PGDATA=/var/lib/postgresql/data/pgdata',
-    '--env', 'POSTGRES_HOST_AUTH_METHOD=trust', image])
+    ...auth, image])
 
-  const sql = (input: string) => docker(['exec', '-i', name, 'psql', '-X', '-q', '-A', '-t',
+  const credentials = password ? ['-e', `PGPASSWORD=${password}`] : []
+  const sql = (input: string) => docker(['exec', '-i', ...credentials, name, 'psql', '-X', '-q', '-A', '-t',
     '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'], input)
   const sqlAsync = (input: string, applicationName: string) => new Promise<string>((resolve, reject) => {
-    const child = spawn('docker', ['exec', '-i', '-e', `PGAPPNAME=${applicationName}`, name,
+    const child = spawn('docker', ['exec', '-i', ...credentials, '-e', `PGAPPNAME=${applicationName}`, name,
       'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'])
     let stdout = ''; let stderr = ''
     child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk })
@@ -42,7 +45,7 @@ export async function createDatabase(network = 'none') {
     process.off('SIGINT', onSignal).off('SIGTERM', onSignal)
     docker(['stop', '--time', '2', name])
   }
-  process.once('SIGINT', onSignal).once('SIGTERM', onSignal)
+  if (manageSignals) process.once('SIGINT', onSignal).once('SIGTERM', onSignal)
   try {
     let ready = false
     // İmajın initdb sırasında açtığı geçici sunucu yalnız socket dinler.

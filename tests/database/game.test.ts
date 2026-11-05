@@ -81,6 +81,26 @@ describe('Tek soruluk atomik tur', () => {
     expect(state.prompt).toBeNull()
   })
 
+  it('gün kapanışı yakınsa 30 saniye yerine kalan pencereyi kullanır', () => {
+    const round = open()
+    db.sql("update doksana_game.rounds set closes_at = clock_timestamp() + interval '2 seconds';")
+    const state = JSON.parse(db.sql(`select public.doksana_start_round('${hash}', '${round.id}');`))
+    expect(state.deadline).toBe(state.closes_at)
+    expect(Date.parse(state.deadline) - Date.parse(state.started_at)).toBeLessThanOrEqual(2000)
+  })
+
+  it('30 günlük gönderimler silinse bile nihai sonucu ve tek etkiyi korur', () => {
+    const round = open()
+    db.sql(`select public.doksana_start_round('${hash}', '${round.id}');
+      select public.doksana_answer('${hash}', '${round.id}', '00000000-0000-4000-8000-000000000001', 'Arda Güler');
+      update doksana_game.submissions set received_at = now() - interval '31 days', expires_at = now() - interval '1 day';`)
+    expect(db.sql('select public.doksana_purge_submissions();')).toBe('1')
+    const retry = JSON.parse(db.sql(`select public.doksana_answer('${hash}', '${round.id}',
+      '00000000-0000-4000-8000-000000000001', 'Arda Güler');`))
+    expect(retry.state.points).toBe(100)
+    expect(db.sql('select count(*) from doksana_game.submissions;')).toBe('0')
+  })
+
   it('iki eşzamanlı doğru cevapta tek nihai sonuç üretir', async () => {
     const round = open()
     db.sql(`select public.doksana_start_round('${hash}', '${round.id}');`)
