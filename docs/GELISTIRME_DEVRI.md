@@ -1,13 +1,13 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 5 Kasım 2026. **Durum:** Kullanıcının yeni talimatıyla uygulamaya başlandı; 2. ve 3. adımlar tamamlandı.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–4. adımları tamamlandı; sırada günlük beşli var.
 
 ## Mevcut durum
 
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
-- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk atomik DB işlemleri eklendi; HTTP/yerel uçtan uca bağlantı ve arayüz sürüyor. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
+- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda misafir oturumu, tek soruluk atomik DB işlemleri, gerçek HTTP/RPC bağlantısı ve basit sonuç ekranı tamamlandı. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
 - Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adımın çalışma dalı `codex/tek-soruluk-tur`.
 
 ## Okuma sırası
@@ -50,11 +50,21 @@
 - Doğrulama: 19 gerçek PostgreSQL testi ve 3 Vitest testi; lint/tür/build. İki bağlantıyla yayın–düzenleme yarışları, RLS, tekrar içe aktarım, hatada rollback ve yeni revizyon test edildi. Yerel önizlemede 35 bölüm/346 cevap ve kaynak açılması tarayıcıda kontrol edildi. [Şema rehberi](ICERIK_SEMASI.md) sınırları açıklar.
 - Geri alma: yalnız geçici test verisi oluştuğu için kod commit’leri geri alınabilir; kalıcı DB’ye uygulanmış migration yok. İleride veri varsa şema drop etmek geri alma yöntemi değildir.
 
+## Tamamlanan 4. adım: tek soruluk uçtan uca tur
+
+- `npm run dev:game`: oturuma özel geçici PostgreSQL + PostgREST + Vite/Worker. Sentetik DEMO-01 kadrosu; hiçbir araştırma sorusuna puan atanmadı. Yenileme süreyi/sonucu korur; ortam yeniden başlatılırsa yeni test DB’si oluşur.
+- Misafir için HttpOnly/SameSite=Strict çerez; DB’de yalnız SHA-256 özeti. Üretim varsayılanı Secure/`__Host-`; HTTP istisnası açık yerel bayrak ve loopback ile sınırlı. Sahiplik RPC’de denetlenir, ayrıcalıklı anahtar tarayıcıya gitmez.
+- DB satır kilidinden sonra güncel saat alınır. Yanlış cevap tekrar denenir; belirsiz alias tam ad ister. İlk doğru kesin gol, süre sonu 0; gün kapanışı pencereyi kısaltır. Aynı istek tekrarı ve eşzamanlı doğru cevap ikinci etki üretmez.
+- Doğrulama: 31 gerçek DB/HTTP testi ve 9 hızlı test; lint/tür/build. DB’nin golü yazmasından sonra yanıtın kaybolması, tekrar isteği, iki bağlantıda kilit beklemesi ve kesin son zaman sınandı. `>=` karşılaştırması geçici olarak `>` yapıldığında sınır testi beklenen biçimde başarısız oldu; özgün kod geri yüklendi.
+- Gerçek tarayıcıda yanlış → belirsiz ad → ASCII doğru cevap, sayfa yenileme, 100 puan ve süre dolunca 0 puan; 360 px görünüm ve konsol hataları kontrol edildi. Sunucu sonucuna göre güncellenen sayaç ve belirsiz ağ yanıtında aynı isteği yeniden deneme arayüzü var.
+- Gönderimlerin 30 günlük silme fonksiyonu hazır; zamanlanmış görev 11. aşamada bağlanmalı. Supabase yönetilen ağ geçidi/Auth ve üretim dağıtımı doğrulanmadı. Bulut kaynağı, gerçek hesap veya resmî sonuç yok. [Ayrıntılı rehber](TEK_SORULUK_TUR.md).
+- Geri alma: yalnız geçici yerel test verisi var; kod commit’leri geri alınabilir. Kalıcı DB’ye migration uygulanmadı.
+
 ## Sıradaki uygulama işi
 
-Planın **0–3. adımları tamamlandı**. **4. adım: tek soruluk uçtan uca tur** sürüyor. DB dilimi ve gerçek PostgreSQL davranış testleri eklendi; HTTP/RPC bağlantısı ve basit sonuç ekranı tamamlanacak. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. Misafir kimliği, sunucu zamanlayıcı, atomik cevap RPC’si ve basit sonuç akışını ekle. Günlük beşli 5. adımdır.
+Planın **0–4. adımları tamamlandı**. Kullanıcının devam talimatıyla **5. adım: günlük beşli** uygulanacak: İstanbul günü, yayın sürümü, beş soru, 500 puan toplam ve gün/oyuncu için tek resmî tur. Gece yarısı ve iki sekme testleri gereklidir. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru.
 
-4. adım için üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş soru kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
+Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
 Her tamamlanan mantıksal adımda uygun doğrulama, odaklı commit ve push yapılır. Paket komutları [README](../README.md) ve `package.json` içinde. Güncel resmî belgeler ve gerçekten kullanılabilir beceriler kullanılır; henüz olmayan servis veya performans sonucu varsayılmaz.
 
@@ -66,4 +76,4 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 3. adımı tamamlandı; 4. adım olan tek soruluk uçtan uca turdan küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 4. adımı tamamlandı; 5. adım olan günlük beşliden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.

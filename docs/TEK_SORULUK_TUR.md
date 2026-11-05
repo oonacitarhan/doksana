@@ -45,3 +45,9 @@ Normal `npm run dev` dış DB ayarı olmadan açılış ekranını sunar. Bağl�
 Yazma isteklerinde Origin aynı olmalı. Gövde sınırı 2 KiB, cevap sınırı 120 karakterdir. İstemci oyuncu kimliği, puan, soru sürümü veya saat belirleyemez. RPC yanıtı tür ve durum bakımından doğrulanır; oyuncuya açık alanlar seçilerek döndürülür. SQL hata ayrıntıları, cevap listesi, misafir özeti ve ayrıcalıklı anahtar yanıta konmaz. Tüm oyun yanıtları `no-store` kullanır. [PostgREST rol sistemi](https://docs.postgrest.org/en/stable/references/auth.html), [RPC çağrısı](https://docs.postgrest.org/en/stable/references/api/functions.html).
 
 Bu test PostgreSQL + PostgREST + Hono zincirini gerçekten çalıştırır. Yanıt kaybı denemesinde RPC DB'de tamamlandıktan sonra bağlantı hatası üretilir; aynı istekle tekrar, ikinci puan/kayıt üretmeden önceki sonucu döndürür. Supabase'in yönetilen ağ geçidi, Auth, hesap sahipliği ve üretim kurulumu henüz doğrulanmış değildir.
+
+## Arayüz ve kontrol sonucu
+
+`src/Game.tsx` hazır → aktif → gol/süre doldu akışını sunar. Tarayıcı sayacı `server_now` ve son zamandan türetilir, monotonic saatle ilerler; sonuç sunucudan kesinleştirilir. Yenileme aynı turu açar. Geciken eski yanıt daha yeni revizyonu geriye çeviremez. Yanıt alınamazsa aynı cevap ve istek kimliğiyle yeniden deneme yapılır; kullanıcı bu sırada cevabı değiştirmez.
+
+6 Kasım doğrulamasında `npm run check` (9 hızlı test), `npm run test:db` (31 test) ve istemci/Worker derlemesi geçti. Son zaman karşılaştırmasının `>=` yerine `>` yapılması sınır testini başarısız kıldı; özgün migration geri yüklendi. Gerçek tarayıcıda yanlış/belirsiz/ASCII doğru cevap, yenilemede aynı süre, 100 puan, süre sonunda 0 ve 360 px görünüm kontrol edildi. Gerçek oyuncu gecikmesi veya yük kapasitesi ölçüldüğü iddia edilmez.
