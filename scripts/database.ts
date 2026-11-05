@@ -1,0 +1,61 @@
+import { spawn, spawnSync } from 'node:child_process'
+import { readFileSync, readdirSync } from 'node:fs'
+import { setTimeout } from 'node:timers/promises'
+
+const image = 'postgres:16-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab'
+
+function docker(args: string[], input?: string) {
+  const result = spawnSync('docker', args, { input, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 })
+  if (result.error) throw result.error
+  if (result.status !== 0) throw new Error(result.stderr || result.stdout)
+  return result.stdout.trim()
+}
+
+/** Yalnız bu süreç için ağsız, geçici PostgreSQL; mevcut DB'lere bağlanmaz. */
+export async function createDatabase() {
+  const name = `doksana-content-${process.pid}-${Date.now()}`
+  docker(['run', '--detach', '--rm', '--name', name, '--network', 'none',
+    '--user', 'postgres', '--read-only', '--cap-drop', 'ALL',
+    '--security-opt', 'no-new-privileges', '--pids-limit', '128', '--memory', '512m',
+    '--tmpfs', '/var/lib/postgresql/data:rw,mode=1777',
+    '--tmpfs', '/var/run/postgresql:rw,mode=1777', '--tmpfs', '/tmp:rw,mode=1777',
+    '--env', 'PGDATA=/var/lib/postgresql/data/pgdata',
+    '--env', 'POSTGRES_HOST_AUTH_METHOD=trust', image])
+
+  const sql = (input: string) => docker(['exec', '-i', name, 'psql', '-X', '-q', '-A', '-t',
+    '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'], input)
+  const sqlAsync = (input: string, applicationName: string) => new Promise<string>((resolve, reject) => {
+    const child = spawn('docker', ['exec', '-i', '-e', `PGAPPNAME=${applicationName}`, name,
+      'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'])
+    let stdout = ''; let stderr = ''
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk })
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk })
+    child.on('error', reject)
+    child.on('close', (code) => { if (code === 0) resolve(stdout.trim()); else reject(new Error(stderr)) })
+    child.stdin.end(input)
+  })
+  let closed = false
+  const onSignal = () => { close(); process.exit(130) }
+  const close = () => {
+    if (closed) return
+    closed = true
+    process.off('SIGINT', onSignal).off('SIGTERM', onSignal)
+    docker(['stop', '--time', '2', name])
+  }
+  process.once('SIGINT', onSignal).once('SIGTERM', onSignal)
+  try {
+    let ready = false
+    // İmajın initdb sırasında açtığı geçici sunucu yalnız socket dinler.
+    // TCP kontrolü, migration'ın asıl sunucu başlamadan çalışmasını önler.
+    for (let attempt = 0; attempt < 100; attempt++) {
+      try { sql('select 1;'); ready = true; break } catch { await setTimeout(100) }
+    }
+    if (!ready) throw new Error('Yerel PostgreSQL başlatılamadı.')
+    const migrations = readdirSync('supabase/migrations').filter((file) => file.endsWith('.sql')).sort()
+    for (const file of migrations) sql(readFileSync(`supabase/migrations/${file}`, 'utf8'))
+    return { sql, sqlAsync, close }
+  } catch (error) {
+    close()
+    throw error
+  }
+}

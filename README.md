@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 2. adımı uygulandı: yerel iskelet hazır.** React/Vite arayüzü ve Hono/Workers API’si birlikte çalışır. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; oyun mantığı ve giriş sonraki adımlarda geliştirilecek.
+**Planın 3. adımı tamamlandı: içerik şeması ve inceleme önizlemesi hazır.** React/Vite arayüzü ve Hono/Workers API’si birlikte çalışır. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; oyun mantığı ve giriş sonraki adımlarda geliştirilecek.
 
 ## Yerel çalışma
 
@@ -30,6 +30,12 @@ GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run che
 
 5 Kasım 2026 denetiminde üretim bağımlılıklarında bulgu yoktur. Geliştirme zincirindeki `minimatch@10.2.6`, [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) nedeniyle toplam 10 orta seviye kayıt üretir. Saldırı, dışarıdan sağlanan glob desenini gerektirir; mevcut lint/TypeScript desenleri depoda sabittir ve paket üretim çalışma yoluna girmez. Üst bağımlılıklar henüz düzeltilmiş ana sürümü seçmediği için zorlayıcı ana sürüm override/downgrade uygulanmadı. **Yeniden inceleme:** 12 Kasım 2026 veya ilk bağımlılık güncellemesi/genel yayın öncesi, hangisi önceyse. Bu tarih otomatik görev oluşturmaz.
 
+## Kaynaklı içeriği yerelde inceleme
+
+Çalışan Docker ile `npm run test:db` gerçek PostgreSQL testlerini çalıştırır. `npm run content:preview` geçici DB’de 35 soruyu içe aktarır ve `http://127.0.0.1:4174/` adresinde tam cevap/kaynak önizlemesini açar. Yalnız rapor dosyaları için `npm run content:review` kullanılır. Ayrıntılar [içerik şeması ve test rehberinde](docs/ICERIK_SEMASI.md).
+
+**35 soru, 346 cevap, 204 varlık, 37 kaynak.** Puan/nadirlik alanları boş; tüm soruların yayını engelli. İnceleme onayı veya kaynak doğrulaması otomatik yapılmaz. Araştırma verisi uygulamanın tarayıcı paketine girmez.
+
 ## İnceleme belgeleri
 
 - [Ayrıntılı tam yığın uygulama planı](docs/UYGULAMA_PLANI.md): kabul edilen ürün kararları, kabul edilen mimari, veri modeli, API, Türkçe cevap eşleme, güvenlik, maliyet, ölçekleme ve aşamalı geliştirme.
@@ -47,4 +53,4 @@ Araştırma tarihi: **5 Kasım 2026**. Referansın tasarımı ve varlıkları Do
 
 ## Çalışma biçimi
 
-Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının 5 Kasım 2026 başlangıç talimatıyla 2. adım tamamlandı. Sıradaki dilim 3. adım: şema ve kaynaklı içerik; güncel sınırlar geliştirme devrinde kayıtlı.
+Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 3. adım tamamlandı. Sıradaki dilim 4. adım: tek soruluk uçtan uca tur; güncel sınırlar geliştirme devrinde kayıtlı.

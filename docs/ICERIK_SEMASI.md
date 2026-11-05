@@ -1,0 +1,49 @@
+# İçerik şeması ve yerel doğrulama
+
+3. adım, içerik kayıtlarını ve yayın koşullarını hazırlar. Oyuncu, tur, gönderim, Google oturumu ve günlük beşli sonraki adımlardadır.
+
+## Sınırlar
+
+- SQL dosyaları `supabase/migrations/` içinde sıralı ve transaction kapsamındadır. Mevcut migration yayımlandıktan sonra değiştirilmez; yeni değişiklik yeni dosyadır. [Supabase migration yaklaşımı](https://supabase.com/docs/guides/local-development/database-migrations).
+- `doksana_content` özel şemadır; Data API’nin `public` şemasına cevap anahtarı eklenmez. PUBLIC şema/tablo/fonksiyon erişimi kaldırılmıştır. Tüm içerik tablolarında RLS açıktır; oyuncu politikası yoktur. İçe aktarım yalnız migration sahibi yetkisiyle yapılır. Supabase rollerine ek erişim verilmedi.
+- `entities` varlık kimliği, `questions` kalıcı soru kimliği, `question_versions` kesin metin/kapsam revizyonudur. Vatandaşlık veya millî temsil isimden türetilmez. Kaynaklar, cevapların görünen adları ve yazımlar sürüme bağlıdır.
+- `answers` kademeyi saklar; puan `kademe × 20` olarak DB’de türetilir. Boş kademe boş puandır. Sağ/sol yön, nadirlik gerekçesi/güveni ve ölçülmüş popülerlik ayrı alanlardır; ölçüm yoksa popülerlik boş kalır.
+- `evidence` soru sürümünün kaynak kopyasıdır. `answer_evidence` editörün belirlediği cevap–kanıt ilişkisidir; soru düzeyindeki kaynağın her cevabı kanıtladığı varsayılmaz.
+
+## Yayın koşulları
+
+`publication_issues(uuid)` eksikleri Türkçe listeler. Yayın için kapsam, tam cevap kümesi, kaynak ve alias inceleme bayrakları açık olmalı; her cevap kademe, gerekçe, güven ve sabit yön taşımalı; en az bir cevap 100 puan almalı. Her cevaba kanıt bağlanmalı ve kanonik yazım onaylanmalı. Ek yazımlar kabul veya belirsiz olarak incelenmeli ya da çıkarılmalıdır. Aynı soru içinde farklı cevaplara giden normalize yazım, bütün karşılıkları açıkça belirsiz işaretlenmedikçe yayın engelidir. Belirsiz yazım `approved` olamaz; sonraki oyun RPC’si bu anahtarda tam ad isteyecektir. Beş kademenin tamamını doldurmak gerekmez.
+
+Doğrudan `status = 'published'` yazımı da aynı trigger kontrolünden geçer. Yayımlanmış sürümün metni, kapsamı, cevabı, alias’ı veya kanıtı değiştirilemez; yeni revizyon oluşturulur. Çocuk kayıtları, yayın işlemiyle aynı ebeveyn satırını kilitler. İçerik düzeltmesinin geçmiş sonuçlara uygulanması bu aşamada yoktur; K26/K29 kapsamındaki sonuç revizyonu ileride ayrıca geliştirilecektir.
+
+Normalleştirmenin tek otoritesi `doksana_content.normalize_answer(text)` fonksiyonudur: NFKD, birleşik işaretleri ayıklama, Türkçe/ASCII harf eşleme, apostrof/nokta sadeleştirme ve boşluk/tire düzenleme. Yabancı isimler için onaylı alias gerekir; benzer yazıma otomatik gol yoktur. TypeScript içinde ikinci bir normalleştirici bulunmaz. [PostgreSQL kısıtlarının sınırları](https://www.postgresql.org/docs/16/ddl-constraints.html).
+
+## Gerçek PostgreSQL testleri
+
+Node.js 24, npm 11.19.0 ve çalışan Docker gerekir:
+
+```sh
+npm ci
+npm run test:db
+```
+
+Test yardımcısı digest ile sabit PostgreSQL 16 imajında, ağsız ve port yayımlamayan geçici bir container oluşturur. Veriler `tmpfs` içindedir; mevcut DB’ye veya bulut hesabına bağlanmaz. `trust` yalnız bu yalıtılmış test container’ının container içindeki loopback erişimi içindir. Test bitince yalnız oluşturduğu container durdurulur. İlk çalışmada imaj indirilmesi gerekebilir. Bu, gerçek PostgreSQL testidir; tüm Supabase Auth/Data API yığınının doğrulandığı anlamına gelmez.
+
+Başarısız test işlemleri bağlantı kapanınca rollback olur. Kapsanan davranışlar: Türkçe/ASCII/Unicode eşleme, kademe sınırı, üretilen puan, eksik içerikle yayın engeli, 100 puan zorunluluğu, alias çakışması, yayımlanmış kayıt kilidi ve anonim erişim/RLS.
+
+## İnceleme içe aktarımı ve önizleme
+
+```sh
+npm run content:review
+npm run content:preview
+```
+
+İki komut da yeni, geçici bir PostgreSQL ortamı açar; migration’ları uygular ve mevcut JSON’u yalnız inceleme taslağı olarak içe aktarır. Gerçek bir proje veya kalıcı DB’ye bağlanmaz. İlk komut `.local/icerik-inceleme.json` ve `.local/icerik-onizleme.html` üretip çıkar; ikinci komut ayrıca `http://127.0.0.1:4174/` adresinde yerel önizlemeyi sunar. `Ctrl+C` sunucuyu kapatır. DB rapor üretildikten sonra durdurulmuştur; bu ekran bir yönetim veya yayın API’si değildir. `.local/` Git’e ve tarayıcı uygulama paketine girmez.
+
+İçe aktarımda JSON ve digest, SQL’e metin eklemek yerine `COPY CSV` verisiyle taşınır. `import_research(jsonb, text)` bütün paketi tek işlemde yazar; SHA-256 özeti aynı paket için ikinci kayıt oluşmasını engeller. Değişmiş paket soru sürümlerine yeni revizyon ekler, eski metni değiştirmez. Kimlikler yalnız aynı türdeki tam kanonik ada göre paylaşılır; vatandaşlık, millî temsil veya fuzzy kimlik eşlemesi çıkarılmaz. Konu/grup değişikliği editör incelemesi gerektirir ve sessizce eski kaydın üzerine yazılmaz.
+
+Mevcut sonuç: **35 soru, 346 cevap kaydı, 204 varlık ve 37 farklı kaynak**. Puanlı veya yayımlanmış cevap/soru yoktur. DB normalleştirmesine göre soru içi alias çakışması bulunmadı; bu sonuç alias’ları editör onaylı yapmaz. Tüm kapsam/cevap/kaynak inceleme bayrakları kapalı, cevap–kanıt ilişkileri henüz seçilmemiştir. Havuzun tamamında yayın engeli vardır. Araştırma tarihi, sorunun zaman kesimi olarak otomatik kullanılmaz; özgün soru ve kapsam metni korunur.
+
+Önizleme her sorunun tam metnini, kapsamını, editör notunu, bütün cevap/yazımları, DB anahtarlarını, eksik yayın koşullarını ve kayıtlı kaynakları gösterir. HTML çıktısı metinleri escape eder, script çalıştırmaz ve yalnız loopback adresine bağlanır. Kaynaklar bu teknik içe aktarım sırasında yeniden araştırılmış sayılmaz.
+
+Ek testler aynı dosyanın tekrarını, hatalı kaynakta tam rollback’i, eski/yeni revizyonları, SQL/HTML işaretlerinin veri olarak kalmasını ve iki eşzamanlı DB bağlantısında yayın–düzenleme kilidini doğrular. Test izolasyonu varsayılan PostgreSQL `READ COMMITTED` düzeyindedir. Bulutta kullanılacak PostgreSQL sürümü, Supabase Data API/Auth ve gerçek yetkili RPC akışı ilgili kurulum adımında ayrıca doğrulanacaktır.
