@@ -1,0 +1,191 @@
+{
+  "title": "Longshots public website evidence index",
+  "inspection_date": "2026-11-05",
+  "reference_timezone": "Europe/Istanbul",
+  "url": "https://longshots.app/",
+  "match_day": 3,
+  "report": "LONGSHOTS_WEBSITE_ANALYSIS.md",
+  "source_assets": [
+    {
+      "name": "homepage",
+      "url": "https://longshots.app/",
+      "bytes": 2361,
+      "sha256": "ba2993c9355fda8539eded1735f0ea2640db4743746428f4880c7c73e9bf3218"
+    },
+    {
+      "name": "frontend",
+      "url": "https://longshots.app/assets/index-4ue2XEHJ.js",
+      "bytes": 417508,
+      "sha256": "07028db6b24998afe0c44580c8cde9cfe85176e953528d978434dbaffca306ff"
+    },
+    {
+      "name": "stylesheet",
+      "url": "https://longshots.app/assets/index-B-_gce6z.css",
+      "bytes": 48664,
+      "sha256": "274558ba1bd83b444d720c9390fc1bc47b7ead79e22655849a627071d41887a2"
+    },
+    {
+      "name": "manifest",
+      "url": "https://longshots.app/manifest.webmanifest",
+      "bytes": 546,
+      "sha256": "9d35e184b024f62ae7ce82d740aa0d61fe54e8ea47794e5b91cba0c04f2a612f"
+    }
+  ],
+  "browser_observations": [
+    "Current-day guest play completed without authentication.",
+    "Seven questions, each beginning with a 25-second countdown.",
+    "Blank input disables submission; ordinary input did not show autocomplete suggestions.",
+    "Button click and Enter both submitted answers.",
+    "Two incorrect submissions on question 3 were followed by an accepted answer before time expired.",
+    "Wrong submissions left the question active; their football outcome messages varied.",
+    "Deliberate blank timeout on question 4 earned zero yards with slide-tackle feedback.",
+    "Lowercase surname kuyt resolved to Dirk Kuyt.",
+    "Accent-free Ailton resolved to Aílton.",
+    "Final round total 162 of 700 yards; Non-League performance level.",
+    "At one observation final comparison showed 56 percent against a site-reported population of 202586; not independently audited.",
+    "FA Cup team sheet showed Wigan Athletic at 24 percent in 55-yard tier and Arsenal at 4 percent in 6-yard tier.",
+    "Current-day keeper answers were protected until the next day in the report and team sheet.",
+    "Golden Boot table visible to guests with sign-in prompt for inclusion.",
+    "Archive showed editions 2 and 1 with disabled play actions for a guest.",
+    "Initial account view offered passwordless six-digit email code; no code requested.",
+    "Reload after completion restored the completed round.",
+    "Default narrow browser layout inspected; desktop Clubhouse sampled via temporary viewport override and then reset."
+  ],
+  "round": [
+    {
+      "number": 1,
+      "category": "FA Cup winners",
+      "input": "Arsenal",
+      "canonical_answer": "Arsenal",
+      "tier": "tap",
+      "yards": 6
+    },
+    {
+      "number": 2,
+      "category": "Chelsea Premier League scorers",
+      "input": "Demba Ba",
+      "canonical_answer": "Demba Ba",
+      "tier": "forty",
+      "yards": 40
+    },
+    {
+      "number": 3,
+      "category": "Men World Cup final scorers",
+      "unsuccessful_inputs": [
+        "definitely not a footballer",
+        "Cristiano Ronaldo"
+      ],
+      "input": "Geoff Hurst",
+      "canonical_answer": "Geoff Hurst",
+      "tier": "edge",
+      "yards": 18
+    },
+    {
+      "number": 4,
+      "category": "La Liga participants",
+      "deliberate_timeout": true,
+      "tier": null,
+      "yards": 0
+    },
+    {
+      "number": 5,
+      "category": "Premier League hat-trick scorers",
+      "input": "kuyt",
+      "canonical_answer": "Dirk Kuyt",
+      "tier": "forty",
+      "yards": 40
+    },
+    {
+      "number": 6,
+      "category": "Real Madrid managers",
+      "input": "Guus Hiddink",
+      "canonical_answer": "Guus Hiddink",
+      "tier": "edge",
+      "yards": 18
+    },
+    {
+      "number": 7,
+      "category": "Bundesliga seasonal top scorers",
+      "input": "Ailton",
+      "canonical_answer": "Aílton",
+      "tier": "forty",
+      "yards": 40
+    }
+  ],
+  "team_sheet_visible_counts": [
+    44,
+    182,
+    64,
+    62,
+    212,
+    51,
+    47
+  ],
+  "frontend_confirmed": {
+    "successful_tier_yards": {
+      "tap": 6,
+      "edge": 18,
+      "forty": 40,
+      "halfway": 55,
+      "keeper": 100
+    },
+    "performance_band_minimums": {
+      "Sunday League": 0,
+      "Non-League": 100,
+      "Championship": 180,
+      "Top Flight": 260,
+      "Ballon d’Or": 380
+    },
+    "daily_epoch_utc": "2026-11-03T00:00:00Z",
+    "daily_period_milliseconds": 86400000,
+    "statistics_minimum_question_population": 20,
+    "leaderboard_requested_limit": 50,
+    "share_image_pixels": [
+      1080,
+      1920
+    ],
+    "generic_open_graph_image_pixels": [
+      1200,
+      630
+    ],
+    "primary_font": "Archivo",
+    "numeric_font": "JetBrains Mono",
+    "nickname_pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{1,14}[A-Za-z0-9]$",
+    "round_api_actions": [
+      "day",
+      "start",
+      "shoot",
+      "reveal",
+      "finish",
+      "keepers",
+      "archive"
+    ],
+    "public_client_rpc_names": [
+      "daily_boot",
+      "answer_counts",
+      "day_rank",
+      "claim_rounds",
+      "my_messages",
+      "message_seen"
+    ]
+  },
+  "unverified": [
+    "server tier-assignment policy",
+    "maximum-tier selection policy",
+    "complete answer alias and typo rules",
+    "server timing tolerance",
+    "server enforcement and anti-cheat",
+    "unique-person population semantics",
+    "logged-in archive gameplay",
+    "email delivery and OTP verification",
+    "multi-device conflict handling",
+    "native sharing and downloaded result artifact",
+    "PWA installation and offline gameplay",
+    "auditory and haptic experience",
+    "midnight rollover and British summer time behavior",
+    "full accessibility conformance",
+    "private editorial workflow",
+    "independent commercial or traffic statistics"
+  ],
+  "scope": "Public-product research only. No account created, no email code requested, no private account data inspected, no share sent, no application implementation started."
+}

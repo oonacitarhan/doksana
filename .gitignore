@@ -1,0 +1,22 @@
+# Local agent and machine configuration
+.agents/
+.codex/
+.aws/
+.DS_Store
+
+# Credentials and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.next/
+coverage/
+.venv/
+__pycache__/
+*.py[cod]
