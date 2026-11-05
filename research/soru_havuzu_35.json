@@ -2133,7 +2133,7 @@
       "kaynaklar": [
         "TFF_08_STATS"
       ],
-      "editor_notu": "Dört cevap var; beş nadirlik kademesini zorla doldurmama önerisine bağlı yayın seçimi.",
+      "editor_notu": "Dört cevap var; kabul edilen kurala göre beş kademenin tamamı zorunlu değil. Yayın öncesinde en az bir cevap 100 puan almalı.",
       "benzer_havuz_grubu": "euro2008",
       "durum": "İnceleme taslağı; yayına hazır değil"
     },
@@ -3426,7 +3426,7 @@
       "kaynaklar": [
         "UEFA_CRO08"
       ],
-      "editor_notu": "Yalnız üç cevap; tüm kademeler zorunlu olursa bu soru yayımlanamaz.",
+      "editor_notu": "Üç cevaplı havuz; kabul edilen kurala göre beş kademenin tamamı zorunlu değil. Yayın öncesinde en az bir cevap 100 puan almalı.",
       "benzer_havuz_grubu": "euro2008",
       "durum": "İnceleme taslağı; yayına hazır değil"
     },

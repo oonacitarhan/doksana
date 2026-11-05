@@ -1,6 +1,6 @@
 # Doksana ayrıntılı uygulama planı
 
-**Durum:** Kullanıcı incelemesi için teknik öneri. Bu belge uygulama geliştirmesini veya ücretli servis açılmasını başlatmaz.
+**Durum:** Kullanıcı tarafından incelendi ve kabul edildi. 5 Kasım 2026 talimatı: Kullanıcının değiştirmediği önerilerle devam edilecek. **Uygulama geliştirmesine henüz başlanmayacak.** Bu kabul, şu anda servis kurma veya ücretli plan açma işlemi başlatmaz.
 
 **Tarih:** 5 Kasım 2026, Europe/Istanbul.
 
@@ -8,9 +8,9 @@
 
 Doksana, Türk erkek futbolu hakkında her gün beş çok cevaplı bilgi sorusu sunacak. Oyuncu her soruda 30 saniye içinde doğru bir cevap yazacak. Her doğru cevap kesin gol olacak; önceden belirlenen nadirlik derecesi hem puanı hem de penaltının kalede ulaştığı konumu belirleyecek. En nadir cevaplar üst köşelere gidecek. Günlük en yüksek puan 500 olacak; resmî tur İstanbul saatiyle 00.00’da kapanacak.
 
-**Önerilen tam yığın:** React + TypeScript + Vite arayüzü; Cloudflare Workers üzerinde Hono API; Supabase üzerinde PostgreSQL ve Google ile giriş; GitHub Actions ile kontrol ve dağıtım. İlk üretim ortamı için Workers Paid ve Supabase Pro birlikte yaklaşık **30 USD/ay** taban bedel oluşturuyor. İnceleme tarihindeki resmî gösterge kuruyla yaklaşık **1.501 TL/ay** eder; vergi, kart kuru farkı, aşım ve alan adı bu tutara dahil değildir. Bu nedenle servis satın alma aşamasında toplam tahsilatın 2.000 TL tavanını karşılayıp karşılamadığı ayrıca kontrol edilecek. Fiyat kaynakları ve daha ucuz seçenekler bölüm 13’te yer alıyor.
+**Kabul edilen tam yığın:** React + TypeScript + Vite arayüzü; Cloudflare Workers üzerinde Hono API; Supabase üzerinde PostgreSQL ve Google ile giriş; GitHub Actions ile kontrol ve dağıtım. **3 kişilik kapalı beta Workers Free + Supabase Free ile başlayacak; genel yayından önce Workers Paid + Supabase Pro’ya geçilecek.** Genel yayın ortamı için bu iki ücretli plan birlikte yaklaşık **30 USD/ay** taban bedel oluşturuyor. İnceleme tarihindeki resmî gösterge kuruyla yaklaşık **1.501 TL/ay** eder; vergi, kart kuru farkı, aşım ve alan adı bu tutara dahil değildir. Bu nedenle servis satın alma aşamasında toplam tahsilatın 2.000 TL tavanını karşılayıp karşılamadığı ayrıca kontrol edilecek. Fiyat kaynakları ve daha ucuz seçenekler bölüm 13’te yer alıyor.
 
-Bu yığın bir **teknik öneridir**; kullanıcının kabul ettiği ürün kararlarıyla aynı statüde değildir. Belgedeki kalan ürün tercihleri bölüm 18’de açıkça incelemeye bırakılmıştır.
+Kullanıcının dosyada yaptığı iki değişiklik korunmuştur: Workers + Supabase mimarisi seçildi ve üç kişilik ücretsiz kapalı beta, ardından ücretli genel yayın kararlaştırıldı. Değiştirilmeyen diğer öneriler de kabul edildi. Metinde kalan “öneri” ifadeleri, bu kabul kapsamındaki başlangıç yaklaşımını veya karşılaştırılan alternatifleri anlatır; ölçülmemiş performans hedefleri ve örnek maliyet girdileri gerçekleşmiş sonuç değildir. Bölüm 18 kararların son durumunu kaydeder.
 
 ## İçindekiler
 
@@ -31,7 +31,7 @@ Bu yığın bir **teknik öneridir**; kullanıcının kabul ettiği ürün karar
 15. Geliştirme ortamı, testler ve dağıtım
 16. Aşamalı uygulama ve GitHub commit planı
 17. Başlıca riskler ve yayına çıkış koşulları
-18. İncelemede karara bağlanacak öneriler
+18. İnceleme sonrası kabul edilen tercihler
 19. Beceriler, eklentiler ve kaynaklar
 
 ## 1 Kesinleşmiş ürün kararları
@@ -69,6 +69,13 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K27 | Kamu sıralaması için Google hesabı ve seçilmiş takma ad gerekir. Eşit puana eşit sıra verilir; misafir sonuçları giriş sonrası bağlanabilir. |
 | K28 | Misafir giriş yaptığında hesabında aynı günün resmî turu zaten varsa hesapta mevcut tur korunur. İki turdan yüksek olanı seçme veya puan birleştirme yok. |
 | K29 | İçerik düzeltmesinde süre içinde kaydedilmiş gönderimler kronolojik değerlendirilir; düzeltilmiş kümeye göre ilk geçerli tarihsel cevap sayılır. |
+| K30 | Kullanıcının değiştirmediği plan önerileri kabul edildi; uygulamaya başlama talimatı henüz verilmedi. |
+| K31 | React + TypeScript + Vite, Hono/Cloudflare Workers ve Supabase PostgreSQL/Auth mimarisi kullanılacak. |
+| K32 | 3 kişilik kapalı beta Workers Free + Supabase Free ile; genel yayın Workers Paid + Supabase Pro’ya yükseltildikten sonra yapılacak. |
+| K33 | Her soruda beş kademeyi doldurmak zorunlu değil; birden çok 100 puanlık cevap olabilir ve her yayımlanan soruda en az bir 100 puanlık cevap bulunur. Sağ/sol yönü cevap sürümünde sabittir. |
+| K34 | Cevap için ek ağ toleransı yok. Atomik DB işleminde güncel sunucu saati kayıtlı son zamandan küçük olmalı; istemci saati belirleyici değil. |
+| K35 | Resmî sonuçlar ve arşivin en iyi/son özetleri hesap ömrünce; normalize gönderimler 30 gün, operasyon logları 14 gün saklanır. Ham istek gövdeleri loglanmaz. |
+| K36 | Sıralamanın ilk görünümü üst 50 ve oyuncunun kendi sırası; yeni eksik cevap düzeltmesinin kademesi aynı düzeltme sürümünde gerekçesiyle sabitlenir. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -137,7 +144,7 @@ Puanlar kabul edilmiş karardır. Aşağıdaki isimler ve kesin koordinatlar tas
 
 Sol/sağ seçiminin puanı değiştirmemesi öneriliyor. Aynı soru sürümü ve cevap aynı görsel tarafı üretebilir; böylece cihazlar arası tekrar gösterimde topun yönü değişmez. Kalecinin hareketi gol sonucunu görselleştirir; şans hesabı yapmaz.
 
-Her soru mutlaka beş kademenin hepsinde cevap bulundurmak zorunda değil. Üç geçerli cevabı olan bir soruya sırf beş kademe dolsun diye sahte cevap veya yapay ayrım eklenmez. Birden çok cevap aynı en yüksek kademeyi paylaşabilir. Bu iki yayın kuralı Ö02’de incelemeye sunuluyor.
+Her soru mutlaka beş kademenin hepsinde cevap bulundurmak zorunda değil. Üç geçerli cevabı olan bir soruya sırf beş kademe dolsun diye sahte cevap veya yapay ayrım eklenmez. Birden çok cevap aynı en yüksek kademeyi paylaşabilir. Bu yayın kuralları inceleme sonrasında K33 kapsamında kabul edildi; her yayımlanan soruda en az bir 100 puanlık cevap bulunacak.
 
 ### Sürümleme ve düzeltme
 
@@ -303,7 +310,7 @@ Cloudflare tarafında uygulama sunucuları istekle ölçeklenebilir; bu, tek Pos
 
 | Alternatif | Güçlü tarafı | Bu proje için bedeli | Durum |
 | --- | --- | --- | --- |
-| Workers + Supabase | Hazır kimlik, PostgreSQL, yönetilen yedek ve taşınabilir SQL | Veritabanı için sabit ücret; iki sağlayıcı | Ana öneri |
+| Workers + Supabase | Hazır kimlik, PostgreSQL, yönetilen yedek ve taşınabilir SQL | Veritabanı için sabit ücret; iki sağlayıcı | Kabul edildi; bu mimariyle devam edilecek |
 | Workers + D1 + Google OAuth çözümü | Daha düşük başlangıç tabanı; kullanım bazlı SQL | Ayrı kimlik/oturum çözümü; SQLite ve D1 sınırları; PostgreSQL’e geçiş ayrı çalışma | Düşük maliyet alternatifi |
 | Vercel + Supabase | İyi dağıtım deneyimi ve mevcut eklenti seçeneği | Ek platform bedeli gündeme gelebilir; ticari kullanımda Hobby uygunluğu yok | Karşılaştırıldı, ana öneri değil |
 | Tek VPS + PostgreSQL | Düşük sabit bedel ve tam kontrol | Sistem güncelleme, yedek, yüksek erişilebilirlik ve büyütme operasyonu | Kolay ölçekleme hedefi nedeniyle ikinci planda |
@@ -406,7 +413,7 @@ Gönderimin cevabı ağda kaybolursa aynı istek kimliğiyle tekrar denenir; sis
 
 Yeni soruya geçiş, önceki sorunun sunucuda kapanmasına bağlıdır. İki sekmeden veya iki cihazdan aynı anda başlatma yeni bir 30 saniye oluşturmaz. Cihazın saatini değiştirmek görüntüyü etkileyebilse bile sunucunun kabul zamanını değiştirmez.
 
-Sürenin ağ sınırındaki kabul toleransı Ö05’te açık bir karardır. Plan, ölçülmemiş gecikme payını sessizce oyun kuralı yapmaz.
+K34 uyarınca ek ağ toleransı yoktur. Atomik cevap işleminde satır kilidinden sonra alınan güncel DB saati, kayıtlı son zamandan küçükse gönderim süre bakımından geçerlidir; eşit veya sonraysa reddedilir. İstemcinin “zamanında gönderdim” beyanı bu sınırı değiştirmez. Ağ/DB gecikmesi prototipte ölçülür; 30 saniyelik kural sessizce uzatılmaz.
 
 ## 10 Türkçe cevap eşleştirme
 
@@ -479,7 +486,7 @@ Yeniden hesaplama iki kez çalıştırıldığında ikinci puan artışı üretm
 
 Her yeniden oyun ayrı bir antrenman turudur. Tarihsel soru ve puan sürümü korunur. “Son deneme”, “en iyi antrenman” ve varsa o günün resmî sonucu birbirine karıştırılmaz. Arşiv, biten günlerden oluşur; henüz açılmamış günlük yayınlara hesap sahibi de erişemez.
 
-Sınırsız tekrar, sonsuz veri saklama zorunluluğu değildir. Kullanıcıya gösterilecek ayrıntılı tekrar geçmişi ve saklama süresi Ö08’de ayrıca öneriliyor.
+Sınırsız tekrar, sonsuz veri saklama zorunluluğu değildir. Kullanıcıya gösterilecek en iyi/son özetler hesap ömrünce korunur; ayrıntılı normalize gönderimler K35 uyarınca 30 gün saklanır.
 
 ### Sıralama ve karşılaştırma
 
@@ -499,9 +506,9 @@ Yerel paylaşım desteklenmezse PNG indirme ve metin kopyalama yolları olur. Ku
 
 ## 13 Altyapı maliyeti ve büyüme yolu
 
-### Başlangıç önerisi
+### Kabul edilen beta ve genel yayın aşamaları
 
-Üretim için **Cloudflare Workers Paid + bir Supabase Pro projesi** öneriyorum. Workers taban bedeli aylık 5 ABD doları, Supabase Pro başlangıcı 25 ABD dolarıdır. Supabase Pro’nun ilk Micro projesindeki compute kredisi nedeniyle bu senaryoda ayrıca ikinci bir 10 dolar eklemiyorum. Ödeme ekranında proje boyutu, ek hizmetler ve güncel fiyatlar yeniden kontrol edilecek. [Workers fiyatları](https://developers.cloudflare.com/workers/platform/pricing/), [Supabase fiyatları](https://supabase.com/pricing).
+**İlk aşama üç kişilik kapalı beta: Cloudflare Workers Free + Supabase Free. Genel yayından önce Cloudflare Workers Paid + bir Supabase Pro projesine geçilecek.** Aşağıdaki ücretli maliyet hesabı kapalı betanın değil genel yayın ortamının tabanıdır. Workers taban bedeli aylık 5 ABD doları, Supabase Pro başlangıcı 25 ABD dolarıdır. Supabase Pro’nun ilk Micro projesindeki compute kredisi nedeniyle bu senaryoda ayrıca ikinci bir 10 dolar eklemiyorum. Ödeme ekranında proje boyutu, ek hizmetler ve güncel fiyatlar yeniden kontrol edilecek. [Workers fiyatları](https://developers.cloudflare.com/workers/platform/pricing/), [Supabase fiyatları](https://supabase.com/pricing).
 
 | Kalem | Aylık başlangıç | Amaç |
 | --- | ---: | --- |
@@ -518,9 +525,9 @@ Pro’nun günlük yedeklerinin saklama penceresi fiyat sayfasında 7 gün olara
 
 | Seçenek | Taban | Karşılığında alınan sınır |
 | --- | ---: | --- |
-| Workers Free + Supabase Free | 0 USD | Küçük beta; ücretsiz istek/CPU/DB sınırları, hareketsizlik ve yedek sorumluluğu |
+| Workers Free + Supabase Free | 0 USD | 3 kişilik kapalı beta için kabul edildi; ücretsiz istek/CPU/DB sınırları, hareketsizlik ve yedek sorumluluğu gözetilecek. Genel yayından önce Workers Paid + Supabase Pro’ya yükseltilecek. |
 | Workers Free + Supabase Pro | 25 USD | Yönetilen DB yedeği; Worker ücretsiz günlük ve işlem CPU sınırları sürer |
-| **Workers Paid + Supabase Pro** | **30 USD** | Önerilen üretim başlangıcı; daha rahat API bütçesi ve yönetilen DB |
+| **Workers Paid + Supabase Pro** | **30 USD** | Genel yayından önce geçilecek kabul edilmiş üretim planı; daha rahat API bütçesi ve yönetilen DB |
 
 Ücretsiz Worker kotası günlük 100 bin dinamik istek ve ücretsiz invocation başına 10 ms CPU gibi sınırlar içerir. Statik varlık istekleri ayrı ücretsiz modele sahiptir. Bunlar kullanıcı sayısı garantisi değildir. Ücretsiz planı seçmek bir ürün kararını değiştirmez; yük testi ve hizmet sınırlarına göre değerlendirilir. [Workers fiyatlandırması](https://developers.cloudflare.com/workers/platform/pricing/), [statik varlıkların ücretlendirilmesi](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
 
@@ -572,9 +579,9 @@ Rate limit hesap/misafir ve ağ düzeylerini birlikte ele alır; ortak ağdaki b
 
 ### Kişisel veri yaşam döngüsü
 
-Google’dan gerekli kimlik bilgileri, hesap/tur bağlantısı ve tercihler tutulur. Kamuya açık listede e-posta veya Google kimliği gösterilmez. E-posta adresi varsayılan takma ad yapılmaz. Yanlış cevap metinleri kişisel veri içerebilir; analiz için süresiz tutulmaz. K26’daki düzeltmenin yapılabilmesi için gereken normalize gönderim anahtarları erişimi sınırlı tabloda, onaylanacak bir süreyle saklanır; ham istek gövdesi operasyon loglarına yazılmaz.
+Google’dan gerekli kimlik bilgileri, hesap/tur bağlantısı ve tercihler tutulur. Kamuya açık listede e-posta veya Google kimliği gösterilmez. E-posta adresi varsayılan takma ad yapılmaz. Yanlış cevap metinleri kişisel veri içerebilir; analiz için süresiz tutulmaz. K26’daki düzeltmenin yapılabilmesi için gereken normalize gönderim anahtarları erişimi sınırlı tabloda K35 uyarınca 30 gün saklanır; ham istek gövdesi operasyon loglarına yazılmaz.
 
-Ö08’deki saklama önerileri onaylanınca şema ve silme görevleri bunlara göre kurulacak. Hesap silme, Auth sağlayıcısı ve uygulama tablolarında tutarlı yürütülmeli; anonim toplu istatistik ile silinecek kişisel kayıt ayrılmalı. Yedeklerin saklama penceresi ve silme sonrası geri yükleme prosedürü belgelenmeli.
+K35’te kabul edilen saklama sürelerine göre şema ve silme görevleri kurulacak. Hesap silme, Auth sağlayıcısı ve uygulama tablolarında tutarlı yürütülmeli; anonim toplu istatistik ile silinecek kişisel kayıt ayrılmalı. Yedeklerin saklama penceresi ve silme sonrası geri yükleme prosedürü belgelenmeli.
 
 KVKK aydınlatma metni, veri sorumlusu kimliği, amaçlar, başvurular ve seçilen sağlayıcıların yurt dışı veri aktarımı koşulları **yayından önce değerlendirilmesi gereken işlerdir**. Bu plan hukuki uygunluk tespiti değildir. Avrupa bölgesi seçimi tek başına Türkiye içi saklama veya hukuki uygunluk anlamına gelmez. İlk sürümde reklam/izleme SDK’sı önerilmiyor; ölçüm için gerekli en küçük ürün olayları kullanılabilir. Hukuki metinler hazırlanırken güncel resmî kaynaklarla ayrı doğrulama yapılacak. [KVKK — yurt dışına aktarım rehberi](https://www.kvkk.gov.tr/Icerik/8143/Kisisel-Verilerin-Yurt-Disina-Aktarilmasi-Rehberi).
 
@@ -609,12 +616,12 @@ Performans için başlangıç **hedefleri**, henüz ölçülmüş sonuçlar değ
 
 ## 16 Uygulama adımları ve commit sınırları
 
-Bu belge uygulamaya başlama talimatı değil, inceleme planıdır. Onaylanan kapsam üzerinden aşağıdaki küçük, çalışır dilimler sırayla ilerler. Her dilimde değişiklik, ilgili doğrulama ve GitHub commit/push birlikte tamamlanır. Kod için kısa ömürlü `codex/…` dalları kullanılabilir; commit içeriği tek amaca hizmet eder.
+Bu plan kabul edilmiştir; kullanıcının “uygulamaya başlama” kısıtı sürer. Uygulamaya geçme talimatı geldiğinde aşağıdaki küçük, çalışır dilimler sırayla ilerler. Her dilimde değişiklik, ilgili doğrulama ve GitHub commit/push birlikte tamamlanır. Kod için kısa ömürlü `codex/…` dalları kullanılabilir; commit içeriği tek amaca hizmet eder.
 
 | Adım | Somut çıktı | Doğrulama / bitiş koşulu |
 | --- | --- | --- |
-| 0 — Bu plan | Kararlar, teknik öneri, 35 kaynaklı soru | İçerik ve belirsizliklerin incelenmesi; belgenin GitHub’a gönderilmesi |
-| 1 — Kararları kapatma | Ö01–Ö08 yanıtları, kabul edilmiş mimari ADR | Çelişen ürün kuralı kalmaması; yayın kurallarının yazılı olması |
+| 0 — Bu plan | Kararlar, mimari, 35 kaynaklı soru | Tamamlandı; kaynaklı belgeler GitHub’da |
+| 1 — Kararları kapatma | Ö01–Ö08 kabul kaydı, kabul edilmiş mimari ADR | Plan incelemesiyle tamamlandı; hesap/alan adı bilgileri ileride dağıtımda sağlanacak |
 | 2 — İskelet ve yerel çalışma | React/TS/Vite, Hono Worker, Türkçe başlangıç ekranı, CI | Yerel tek komutla çalışma; build ve sağlık uç noktası |
 | 3 — Şema ve kaynaklı içerik | Migration, varlık/alias, sürümlü soru/cevap, inceleme içe aktarma | Tüm 35 sorunun önizlemesi; eksik puanlı içeriğin yayımlanamaması |
 | 4 — Tek soruluk uçtan uca tur | Misafir kimliği, sunucu zamanlayıcı, cevap RPC, basit sonuç | Yanlış→doğru, süre sonu, yenileme ve tekrar isteğinde tek sonuç |
@@ -625,8 +632,8 @@ Bu belge uygulamaya başlama talimatı değil, inceleme planıdır. Onaylanan ka
 | 9 — Sıralama ve paylaşım | Günlük liste, eşitlik kuralı, Türkçe PNG/metin | Resmî sonuçtan tek güncelleme; e-posta/cevap sızıntısı yok |
 | 10 — Yönetim paneli | Kaynak, alias, kademe editörü; önizleme, yayın takvimi, audit | Yetki kontrolü, eksik içerik engeli, yayımlanmış sürüm kilidi |
 | 11 — İşletim ve güvenlik | Harcama uyarıları, rate limit, silme/saklama, yedek prosedürü | Yetki/ağ/kesinti senaryoları ve geri yükleme tatbikatı |
-| 12 — Kapalı deneme | 100 günlük oyuncu ölçeğine yönelik yük ve kullanılabilirlik incelemesi | Kritik hata yok; ölçülen maliyet/gecikme; içerik ve Türkçe son kontrol |
-| 13 — İlk yayın | Onaylı alan adı/sağlayıcı ayarları, üretim sürümü ve yayın kontrol listesi | Beşli yayın, Google dönüşü, tur tamamlama, sıralama ve izleme çalışıyor |
+| 12 — Kapalı deneme | Ücretsiz planlarda 3 kişilik beta; genel yayına hazırlıkta 100 günlük oyuncu hedefi için yük/kullanılabilirlik incelemesi | Kritik hata yok; ölçülen maliyet/gecikme; içerik ve Türkçe son kontrol |
+| 13 — İlk genel yayın | Workers Paid + Supabase Pro’ya geçiş, alan adı/sağlayıcı ayarları ve yayın kontrol listesi | Ücretli planlara geçilmiş; beşli yayın, Google dönüşü, tur tamamlama, sıralama ve izleme çalışıyor |
 
 Süre taahhüdünü ekran sayısından türetmiyorum. İlk uçtan uca soru ve OAuth/DB prototipi bittiğinde belirsizlik azalır; ondan sonra takvim daha güvenilir tahmin edilir. Yönetim paneli canlı yayın öncesi zorunludur; geliştirmede ilk soru sürümleri kontrollü içe aktarmayla hazırlanabilir.
 
@@ -649,22 +656,22 @@ Her kod adımının incelemesinde ilgili test sonucu ve geri alma etkisi yazıl�
 
 Önerilen yayın kapısı: kritik puan/kimlik testi açık kalmaması; 35 sorunun her birinin kaynak ve tam cevap kontrolü; kullanılan günler için tüm nadirliklerin atanması; en az birkaç gün önceden hazır içerik; mobil/klavye akışının tamamlanması; bütçenin ödeme ekranında doğrulanması; çalışan yedek ve geri alma; kullanıcıya açık gizlilik/kurallar/iletişim sayfaları.
 
-## 18 İncelemende yanıt gerektiren öneriler
+## 18 İnceleme sonrası kabul edilen tercihler
 
-Aşağıdaki tabloda açık öneriler ile son yanıtlarla kapanmış konular ayrı işaretlidir. Açık kalan tercihler planın somut incelenebilmesi için gerekçeleriyle sunuluyor. Cevaplanmadan ilgili davranış kodlanmayacak.
+5 Kasım 2026’da kullanıcı planı incelediğini ve değiştirmediği maddelerde önerilen seçenekle devam edilmesini bildirdi. Dosyadaki iki kullanıcı değişikliği diğer varsayılanlara üstün gelir. Aşağıdaki kayıt yeni bir onay turu gerektirmez; uygulama başlangıcı için ayrıca talimat beklenecek.
 
-| Kod | Açık konu | İnceleme için öneri / seçenek |
+| Kod | Konu | Son karar |
 | --- | --- | --- |
-| Ö01 | Teknoloji, ücretli plan ve DB bölgesi | React/Vite + Hono/Workers Paid + Supabase Pro; Türkiye’den gecikmesi ölçülecek Avrupa DB bölgesi. Satın alma toplamı 2.000 TL’yi aşarsa önce daha ucuz planı yeniden değerlendirelim. |
-| Ö02 | Küçük cevap havuzu ve kademe yerleşimi | Her soruda beş kademeyi zorla doldurmayalım; birden çok cevap 100 olabilir. Sağ/sol yönü aynı cevap sürümünde sabit olsun. Vuruş etiketleri bölüm 3 ile aynı olsun: Ortaya / Açığa / Köşeye / Direk dibine / Doksana. Günlük 500 puanın erişilebilir olması için her yayımlanmış soruda en az bir 100 puanlık cevap bulunması öneriliyor. |
-| Ö03 | Kamu sıralaması ve eşitlik | **Ana kurallar kabul edildi: K27.** Google hesabı + takma ad; eşit puana eşit sıra; misafir giriş sonrası bağlanabilir. Listenin ilk görünümünde üst 50 + kendi sıran gösterilmesi teknik/arayüz önerisi olarak duruyor. |
-| Ö04 | Gece yarısı ve sorular arası bekleme | **Karara bağlandı: K24/K25.** 00.00 kapanış, bitmeyene 0; her yeni soruyu oyuncu başlatır. Ek pencere yok. |
-| Ö05 | Ağ gecikmesi sınırı | En anlaşılır seçenek: cevap, DB’de otorite kabul edilen sunucu alım zamanına kadar ulaşmalı; istemci saatine güvenilmez. Ek tolerans istenirse herkese aynı sabit pencere tanımlanmalı ve gerçek sürenin 30 saniyeden uzadığı açık olmalı. Tolerans ve alım noktası prototip sonrası kesinleştirilsin. |
-| Ö06 | Hatalı yayımlanmış soru | **Karara bağlandı: K26/K29.** Herkes için yeniden hesaplama ve zamanında gönderilmiş ilk geçerli tarihsel cevabı sayma. Yeni eklenen cevabın kademesinin aynı düzeltme sürümünde gerekçeyle sabitlenmesi uygulama önerisidir. Saklama penceresi Ö08’de açık. |
-| Ö07 | Misafir ve hesapta aynı gün iki tur | **Karara bağlandı: K28.** Hesaptaki mevcut resmî tur korunur. Misafir turu puan birleştirmez veya hesabın sonucunun yerini almaz. Hesapta tur yoksa atomik bağlanır. |
-| Ö08 | Saklama ve silme | Öneri: resmî sonuçları hesap ömrünce; arşiv tekrarlarında en iyi/son özetleri hesap ömrünce; normalize cevap gönderimlerini düzeltme için 30 gün, operasyon loglarını 14 gün tutmak. Ham istek gövdelerini loglamamak. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; sınırsız tarihsel düzeltme istenirse bu süre uzatılmalı. Silme ve yedek penceresi açıklansın. |
+| Ö01 | Teknoloji, plan ve DB bölgesi | **Kabul edildi.** React/Vite + Hono/Workers + Supabase. Üç kişilik kapalı beta Free + Free; genel yayından önce Paid + Pro. Avrupa DB bölgesi seçimi gecikme ölçümüyle netleştirilecek uygulama ayrıntısıdır. Satın alma günündeki toplam ve 2.000 TL tavanı kontrol edilir. |
+| Ö02 | Küçük cevap havuzu ve konum | **Kabul edildi: K33.** Beş kademenin tamamı zorunlu değil; birden çok 100 olabilir; her soruda en az bir 100 bulunur. Sağ/sol cevap sürümünde sabit. Etiketler: Ortaya / Açığa / Köşeye / Direk dibine / Doksana. |
+| Ö03 | Sıralama | **Kabul edildi: K27/K36.** Google hesabı + takma ad, eşit puana eşit sıra; üst 50 + kendi sıra. Misafir bağlama K28’e tabidir. |
+| Ö04 | Gece yarısı / soru arası | **Kabul edildi: K24/K25.** 00.00 kapanış, bitmeyen soruya 0; her yeni soruyu oyuncu başlatır. |
+| Ö05 | Ağ gecikmesi sınırı | **Kabul edildi: K34.** Ek tolerans yok; atomik DB işlemindeki güncel sunucu saati son zamandan küçük olmalı. Prototip gecikme ölçer, kuralı otomatik uzatmaz. |
+| Ö06 | İçerik hatası | **Kabul edildi: K26/K29/K36.** Herkes için yeniden hesaplama; ilk geçerli tarihsel gönderim sayılır. Yeni eklenen cevabın kademesi aynı düzeltme sürümünde gerekçesiyle sabitlenir. |
+| Ö07 | Misafir / mevcut hesap turu | **Kabul edildi: K28.** Hesaptaki mevcut resmî tur korunur; yüksek olanı seçme veya puan birleştirme yok. |
+| Ö08 | Saklama / silme | **Kabul edildi: K35.** Resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce; normalize gönderimler 30 gün; operasyon logları 14 gün. Ham istek gövdeleri loglanmaz. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; bu sınır kullanıcıya açıklanır. |
 
-Alan adı, kullanılacak Google/Cloudflare/Supabase hesaplarının sahipliği, yönetici olacak hesaplar ve veri sorumlusu/iletişim bilgileri dağıtım için ayrıca gerekecek. Plan bunların var olduğunu varsaymıyor. İlk sürüm ödeme/reklam içermediğinden henüz ödeme sağlayıcısı seçilmiyor; ileride erişim hakkı tablosu ve sağlayıcıdan bağımsız ödeme olayları eklenebilir. Bugünden tahsilat veya reklam SDK’sı kurulmayacak.
+Alan adı, kullanılacak Google/Cloudflare/Supabase hesaplarının sahipliği, yönetici hesapları ve veri sorumlusu/iletişim bilgileri dağıtımda gerekecek; henüz seçilmiş veya oluşturulmuş sayılmıyor. Bunlar yerel iskelet çalışmasının tekrar ürün onayına açılmasını gerektirmez. İlk sürüm ödeme/reklam içermez. Paket sürümleri, gerçek bölge gecikmesi, rate limit eşikleri ve performans ölçümleri ilgili uygulama adımında doğrulanacak ayrıntılardır.
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 
@@ -684,4 +691,4 @@ Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementa
 | Arama ilgisinin sınırları | [Google Trends verisi](https://support.google.com/trends/answer/4365533?hl=tr), [Trends API duyurusu](https://developers.google.com/search/blog/2025/07/trends-api) |
 | Kur | [e-Devlet döviz kurları](https://turkiye.gov.tr/doviz-kurlari), kontrol tarihi 5 Kasım 2026 |
 
-Bu dosya uygulanmış sistem veya yük testi raporu değildir. Kabul edilmiş oyun kararları, inceleme için hazırlanmış teknik öneriler ve henüz yanıt gerektiren noktalar ayrı işaretlenmiştir.
+Bu dosya kabul edilmiş uygulama planıdır; uygulanmış sistem veya yük testi raporu değildir. Kullanıcı henüz uygulamaya başlanmamasını istemektedir. Kararların kabulü ile ölçüm, içerik puanlama ve sağlayıcı kurulumu birbirinden ayrıdır.

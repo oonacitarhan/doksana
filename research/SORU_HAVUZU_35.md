@@ -8,7 +8,7 @@ Her soruda oyuncu listelenen geçerli cevaplardan **birini** yazar. Aşağıdaki
 
 Türkçe ve ASCII yazım çiftleri JSON’da bulunur. Ek alias’lar inceleme taslağıdır; kısa ad/soyad kabulü soru içi çakışma kontrolü gerektirir. Bunlar çalışan cevap eşleyici uygulaması değildir.
 
-**Yayın çeşitliliği:** İlk havuz tarihsel ve kanıtı kolay kayıtlarla başladı. EURO 2008/2024 ve 2002 kadroları kısmen örtüşür; aynı aileyi aynı günlük beşliye veya yakın günlere yığmamak gerekir. Q06 yıl cevabı istediğinden farklı bir etkileşimdir; Q12/Q24/Q25/Q32/Q33 gibi küçük havuzlar beş kademenin tamamını dolduramaz. Henüz bu tercihler yayın kuralı olarak kabul edilmedi. Türk vatandaşı olup başka millî takımda oynayan isimler kapsamda olsa da bu ilk havuz o alt kategoriye özel soru içermiyor.
+**Yayın çeşitliliği:** İlk havuz tarihsel ve kanıtı kolay kayıtlarla başladı. EURO 2008/2024 ve 2002 kadroları kısmen örtüşür; aynı aileyi aynı günlük beşliye veya yakın günlere yığmamak gerekir. Q06 yıl cevabı istediğinden farklı bir etkileşimdir; Q12/Q24/Q25/Q32/Q33 gibi küçük havuzlar beş kademenin tamamını dolduramaz. Plan incelemesinde tüm kademeleri zorla doldurmama kuralı kabul edildi; her yayımlanan soruda en az bir 100 puanlık cevap bulunacak. Türk vatandaşı olup başka millî takımda oynayan isimler kapsamda olsa da bu ilk havuz o alt kategoriye özel soru içermiyor.
 
 ## Soru dizini
 
@@ -417,7 +417,7 @@ Türkçe ve ASCII yazım çiftleri JSON’da bulunur. Ek alias’lar inceleme ta
 
 **Kanıt:** [TFF — EURO 2008 Türkiye istatistikleri](https://www.tff.org/default.aspx?pageID=753) — Gol ve asist tabloları ayrı incelendi; asist sorusu açıkça TFF sınıflandırmasına bağlıdır.
 
-**İnceleme notu:** Dört cevap var; beş nadirlik kademesini zorla doldurmama önerisine bağlı yayın seçimi.
+**İnceleme notu:** Dört cevap var; kabul edilen kurala göre beş kademenin tamamı zorunlu değil. Yayın öncesinde en az bir cevap 100 puan almalı.
 
 **Takvim etiketi:** `euro2008`. **Nadirlik:** Atanmadı.
 
@@ -724,7 +724,7 @@ Türkçe ve ASCII yazım çiftleri JSON’da bulunur. Ek alias’lar inceleme ta
 
 **Kanıt:** [UEFA — EURO 2008 Türkiye turnuva değerlendirmesi](https://www.uefa.com/uefaeuro/history/news/0254-0d7bf6475611-2f0ca37b8bfc-1000--what-is-the-secret-of-turkey-s-success/) — Hırvatistan seri penaltılarında gol atan üç Türk oyuncu; grup ve eleme rakipleri.
 
-**İnceleme notu:** Yalnız üç cevap; tüm kademeler zorunlu olursa bu soru yayımlanamaz.
+**İnceleme notu:** Üç cevaplı havuz; kabul edilen kurala göre beş kademenin tamamı zorunlu değil. Yayın öncesinde en az bir cevap 100 puan almalı.
 
 **Takvim etiketi:** `euro2008`. **Nadirlik:** Atanmadı.
 

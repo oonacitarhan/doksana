@@ -1,6 +1,6 @@
-# ADR 0001 — Doksana için önerilen tam yığın
+# ADR 0001 — Doksana tam yığın kararı
 
-**Durum:** Önerildi; kullanıcı tarafından henüz kabul edilmedi.
+**Durum:** Kabul edildi; 5 Kasım 2026 plan incelemesi. Uygulamaya henüz başlanmayacak.
 
 **Tarih:** 5 Kasım 2026.
 
@@ -8,11 +8,11 @@
 
 Doksana başlangıçta yaklaşık 100 günlük aktif oyuncuya, alan adı hariç aylık 1.000–2.000 TL altyapı bütçesine ve hızlı büyütülebilen bir işletime ihtiyaç duyuyor. Google ile giriş, misafir günlük tur, cihazlar arası devam, arşiv, sıralama ve içerik yönetimi ilk sürüme dahil. Süre ve puan sunucuda doğrulanmalı; eşzamanlı gönderim çift sonuç yaratmamalı.
 
-## Önerilen karar
+## Karar
 
-React + TypeScript + Vite ile statik arayüz; Cloudflare Workers üzerinde Hono API; Supabase PostgreSQL ve Google Auth; Supabase HTTP/RPC ile atomik oyun işlemleri; GitHub Actions ile doğrulama ve dağıtım. Üretim başlangıcı için tek Supabase Pro projesi ve Workers Paid öneriliyor.
+React + TypeScript + Vite ile statik arayüz; Cloudflare Workers üzerinde Hono API; Supabase PostgreSQL ve Google Auth; Supabase HTTP/RPC ile atomik oyun işlemleri; GitHub Actions ile doğrulama ve dağıtım. Üç kişilik kapalı beta Workers Free + Supabase Free ile başlayacak; genel yayından önce tek Supabase Pro projesi ve Workers Paid planına geçilecek.
 
-Bu öneri uygulama veya hesap açma işlemi değildir. Sağlayıcı seçimi, bölge ve ödeme ekranındaki gerçek toplam kullanıcı incelemesi sonrasında kesinleşecek.
+Mimari kabul edildi; şu anda uygulama geliştirme veya hesap açma işlemi yapılmayacak. Avrupa bölgesindeki gerçek gecikme ve ödeme ekranındaki toplam ilgili kurulum adımında doğrulanacak. Planın değiştirilmemiş önerileri kullanıcının açık talimatıyla kabul edilmiştir.
 
 ## Gerekçe
 
@@ -21,7 +21,7 @@ Statik sahne ve olay bazlı API, sürekli bağlantı gerektirmeden günlük oyun
 ## Sonuçlar ve bedeller
 
 - İki sağlayıcı var; tek DB’nin kapasitesi ayrıca izlenip büyütülmeli.
-- Önerilen taban 30 USD/ay; vergi, kur farkı, aşım ve ek projeler ayrıca değerlendirilir.
+- Kapalı beta ücretsiz planlarla başlar; genel yayın için belgelenmiş taban 30 USD/ay; vergi, kur farkı, aşım ve ek projeler ayrıca değerlendirilir.
 - Ayrıcalıklı anahtar yalnız backend’de kalır; RLS, RPC yetkisi ve sahiplik denetimi açık tasarlanır.
 - SQL migration ve içerik dışa aktarımı taşınabilirliği artırır; Auth geçişini ücretsiz veya otomatik yapmaz.
 - BFF çerez oturumu ve Google PKCE akışı ilk prototipte doğrulanır.
@@ -32,4 +32,4 @@ Workers + D1 daha düşük taban sağlayabilir; ayrı Google oturumu ve farklı 
 
 ## İlgili kayıt
 
-[Tam uygulama planının 7, 8, 11, 13 ve 18. bölümleri](../UYGULAMA_PLANI.md) mimariyi, veri bütünlüğünü, kimliği, güncel fiyat kaynaklarını ve açık tercihleri ayrıntılandırır. Kabul edildiğinde bu ADR’nin durumu ve gerekiyorsa önerisi güncellenecek.
+[Tam uygulama planının 7, 8, 11, 13 ve 18. bölümleri](../UYGULAMA_PLANI.md) mimariyi, veri bütünlüğünü, kimliği, güncel fiyat kaynaklarını ve inceleme sonrası kabul edilen tercihleri ayrıntılandırır. Kullanıcının ücretsiz kapalı beta değişikliği korunmuştur; gelecekte karar değişirse bu kayıt yeni gerekçeyle güncellenecek.

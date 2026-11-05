@@ -4,22 +4,22 @@
 
 - Ürün Doksana; depo `oonacitarhan/doksana`.
 - Arayüz, yeni belgeler, commit açıklamaları ve kullanıcı iletişimi Türkçe olmalı. Teknik adları, kanonik yabancı isimleri ve mevcut referans araştırmasının dilini koru.
-- Kabul edilmiş ürün kararlarının ana kaydı [uygulama planının 1. bölümü](docs/UYGULAMA_PLANI.md); açık tercihler 18. bölümde. Yeni kullanıcı yanıtı bu kayıtları ve etkilediği açıklamaları günceller. Kullanıcının en yeni açık talimatı eski belgeye üstün gelir.
-- [ADR 0001](docs/decisions/0001-tam-yigin-onerisi.md) hâlâ öneridir. React/Vite, Hono/Workers ve Supabase seçimi kabul edilmiş sayılmaz. Teknoloji kesinleşmeden bu seçeneği kalıcı uygulama bağımlılığına dönüştürme.
-- Kullanıcı planı inceliyor. Bu aşamadaki yetki belge/çalışma kuralları güncellemesi ve beceri araştırmasıdır. Kullanıcı uygulamaya geçme talimatı verince bu aşama kaydını güncelle; eski kaydı yeni bir onay engeline dönüştürme.
+- Kabul edilmiş ürün kararlarının ana kaydı [uygulama planının 1. bölümü](docs/UYGULAMA_PLANI.md); inceleme sonrası tercihlerin son durumu 18. bölümde. Yeni kullanıcı yanıtı bu kayıtları ve etkilediği açıklamaları günceller. Kullanıcının en yeni açık talimatı eski belgeye üstün gelir.
+- [ADR 0001](docs/decisions/0001-tam-yigin-onerisi.md) kabul edildi: React/TypeScript/Vite, Hono/Workers ve Supabase PostgreSQL/Auth. Kullanıcı üç kişilik kapalı beta için Free + Free, genel yayından önce Paid + Pro seçti. Değiştirmediği diğer öneriler de kabul edildi; aynı kararları yeniden onaya sunma.
+- Kullanıcı planı inceledi ve kabul etti; **uygulamaya henüz başlanmamasını açıkça istedi**. Şu anda kararları/belgeleri eşleştir ve GitHub’a gönder. Uygulamaya geçme talimatı gelince bu aşama kaydını güncelle; eski kaydı ek onay engeline dönüştürme. Devam bağlamı [geliştirme devrinde](docs/GELISTIRME_DEVRI.md).
 - Belirsiz ürün davranışını veya bütçe/servis tercihini varsayma. Kararı gerektiren noktayı sor; yanıttan bağımsız yetkili işi sürdür. Daha önce verilmiş kararı yeniden onaya sunma.
 
 ## Korunacak oyun ve içerik kuralları
 
 - Erkek futbolu: Süper Lig, kulüplerinin Avrupa maçları, Türk futbolcuların yurt dışı kariyerleri ve Türkiye millî takımı. Vatandaşlık veya millî temsil kapsamını isim/kökenden çıkarma; planın K10–K13 sınırlarını uygula.
 - Günlük 5 soru, soru başına 30 saniye; her yeni soruyu oyuncu başlatır. Yanlış cevap sonrası kalan sürede tekrar denenebilir. Her doğru cevap kesin gol olur.
-- Nadirlik önceden belirlenir; kademeler 20/40/60/80/100 puandır. Nadirlik değişikliği gelecek yayınlara uygulanır; canlı kullanıcı oranı günlük puanı değiştirmez. En nadir cevap üst köşeye gider.
-- Gün `Europe/Istanbul` ile belirlenir. Resmî tur 00.00’da kapanır; bitmeyen sorular 0 puandır. Türkçe/ASCII yazımlar kabul edilir; fiziksel ölçüler metrik tutulur.
+- Her yayımlanmış soruda en az bir 100 puanlık cevap bulunur; tüm kademeler zorunlu değildir. Sağ/sol cevap sürümünde sabittir. Nadirlik önceden belirlenir; kademeler 20/40/60/80/100 puandır. Nadirlik değişikliği gelecek yayınlara uygulanır; canlı kullanıcı oranı günlük puanı değiştirmez. En nadir cevap üst köşeye gider.
+- Gün `Europe/Istanbul` ile belirlenir. Resmî tur 00.00’da kapanır; bitmeyen sorular 0 puandır. Ek ağ toleransı yoktur; süreyi atomik DB işlemindeki güncel sunucu saati denetler. Türkçe/ASCII yazımlar kabul edilir; fiziksel ölçüler metrik tutulur.
 - Günde tek resmî tur; yenileme veya cihaz değişimi yeni süre vermez. Google ile giriş cihazlar arası devam ve arşiv sağlar; misafir günlük oyun açıktır. Arşiv tekrarları sınırsızdır ve resmî sonucu değiştirmez.
 - Kamu sıralaması Google hesabı ve seçilmiş takma ad gerektirir; eşit puan aynı sırayı paylaşır. Hesapta aynı günün resmî turu varsa misafir turuyla değiştirilmez veya birleştirilmez.
-- İçerik hatasında herkes için aynı düzeltme uygulanır: süre içinde kaydedilmiş gönderimlerden düzeltilmiş kümeye göre ilk geçerli cevap sayılır. Eski sonuç ve düzeltme gerekçesi korunur. Saklama süresini açık Ö08 kararı yerine varsayma.
+- İçerik hatasında herkes için aynı düzeltme uygulanır: süre içinde kaydedilmiş gönderimlerden düzeltilmiş kümeye göre ilk geçerli cevap sayılır. Eski sonuç ve düzeltme gerekçesi korunur. Normalize gönderimler 30 gün, operasyon logları 14 gün; resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce saklanır. 30 gün sonrası yeniden değerlendirme sınırı açıklanır.
 - İlk sürümde Google dışında giriş, reklam ve ödeme ekleme. Günlük sıralama, paylaşılabilir sonuç görseli ve içerik yönetimi kabul edilmiş kapsamdadır.
-- Başlangıç hedefi 100 günlük aktif oyuncu; ilk ay altyapı bütçesi alan adı hariç 1.000–2.000 TL. Yeni sürekli servis veya plan artışında güncel toplam maliyeti görünür tut; ücretsiz kotayı sınırsız kapasite olarak sunma.
+- İlk aşama ücretsiz planlarda üç kişilik kapalı beta; genel yayından önce Workers Paid + Supabase Pro’ya geç. Genel yayın hedefi 100 günlük aktif oyuncu; ilk ay altyapı bütçesi alan adı hariç 1.000–2.000 TL. Yeni sürekli servis veya plan artışında güncel toplam maliyeti görünür tut; ücretsiz kotayı sınırsız kapasite olarak sunma.
 
 ## Kanıt ve güvenlik
 
