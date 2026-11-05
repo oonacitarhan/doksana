@@ -1,0 +1,4185 @@
+{
+  "surum": 1,
+  "tarih": "2026-11-05",
+  "dil": "tr-TR",
+  "durum": "Kullanıcı incelemesi; üretim tohumu veya yayın takvimi değil",
+  "nadirlik_durumu": "Atanmadı; editör kademeleri ve gerekçeleri yayın öncesi tamamlanacak. Ölçülmüş popülerlik iddiası yok.",
+  "kaynaklar": {
+    "TFF_LIG": {
+      "ad": "TFF — Süper Lig tarihçesi, şampiyonlar ve gol kralları",
+      "url": "https://www.tff.org/default.aspx?pageID=545",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Şampiyonlar ve gol kralları tabloları; her soruda belirtilen sezon aralığına filtrelenir. Güncel toplamlar tarihsel soruya eklenmez."
+    },
+    "UEFA_MAK": {
+      "ad": "UEFA — 2010/11 Şampiyonlar Ligi kulüp rehberi",
+      "url": "https://www.uefa.com/MultimediaFiles/Download/ITT/uefaorg/General/01/53/55/89/1535589_DOWNLOAD.pdf",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Arama dizinindeki Türkiye ligi özeti: 2009/10 gol kralı Ariza Makukula, 21 gol. Tam PDF araç boyut sınırını aştı; bu kaynak yalnız ad yazımını destekleyen ek kayıt, ana sezon kanıtı TFF tablosudur."
+    },
+    "UEFA_EURO": {
+      "ad": "UEFA — Türkiye Avrupa Şampiyonası kayıtları",
+      "url": "https://www.uefa.com/news/0253-0d8226a55a87-32099f64e213-1000--uefa-european-championship-records-turkey/",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "EURO katılımları ve golcüler listesi 2024 finalleri sonuna kadar filtrelendi. Başka istatistikler bu sorular için kullanılmadı."
+    },
+    "TFF_08_STATS": {
+      "ad": "TFF — EURO 2008 Türkiye istatistikleri",
+      "url": "https://www.tff.org/default.aspx?pageID=753",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Gol ve asist tabloları ayrı incelendi; asist sorusu açıkça TFF sınıflandırmasına bağlıdır."
+    },
+    "TFF_08_SQUAD": {
+      "ad": "TFF — EURO 2008 nihai kadro",
+      "url": "https://www.tff.org/default.aspx?ftxtID=4190&pageID=715",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "23 kişilik son kadro; daha önceki geniş aday liste kullanılmadı."
+    },
+    "TFF_16_SQUAD": {
+      "ad": "TFF — EURO 2016 nihai kadro",
+      "url": "https://www.tff.org/default.aspx?ftxtID=25232&pageID=202",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "23 kişilik nihai turnuva listesi."
+    },
+    "TFF_20_SQUAD": {
+      "ad": "TFF — EURO 2020 nihai kadro",
+      "url": "https://www.tff.org/Default.aspx?ftxtId=35271&pageId=200",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "2021 yılında oynanan EURO 2020 için 26 kişilik nihai liste."
+    },
+    "TFF_24_SQUAD": {
+      "ad": "TFF — EURO 2024 kadro",
+      "url": "https://www.tff.org/default.aspx?pageID=1645",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "26 kişilik nihai liste; geniş aday liste ve sakatlıkla çıkarılan adaylar dahil değil."
+    },
+    "DFB_02": {
+      "ad": "DFB — Türkiye, 2002 Dünya Kupası kadrosu ve maçları",
+      "url": "https://datencenter.dfb.de/en/competitions/fifa-world-cup/seasons/2002-in-japan-south-korea/teams/tuerkiye?datacenter_name=data-center",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Kadro için yalnız 1–23 forma numaralı satırlar alındı. Numarasız ek sezon kayıtları ve teknik ekip dışlandı. Rakipler için turnuva maç programı kullanıldı."
+    },
+    "TFF_GEO24": {
+      "ad": "TFF — Türkiye–Gürcistan, 18 Haziran 2024",
+      "url": "https://www.tff.org/Default.aspx?macID=263906&pageID=440",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Başlangıç kadrosu ve Türkiye golleri."
+    },
+    "TFF_CZE24": {
+      "ad": "TFF — Çekya–Türkiye, 26 Haziran 2024",
+      "url": "https://www.tff.org/Default.aspx?ftxtId=44693&pageId=200",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Hakan Çalhanoğlu ve Cenk Tosun golleri; turnuva son kadro tablosu da yer alır."
+    },
+    "UEFA_AUT24": {
+      "ad": "UEFA — Avusturya–Türkiye resmi başlangıç listesi",
+      "url": "https://www.uefa.com/newsfiles/EURO/2024/2036204_LU.pdf",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "2 Temmuz 2024 ilk 11 ve yedekler; yalnız başlangıç sütunu ilk 11 sorusuna alınır."
+    },
+    "UEFA_AUT24_FR": {
+      "ad": "UEFA — Avusturya–Türkiye tam maç raporu",
+      "url": "https://www.uefa.com/newsfiles/EURO/2024/2036204_FR.pdf",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Merih Demiral iki gol; golcü listesinin Avusturya ayağı."
+    },
+    "TFF_NED24": {
+      "ad": "TFF — Hollanda–Türkiye, 6 Temmuz 2024",
+      "url": "https://www.tff.org/Default.aspx?ftxtId=44777&pageId=200",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Samet Akaydin Türkiye golü; Mert Müldür kendi kalesine golü Türkiye golcüsü sayılmaz. Haber tarihi maçın ertesi günü olabilir."
+    },
+    "DFB_CHN02": {
+      "ad": "DFB — Türkiye–Çin, 13 Haziran 2002",
+      "url": "https://datencenter.dfb.de/en/data-center/fifa-world-cup/2002-in-japan-south-korea/group-c/turkey-china-137374",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Hasan Şaş, Bülent Korkmaz ve Ümit Davala golleri."
+    },
+    "TFF_CRC02": {
+      "ad": "TFF — Türkiye–Kosta Rika, 9 Haziran 2002",
+      "url": "https://www.tff.org/Default.aspx?macId=4503&pageId=29",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Emre Belözoğlu golü."
+    },
+    "TFF_02_REVIEW": {
+      "ad": "TFF — 2002 Dünya Kupası turnuva değerlendirmesi",
+      "url": "https://www.tff.org/Resources/TFF/Auto/bb0aaffcf1bf4e24bdc9368e55a9c7db.pdf",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Turnuva maç ve gol kayıtları; Güney Kore maçı Hakan Şükür ve İlhan Mansız gollerini de içerir."
+    },
+    "GS_UEFA00": {
+      "ad": "Galatasaray — 2000 Arsenal finalinin ilk 11’i",
+      "url": "https://www.galatasaray.org/haber/futbol/sampiyonlar-ligi/maca-dogru-arsenal-galatasaray/6860",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "2000 finaline ilişkin tarihsel kadro paragrafı; sayfanın yeni Arsenal maçıyla ilgili başlığı tek başına kullanılmadı."
+    },
+    "GS_SUPER00": {
+      "ad": "Galatasaray — 2000 Süper Kupa Real Madrid maçı",
+      "url": "https://www.galatasaray.org/haber/futbol/o-gun-super-kupa-bizim/33105",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "25 Ağustos 2000 başlangıç kadrosu."
+    },
+    "UEFA_FB08": {
+      "ad": "UEFA — Fenerbahçe–Chelsea ilk 11 listesi",
+      "url": "https://www.uefa.com/newsfiles/UCL/2008/301906_LU.pdf",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "2 Nisan 2008 İstanbul maçı; yedekler başlangıç kadrosuna eklenmedi."
+    },
+    "UEFA_BJK17": {
+      "ad": "UEFA — Leipzig–Beşiktaş ilk 11 listesi",
+      "url": "https://www.uefa.com/newsfiles/UCL/2018/2021679_LU.pdf",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "6 Aralık 2017 deplasman maçı; 2018 dosya dizini sezon kodudur."
+    },
+    "TFF_TS11": {
+      "ad": "TFF — Inter–Trabzonspor, 14 Eylül 2011",
+      "url": "https://www.tff.org/default.aspx?ftxtID=13405&pageID=267",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Trabzonspor başlangıç 11’i ile sonradan girenler ayrıldı."
+    },
+    "BURSA10": {
+      "ad": "Bursaspor — Valencia maçı arşivi",
+      "url": "https://www.bursaspor.org.tr/bs/avrupa/mac_detay.php?mid=28&skin=samp_ligi",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "14 Eylül 2010 Bursa iç saha maçı, ilk 11; Valencia deplasmanındaki farklı kadro değil."
+    },
+    "UEFA_CZE08": {
+      "ad": "UEFA — Türkiye–Çek Cumhuriyeti, 15 Haziran 2008",
+      "url": "https://www.uefa.com/uefaeuro/history/news/0253-0d7bf52c9015-f3a007532903-1000--czechs-floored-by-turkey-turnaround-in-euro-2008-group-a/",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Maç yazısının sonundaki başlangıç kadrosu; değişikliklerden önceki 11."
+    },
+    "UEFA_CRO08": {
+      "ad": "UEFA — EURO 2008 Türkiye turnuva değerlendirmesi",
+      "url": "https://www.uefa.com/uefaeuro/history/news/0254-0d7bf6475611-2f0ca37b8bfc-1000--what-is-the-secret-of-turkey-s-success/",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Hırvatistan seri penaltılarında gol atan üç Türk oyuncu; grup ve eleme rakipleri."
+    },
+    "GS_PENS00": {
+      "ad": "Galatasaray — Arsenal finali seri penaltıları",
+      "url": "https://www.galatasaray.org/haber/futbol/hazirlik-kamplari/maca-dogru-arsenal-fc-galatasaray/8095",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "2000 finalinin penaltı anlatımı; dört başarılı Galatasaray vuruşu."
+    },
+    "TFF_08_HISTORY": {
+      "ad": "TFF — EURO 2008 tarihçesi",
+      "url": "https://www.tff.org/default.aspx?pageID=1342",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Türkiye’nin turnuvadaki rakipleri ve Almanya yarı finali."
+    },
+    "TFF_24_FIX": {
+      "ad": "TFF — EURO 2024 fikstürü",
+      "url": "https://www.tff.org/default.aspx?pageID=1637",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Türkiye’nin beş turnuva maçı; grup Portekiz karşılaşması dahil."
+    },
+    "BUNDES_NURI": {
+      "ad": "Bundesliga — Dortmund’a geri dönen futbolcular, Nuri Şahin bölümü",
+      "url": "https://www.bundesliga.com/en/bundesliga/news/players-to-return-to-borussia-dortmund-jadon-sancho-reus-gotze-hummels-25828",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Nuri Şahin kariyer bölümü; Dortmund, Feyenoord, Real Madrid, Liverpool ve Werder Bremen."
+    },
+    "LFC_NURI": {
+      "ad": "Liverpool — Nuri Şahin kariyer profili",
+      "url": "https://www.liverpoolfc.com/news/first-team/123685-nuri-sahin-in-profile",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "2012 tarihli kariyer; Feyenoord, Dortmund ve Real Madrid dönemleri. Daha sonraki Werder dönemi için Bundesliga kaydıyla birlikte kullanılır."
+    },
+    "DFB_HAMIT": {
+      "ad": "DFB — Hamit Altıntop kulüp kariyeri",
+      "url": "https://datencenter.dfb.de/en/data-center/people/hamit-altintop/player",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Alman A takımları: Wattenscheid, Schalke, Bayern, Darmstadt; II/rezerv kayıtları dışlandı."
+    },
+    "RM_HAMIT": {
+      "ad": "Real Madrid — Hamit Altıntop kulüp tarihi",
+      "url": "https://www.realmadrid.com/es-ES/el-club/historia/leyendas-futbol/hamit-altintop",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "2011–2012 dönemi, resmi A takım maçları."
+    },
+    "SHAKHTAR_ARDA": {
+      "ad": "Shakhtar — Arda Turan kariyer tanıtımı",
+      "url": "https://shakhtar.com/en/news/2025/may/27_news/27_arda-turan/",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Futbolculuk dönemi kulüpleri: Galatasaray, Manisaspor, Atlético, Barcelona, Başakşehir. Teknik direktörlük kulüpleri alınmaz."
+    },
+    "AA_EMRE": {
+      "ad": "Anadolu Ajansı — Emre Belözoğlu kariyer dökümü",
+      "url": "https://www.aa.com.tr/tr/futbol/turk-futbolundan-emre-belozoglu-gecti/1942881",
+      "tur": "İkincil: haber ajansı",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Yurt dışı kulüp dönemleri; emeklilik retrospektifi. Yayın öncesi kulüp arşiviyle ikinci kontrol önerilir."
+    },
+    "UEFA_HAKAN": {
+      "ad": "UEFA — Hakan Şükür’ün Galatasaray’a dönüşü",
+      "url": "https://www.uefa.com/uefachampionsleague/news/025a-0eaadda797fc-4e39d3d6db99-1000--hakan-back-at-galatasaray/",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "2003 dönüşüne kadar Torino, Inter, Parma ve Blackburn dönemleri. Soru aynı kesim noktasına bağlandı."
+    },
+    "BAYER_YILDIRAY": {
+      "ad": "Bayer Leverkusen — Yıldıray Baştürk kariyer özeti",
+      "url": "https://www.bayer04.de/de-de/news/bayer04/bastuerk-es-hat-so-viel-spass-gemacht-an-diesem-tag",
+      "tur": "Birincil: federasyon / organizatör / kulüp",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Zur Person bölümü; gençlik Wanne-Eickel dışarıda, altı A takım kulübü."
+    },
+    "MACKOLIK_TUNCAY": {
+      "ad": "Mackolik — Tuncay Şanlı kariyer istatistikleri",
+      "url": "https://www.mackolik.com/futbolcu/tuncay-%C5%9Fanl%C4%B1/2fz4enio0xo0ulzk8kpyowy51",
+      "tur": "İkincil: spor istatistik hizmeti",
+      "kontrol_tarihi": "2026-11-05",
+      "inceleme_notu": "Kariyer toplamlarındaki Türkiye dışı altı A takım; antrenörlük kariyeri dışarıda. Yayın öncesi kulüp/lig kaydıyla ikinci kontrol önerilir."
+    }
+  },
+  "sorular": [
+    {
+      "id": "Q01",
+      "konu": "Süper Lig",
+      "soru": "1959 ile 2023–24 sezonu arasında Süper Lig şampiyonu olan kulüplerden birini yaz.",
+      "sinirlar": "1959 başlangıcı ve 2023–24 dahil. 1959 öncesindeki şampiyonluk tartışmaları bu sorunun dışında. Kulüp isimleri tekilleştirilir.",
+      "cevap_turu": "kulüp",
+      "cevap_sayisi": 6,
+      "cevaplar": [
+        {
+          "ad": "Fenerbahçe",
+          "ascii_yazim": "Fenerbahce",
+          "ek_yazimlar": [
+            "FB"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Beşiktaş",
+          "ascii_yazim": "Besiktas",
+          "ek_yazimlar": [
+            "BJK"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Galatasaray",
+          "ascii_yazim": "Galatasaray",
+          "ek_yazimlar": [
+            "GS"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Trabzonspor",
+          "ascii_yazim": "Trabzonspor",
+          "ek_yazimlar": [
+            "TS"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bursaspor",
+          "ascii_yazim": "Bursaspor",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İstanbul Başakşehir",
+          "ascii_yazim": "Istanbul Basaksehir",
+          "ek_yazimlar": [
+            "Başakşehir",
+            "Medipol Başakşehir",
+            "İstanbul Başakşehir FK"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_LIG"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "lig-sampiyonlari",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q02",
+      "konu": "Süper Lig",
+      "soru": "2000–01 ile 2009–10 sezonları arasında Süper Lig gol kralı olan futbolculardan birini yaz.",
+      "sinirlar": "İki sınır sezon dahil; paylaşılan gol krallıklarının tüm sahipleri geçerli. Aynı oyuncunun birden fazla sezonu tek cevaptır.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 10,
+      "cevaplar": [
+        {
+          "ad": "Okan Yılmaz",
+          "ascii_yazim": "Okan Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arif Erdem",
+          "ascii_yazim": "Arif Erdem",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İlhan Mansız",
+          "ascii_yazim": "Ilhan Mansiz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Zafer Biryol",
+          "ascii_yazim": "Zafer Biryol",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Fatih Tekke",
+          "ascii_yazim": "Fatih Tekke",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gökhan Ünal",
+          "ascii_yazim": "Gokhan Unal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Alex de Souza",
+          "ascii_yazim": "Alex de Souza",
+          "ek_yazimlar": [
+            "Alex",
+            "Alexsandro de Souza"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Semih Şentürk",
+          "ascii_yazim": "Semih Senturk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Milan Baroš",
+          "ascii_yazim": "Milan Baros",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ariza Makukula",
+          "ascii_yazim": "Ariza Makukula",
+          "ek_yazimlar": [
+            "Makukula",
+            "Aziza Makukula",
+            "Aziza Makakula"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_LIG",
+        "UEFA_MAK"
+      ],
+      "editor_notu": "TFF tablosunda 2009–10 adı Aziza Makakula olarak yazılmış. Kanonik ad Ariza Makukula; kaynak varyantları da aynı oyuncunun alias incelemesine alınır.",
+      "benzer_havuz_grubu": "lig-gol-krallari",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q03",
+      "konu": "Süper Lig",
+      "soru": "2010–11 ile 2019–20 sezonları arasında Süper Lig gol kralı olan futbolculardan birini yaz.",
+      "sinirlar": "İki sınır sezon dahil; aynı kişinin tekrar kazandığı sezonlar tekilleştirilir.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 9,
+      "cevaplar": [
+        {
+          "ad": "Alex de Souza",
+          "ascii_yazim": "Alex de Souza",
+          "ek_yazimlar": [
+            "Alex",
+            "Alexsandro de Souza"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Burak Yılmaz",
+          "ascii_yazim": "Burak Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Aatif Chahechouhe",
+          "ascii_yazim": "Aatif Chahechouhe",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Fernandão",
+          "ascii_yazim": "Fernandao",
+          "ek_yazimlar": [
+            "Fernandao",
+            "José Fernando Viana de Santana"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mario Gómez",
+          "ascii_yazim": "Mario Gomez",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Vágner Love",
+          "ascii_yazim": "Vagner Love",
+          "ek_yazimlar": [
+            "Vagner Love",
+            "Vagner Silva de Souza"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bafétimbi Gomis",
+          "ascii_yazim": "Bafetimbi Gomis",
+          "ek_yazimlar": [
+            "Gomis",
+            "Bafetimbi Gomis"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mbaye Diagne",
+          "ascii_yazim": "Mbaye Diagne",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Alexander Sørloth",
+          "ascii_yazim": "Alexander Sorloth",
+          "ek_yazimlar": [
+            "Sorloth",
+            "Sörloth"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_LIG"
+      ],
+      "editor_notu": "TFF’deki uzun resmi adlar ile yaygın futbolcu adları alias ile eşleştirilecek.",
+      "benzer_havuz_grubu": "lig-gol-krallari",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q04",
+      "konu": "Millî takım",
+      "soru": "EURO 2024 sonuna kadar Avrupa Şampiyonası finallerinde Türkiye adına gol atan futbolculardan birini yaz.",
+      "sinirlar": "Yalnız final turnuvaları; elemeler, seri penaltılar ve kendi kalesine goller hariç. Kesim EURO 2024 final turnuvası sonu.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 16,
+      "cevaplar": [
+        {
+          "ad": "Semih Şentürk",
+          "ascii_yazim": "Semih Senturk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Şükür",
+          "ascii_yazim": "Hakan Sukur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Merih Demiral",
+          "ascii_yazim": "Merih Demiral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Nihat Kahveci",
+          "ascii_yazim": "Nihat Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Turan",
+          "ascii_yazim": "Arda Turan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İrfan Can Kahveci",
+          "ascii_yazim": "Irfan Can Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Okan Buruk",
+          "ascii_yazim": "Okan Buruk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Uğur Boral",
+          "ascii_yazim": "Ugur Boral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Çalhanoğlu",
+          "ascii_yazim": "Hakan Calhanoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ozan Tufan",
+          "ascii_yazim": "Ozan Tufan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Burak Yılmaz",
+          "ascii_yazim": "Burak Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mert Müldür",
+          "ascii_yazim": "Mert Muldur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Güler",
+          "ascii_yazim": "Arda Guler",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kerem Aktürkoğlu",
+          "ascii_yazim": "Kerem Akturkoglu",
+          "ek_yazimlar": [
+            "Muhammed Kerem Aktürkoğlu"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Cenk Tosun",
+          "ascii_yazim": "Cenk Tosun",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Samet Akaydin",
+          "ascii_yazim": "Samet Akaydin",
+          "ek_yazimlar": [
+            "Samet Akaydın"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "UEFA_EURO"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "euro-golculeri",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q05",
+      "konu": "Millî takım",
+      "soru": "TFF istatistiklerine göre EURO 2008’de Türkiye adına asist kaydı bulunan futbolculardan birini yaz.",
+      "sinirlar": "Yalnız EURO 2008 final turnuvası; TFF’nin asist sınıflandırması esas. Başka veri sağlayıcısının farklı asist tanımı kullanılmaz.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 5,
+      "cevaplar": [
+        {
+          "ad": "Hamit Altıntop",
+          "ascii_yazim": "Hamit Altintop",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Rüştü Reçber",
+          "ascii_yazim": "Rustu Recber",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Nihat Kahveci",
+          "ascii_yazim": "Nihat Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Sabri Sarıoğlu",
+          "ascii_yazim": "Sabri Sarioglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Tuncay Şanlı",
+          "ascii_yazim": "Tuncay Sanli",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_08_STATS"
+      ],
+      "editor_notu": "Asist tanımı kaynak bağımlı olduğundan TFF atfı oyuncu metninde kalmalı.",
+      "benzer_havuz_grubu": "euro2008",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q06",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin EURO 2024 sonuna kadar katıldığı Avrupa Şampiyonası final turnuvalarından birinin resmî yılını yaz.",
+      "sinirlar": "Elemeye katılım sayılmaz. Turnuva adındaki yıl istenir: 2021’de oynanan organizasyon EURO 2020’dir.",
+      "cevap_turu": "turnuva yılı",
+      "cevap_sayisi": 6,
+      "cevaplar": [
+        {
+          "ad": "1996",
+          "ascii_yazim": "1996",
+          "ek_yazimlar": [
+            "EURO 1996"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "2000",
+          "ascii_yazim": "2000",
+          "ek_yazimlar": [
+            "EURO 2000"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "2008",
+          "ascii_yazim": "2008",
+          "ek_yazimlar": [
+            "EURO 2008"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "2016",
+          "ascii_yazim": "2016",
+          "ek_yazimlar": [
+            "EURO 2016"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "2020",
+          "ascii_yazim": "2020",
+          "ek_yazimlar": [
+            "EURO 2020"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "2024",
+          "ascii_yazim": "2024",
+          "ek_yazimlar": [
+            "EURO 2024"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "UEFA_EURO"
+      ],
+      "editor_notu": "2021 bağımsız doğru cevap değildir; metin resmî turnuva yılı istediğini açıkça söyler. Yıl sorularında nadirlik çeşitliliği sınırlı olabilir.",
+      "benzer_havuz_grubu": "euro-katilim",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q07",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin EURO 2008 için açıklanan nihai 23 kişilik kadrosundaki futbolculardan birini yaz.",
+      "sinirlar": "Turnuva öncesindeki son 23 kişilik kadro; geniş aday kadro değil. Maçta süre alma şartı yok.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 23,
+      "cevaplar": [
+        {
+          "ad": "Volkan Demirel",
+          "ascii_yazim": "Volkan Demirel",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Rüştü Reçber",
+          "ascii_yazim": "Rustu Recber",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Tolga Zengin",
+          "ascii_yazim": "Tolga Zengin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Sabri Sarıoğlu",
+          "ascii_yazim": "Sabri Sarioglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gökhan Zan",
+          "ascii_yazim": "Gokhan Zan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Aşık",
+          "ascii_yazim": "Emre Asik",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Servet Çetin",
+          "ascii_yazim": "Servet Cetin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Balta",
+          "ascii_yazim": "Hakan Balta",
+          "ek_yazimlar": [
+            "Hakan Kadir Balta"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Uğur Boral",
+          "ascii_yazim": "Ugur Boral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Güngör",
+          "ascii_yazim": "Emre Gungor",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mehmet Aurélio",
+          "ascii_yazim": "Mehmet Aurelio",
+          "ek_yazimlar": [
+            "Mehmet Aurelio",
+            "Marco Aurélio"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mehmet Topal",
+          "ascii_yazim": "Mehmet Topal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Belözoğlu",
+          "ascii_yazim": "Emre Belozoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Tümer Metin",
+          "ascii_yazim": "Tumer Metin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hamit Altıntop",
+          "ascii_yazim": "Hamit Altintop",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ayhan Akman",
+          "ascii_yazim": "Ayhan Akman",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Turan",
+          "ascii_yazim": "Arda Turan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Tuncay Şanlı",
+          "ascii_yazim": "Tuncay Sanli",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Colin Kazım-Richards",
+          "ascii_yazim": "Colin Kazim-Richards",
+          "ek_yazimlar": [
+            "Kazım Kazım",
+            "Colin Kazım Richards",
+            "Colin Kazim-Richards"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gökdeniz Karadeniz",
+          "ascii_yazim": "Gokdeniz Karadeniz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Nihat Kahveci",
+          "ascii_yazim": "Nihat Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Semih Şentürk",
+          "ascii_yazim": "Semih Senturk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mevlüt Erdinç",
+          "ascii_yazim": "Mevlut Erdinc",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_08_SQUAD"
+      ],
+      "editor_notu": "Geniş listeden çıkarılan isimler eklenmemeli.",
+      "benzer_havuz_grubu": "euro2008",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q08",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin EURO 2016 için açıklanan nihai 23 kişilik kadrosundaki futbolculardan birini yaz.",
+      "sinirlar": "Son turnuva listesi; geniş aday kadro değil. Maçta süre alma şartı yok.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 23,
+      "cevaplar": [
+        {
+          "ad": "Harun Tekin",
+          "ascii_yazim": "Harun Tekin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Onur Kıvrak",
+          "ascii_yazim": "Onur Kivrak",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Volkan Babacan",
+          "ascii_yazim": "Volkan Babacan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gökhan Gönül",
+          "ascii_yazim": "Gokhan Gonul",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Şener Özbayraklı",
+          "ascii_yazim": "Sener Ozbayrakli",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ahmet Çalık",
+          "ascii_yazim": "Ahmet Calik",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Balta",
+          "ascii_yazim": "Hakan Balta",
+          "ek_yazimlar": [
+            "Hakan Kadir Balta"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mehmet Topal",
+          "ascii_yazim": "Mehmet Topal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Semih Kaya",
+          "ascii_yazim": "Semih Kaya",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Caner Erkin",
+          "ascii_yazim": "Caner Erkin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İsmail Köybaşı",
+          "ascii_yazim": "Ismail Koybasi",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Mor",
+          "ascii_yazim": "Emre Mor",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Volkan Şen",
+          "ascii_yazim": "Volkan Sen",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Çalhanoğlu",
+          "ascii_yazim": "Hakan Calhanoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Nuri Şahin",
+          "ascii_yazim": "Nuri Sahin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Oğuzhan Özyakup",
+          "ascii_yazim": "Oguzhan Ozyakup",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ozan Tufan",
+          "ascii_yazim": "Ozan Tufan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Selçuk İnan",
+          "ascii_yazim": "Selcuk Inan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Turan",
+          "ascii_yazim": "Arda Turan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Olcay Şahan",
+          "ascii_yazim": "Olcay Sahan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Burak Yılmaz",
+          "ascii_yazim": "Burak Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Cenk Tosun",
+          "ascii_yazim": "Cenk Tosun",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Yunus Mallı",
+          "ascii_yazim": "Yunus Malli",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_16_SQUAD"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "euro2016",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q09",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin EURO 2020 için açıklanan nihai 26 kişilik kadrosundaki futbolculardan birini yaz.",
+      "sinirlar": "2021’de oynanan EURO 2020. Nihai 26 kişilik liste; süre alma şartı yok.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 26,
+      "cevaplar": [
+        {
+          "ad": "Altay Bayındır",
+          "ascii_yazim": "Altay Bayindir",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mert Günok",
+          "ascii_yazim": "Mert Gunok",
+          "ek_yazimlar": [
+            "Fehmi Mert Günok"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Uğurcan Çakır",
+          "ascii_yazim": "Ugurcan Cakir",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Zeki Çelik",
+          "ascii_yazim": "Zeki Celik",
+          "ek_yazimlar": [
+            "Mehmet Zeki Çelik"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Çağlar Söyüncü",
+          "ascii_yazim": "Caglar Soyuncu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kaan Ayhan",
+          "ascii_yazim": "Kaan Ayhan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Merih Demiral",
+          "ascii_yazim": "Merih Demiral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mert Müldür",
+          "ascii_yazim": "Mert Muldur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ozan Kabak",
+          "ascii_yazim": "Ozan Kabak",
+          "ek_yazimlar": [
+            "Ozan Muhammed Kabak"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Rıdvan Yılmaz",
+          "ascii_yazim": "Ridvan Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Umut Meraş",
+          "ascii_yazim": "Umut Meras",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Yusuf Yazıcı",
+          "ascii_yazim": "Yusuf Yazici",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Dorukhan Toköz",
+          "ascii_yazim": "Dorukhan Tokoz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İrfan Can Kahveci",
+          "ascii_yazim": "Irfan Can Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Okay Yokuşlu",
+          "ascii_yazim": "Okay Yokuslu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Orkun Kökçü",
+          "ascii_yazim": "Orkun Kokcu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ozan Tufan",
+          "ascii_yazim": "Ozan Tufan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Taylan Antalyalı",
+          "ascii_yazim": "Taylan Antalyali",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Çalhanoğlu",
+          "ascii_yazim": "Hakan Calhanoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Burak Yılmaz",
+          "ascii_yazim": "Burak Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Cengiz Ünder",
+          "ascii_yazim": "Cengiz Under",
+          "ek_yazimlar": [
+            "Cengiz Umut Ünder"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Enes Ünal",
+          "ascii_yazim": "Enes Unal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Abdülkadir Ömür",
+          "ascii_yazim": "Abdulkadir Omur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kerem Aktürkoğlu",
+          "ascii_yazim": "Kerem Akturkoglu",
+          "ek_yazimlar": [
+            "Muhammed Kerem Aktürkoğlu"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Halil Dervişoğlu",
+          "ascii_yazim": "Halil Dervisoglu",
+          "ek_yazimlar": [
+            "Halil İbrahim Dervişoğlu"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kenan Karaman",
+          "ascii_yazim": "Kenan Karaman",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_20_SQUAD"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "euro2020",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q10",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin EURO 2024 için açıklanan nihai 26 kişilik kadrosundaki futbolculardan birini yaz.",
+      "sinirlar": "Nihai turnuva listesi; ön aday listesi değil. Süre alma şartı yok.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 26,
+      "cevaplar": [
+        {
+          "ad": "Altay Bayındır",
+          "ascii_yazim": "Altay Bayindir",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mert Günok",
+          "ascii_yazim": "Mert Gunok",
+          "ek_yazimlar": [
+            "Fehmi Mert Günok"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Uğurcan Çakır",
+          "ascii_yazim": "Ugurcan Cakir",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Abdülkerim Bardakcı",
+          "ascii_yazim": "Abdulkerim Bardakci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ahmetcan Kaplan",
+          "ascii_yazim": "Ahmetcan Kaplan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ferdi Kadıoğlu",
+          "ascii_yazim": "Ferdi Kadioglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Merih Demiral",
+          "ascii_yazim": "Merih Demiral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mert Müldür",
+          "ascii_yazim": "Mert Muldur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Samet Akaydin",
+          "ascii_yazim": "Samet Akaydin",
+          "ek_yazimlar": [
+            "Samet Akaydın"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Zeki Çelik",
+          "ascii_yazim": "Zeki Celik",
+          "ek_yazimlar": [
+            "Mehmet Zeki Çelik"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Çalhanoğlu",
+          "ascii_yazim": "Hakan Calhanoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İsmail Yüksek",
+          "ascii_yazim": "Ismail Yuksek",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kaan Ayhan",
+          "ascii_yazim": "Kaan Ayhan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Okay Yokuşlu",
+          "ascii_yazim": "Okay Yokuslu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Orkun Kökçü",
+          "ascii_yazim": "Orkun Kokcu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Salih Özcan",
+          "ascii_yazim": "Salih Ozcan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Güler",
+          "ascii_yazim": "Arda Guler",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Barış Alper Yılmaz",
+          "ascii_yazim": "Baris Alper Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bertuğ Yıldırım",
+          "ascii_yazim": "Bertug Yildirim",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Cenk Tosun",
+          "ascii_yazim": "Cenk Tosun",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İrfan Can Kahveci",
+          "ascii_yazim": "Irfan Can Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kenan Yıldız",
+          "ascii_yazim": "Kenan Yildiz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kerem Aktürkoğlu",
+          "ascii_yazim": "Kerem Akturkoglu",
+          "ek_yazimlar": [
+            "Muhammed Kerem Aktürkoğlu"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Semih Kılıçsoy",
+          "ascii_yazim": "Semih Kilicsoy",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Yunus Akgün",
+          "ascii_yazim": "Yunus Akgun",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Yusuf Yazıcı",
+          "ascii_yazim": "Yusuf Yazici",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_24_SQUAD",
+        "TFF_CZE24"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "euro2024",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q11",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin 2002 Dünya Kupası nihai 23 kişilik kadrosundaki futbolculardan birini yaz.",
+      "sinirlar": "Yalnız 2002 final turnuvasının forma numaralı nihai listesi; teknik ekip, eleme/aday kadro ve ek sezon kayıtları hariç.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 23,
+      "cevaplar": [
+        {
+          "ad": "Rüştü Reçber",
+          "ascii_yazim": "Rustu Recber",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ömer Çatkıç",
+          "ascii_yazim": "Omer Catkic",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Zafer Özgültekin",
+          "ascii_yazim": "Zafer Ozgultekin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Aşık",
+          "ascii_yazim": "Emre Asik",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bülent Korkmaz",
+          "ascii_yazim": "Bulent Korkmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Fatih Akyel",
+          "ascii_yazim": "Fatih Akyel",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Alpay Özalan",
+          "ascii_yazim": "Alpay Ozalan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ümit Özat",
+          "ascii_yazim": "Umit Ozat",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Ünsal",
+          "ascii_yazim": "Hakan Unsal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Okan Buruk",
+          "ascii_yazim": "Okan Buruk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Tugay Kerimoğlu",
+          "ascii_yazim": "Tugay Kerimoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Yıldıray Baştürk",
+          "ascii_yazim": "Yildiray Basturk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mustafa İzzet",
+          "ascii_yazim": "Mustafa Izzet",
+          "ek_yazimlar": [
+            "Muzzy Izzet",
+            "Mustafa Kemal İzzet"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Tayfur Havutçu",
+          "ascii_yazim": "Tayfur Havutcu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ergün Penbe",
+          "ascii_yazim": "Ergun Penbe",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Abdullah Ercan",
+          "ascii_yazim": "Abdullah Ercan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Belözoğlu",
+          "ascii_yazim": "Emre Belozoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ümit Davala",
+          "ascii_yazim": "Umit Davala",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arif Erdem",
+          "ascii_yazim": "Arif Erdem",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Şükür",
+          "ascii_yazim": "Hakan Sukur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hasan Şaş",
+          "ascii_yazim": "Hasan Sas",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Nihat Kahveci",
+          "ascii_yazim": "Nihat Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İlhan Mansız",
+          "ascii_yazim": "Ilhan Mansiz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "DFB_02"
+      ],
+      "editor_notu": "DFB sayfasındaki numarasız ek satırlar nihai 23’e dahil edilmedi.",
+      "benzer_havuz_grubu": "dunya2002",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q12",
+      "konu": "Millî takım",
+      "soru": "EURO 2008 final turnuvasında Türkiye adına gol atan futbolculardan birini yaz.",
+      "sinirlar": "Maç içi goller; seri penaltı vuruşları ve kendi kalesine goller hariç.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 4,
+      "cevaplar": [
+        {
+          "ad": "Semih Şentürk",
+          "ascii_yazim": "Semih Senturk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Nihat Kahveci",
+          "ascii_yazim": "Nihat Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Turan",
+          "ascii_yazim": "Arda Turan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Uğur Boral",
+          "ascii_yazim": "Ugur Boral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_08_STATS"
+      ],
+      "editor_notu": "Dört cevap var; beş nadirlik kademesini zorla doldurmama önerisine bağlı yayın seçimi.",
+      "benzer_havuz_grubu": "euro2008",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q13",
+      "konu": "Millî takım",
+      "soru": "EURO 2024 final turnuvasında Türkiye adına gol atan futbolculardan birini yaz.",
+      "sinirlar": "Maç içi goller; kendi kalesine goller ve seri penaltılar hariç.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 7,
+      "cevaplar": [
+        {
+          "ad": "Mert Müldür",
+          "ascii_yazim": "Mert Muldur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Güler",
+          "ascii_yazim": "Arda Guler",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kerem Aktürkoğlu",
+          "ascii_yazim": "Kerem Akturkoglu",
+          "ek_yazimlar": [
+            "Muhammed Kerem Aktürkoğlu"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Çalhanoğlu",
+          "ascii_yazim": "Hakan Calhanoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Cenk Tosun",
+          "ascii_yazim": "Cenk Tosun",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Merih Demiral",
+          "ascii_yazim": "Merih Demiral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Samet Akaydin",
+          "ascii_yazim": "Samet Akaydin",
+          "ek_yazimlar": [
+            "Samet Akaydın"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_GEO24",
+        "TFF_CZE24",
+        "UEFA_AUT24_FR",
+        "TFF_NED24",
+        "UEFA_EURO"
+      ],
+      "editor_notu": "Merih iki, diğer altı oyuncu birer gol: sekiz gol, yedi ayrı isim. Portekiz maçında Türkiye golü yok.",
+      "benzer_havuz_grubu": "euro2024",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q14",
+      "konu": "Millî takım",
+      "soru": "2002 Dünya Kupası final turnuvasında Türkiye adına gol atan futbolculardan birini yaz.",
+      "sinirlar": "Yalnız final turnuvasındaki maç içi goller; elemeler hariç.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 6,
+      "cevaplar": [
+        {
+          "ad": "İlhan Mansız",
+          "ascii_yazim": "Ilhan Mansiz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hasan Şaş",
+          "ascii_yazim": "Hasan Sas",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ümit Davala",
+          "ascii_yazim": "Umit Davala",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Belözoğlu",
+          "ascii_yazim": "Emre Belozoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bülent Korkmaz",
+          "ascii_yazim": "Bulent Korkmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Şükür",
+          "ascii_yazim": "Hakan Sukur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "DFB_CHN02",
+        "TFF_CRC02",
+        "TFF_02_REVIEW"
+      ],
+      "editor_notu": "Turnuvada toplam on gol: İlhan 3; Hasan ve Ümit 2; Emre, Bülent ve Hakan 1.",
+      "benzer_havuz_grubu": "dunya2002",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q15",
+      "konu": "Kulüplerin Avrupa maçları",
+      "soru": "Galatasaray’ın 17 Mayıs 2000 Arsenal UEFA Kupası finaline ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "Yalnız başlangıç 11’i; sonradan oyuna girenler ve kullanılmayan yedekler hariç.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Cláudio Taffarel",
+          "ascii_yazim": "Claudio Taffarel",
+          "ek_yazimlar": [
+            "Taffarel",
+            "Claudio Andre Taffarel"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bülent Korkmaz",
+          "ascii_yazim": "Bulent Korkmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gheorghe Popescu",
+          "ascii_yazim": "Gheorghe Popescu",
+          "ek_yazimlar": [
+            "Popescu"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Capone",
+          "ascii_yazim": "Capone",
+          "ek_yazimlar": [
+            "Carlos Alberto de Oliveira"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ergün Penbe",
+          "ascii_yazim": "Ergun Penbe",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Okan Buruk",
+          "ascii_yazim": "Okan Buruk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Suat Kaya",
+          "ascii_yazim": "Suat Kaya",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gheorghe Hagi",
+          "ascii_yazim": "Gheorghe Hagi",
+          "ek_yazimlar": [
+            "Hagi"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ümit Davala",
+          "ascii_yazim": "Umit Davala",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arif Erdem",
+          "ascii_yazim": "Arif Erdem",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Şükür",
+          "ascii_yazim": "Hakan Sukur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "GS_UEFA00"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "gs2000",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q16",
+      "konu": "Kulüplerin Avrupa maçları",
+      "soru": "Galatasaray’ın 25 Ağustos 2000 Real Madrid UEFA Süper Kupa maçına ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "Yalnız başlangıç 11’i; sonradan girenler hariç.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Cláudio Taffarel",
+          "ascii_yazim": "Claudio Taffarel",
+          "ek_yazimlar": [
+            "Taffarel",
+            "Claudio Andre Taffarel"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Capone",
+          "ascii_yazim": "Capone",
+          "ek_yazimlar": [
+            "Carlos Alberto de Oliveira"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gheorghe Popescu",
+          "ascii_yazim": "Gheorghe Popescu",
+          "ek_yazimlar": [
+            "Popescu"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bülent Korkmaz",
+          "ascii_yazim": "Bulent Korkmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Ünsal",
+          "ascii_yazim": "Hakan Unsal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Okan Buruk",
+          "ascii_yazim": "Okan Buruk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Suat Kaya",
+          "ascii_yazim": "Suat Kaya",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Belözoğlu",
+          "ascii_yazim": "Emre Belozoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gheorghe Hagi",
+          "ascii_yazim": "Gheorghe Hagi",
+          "ek_yazimlar": [
+            "Hagi"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ümit Davala",
+          "ascii_yazim": "Umit Davala",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mário Jardel",
+          "ascii_yazim": "Mario Jardel",
+          "ek_yazimlar": [
+            "Jardel"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "GS_SUPER00"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "gs2000",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q17",
+      "konu": "Kulüplerin Avrupa maçları",
+      "soru": "Fenerbahçe’nin 2 Nisan 2008 İstanbul’daki Chelsea Şampiyonlar Ligi maçına ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "İstanbul’da 2–1 biten ilk maç; Londra rövanşı değil. Yalnız başlangıç 11’i.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Volkan Demirel",
+          "ascii_yazim": "Volkan Demirel",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Diego Lugano",
+          "ascii_yazim": "Diego Lugano",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gökçek Vederson",
+          "ascii_yazim": "Gokcek Vederson",
+          "ek_yazimlar": [
+            "Vederson"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mateja Kežman",
+          "ascii_yazim": "Mateja Kezman",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mehmet Aurélio",
+          "ascii_yazim": "Mehmet Aurelio",
+          "ek_yazimlar": [
+            "Mehmet Aurelio",
+            "Marco Aurélio"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Önder Turacı",
+          "ascii_yazim": "Onder Turaci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Alex de Souza",
+          "ascii_yazim": "Alex de Souza",
+          "ek_yazimlar": [
+            "Alex",
+            "Alexsandro de Souza"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Uğur Boral",
+          "ascii_yazim": "Ugur Boral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Claudio Maldonado",
+          "ascii_yazim": "Claudio Maldonado",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Edu Dracena",
+          "ascii_yazim": "Edu Dracena",
+          "ek_yazimlar": [
+            "Edu",
+            "Eduardo Dracena"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Deivid de Souza",
+          "ascii_yazim": "Deivid de Souza",
+          "ek_yazimlar": [
+            "Deivid"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "UEFA_FB08"
+      ],
+      "editor_notu": "Kazım ve Semih oyuna sonradan girdi; Roberto Carlos ve Gökhan Gönül bu başlangıç 11’inde değil.",
+      "benzer_havuz_grubu": "fb2008",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q18",
+      "konu": "Kulüplerin Avrupa maçları",
+      "soru": "Beşiktaş’ın 6 Aralık 2017 Leipzig deplasmanına ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "Almanya’da 2–1 kazanılan Şampiyonlar Ligi maçı; yalnız başlangıç 11’i.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Tolga Zengin",
+          "ascii_yazim": "Tolga Zengin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Matej Mitrović",
+          "ascii_yazim": "Matej Mitrovic",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Duško Tošić",
+          "ascii_yazim": "Dusko Tosic",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Álvaro Negredo",
+          "ascii_yazim": "Alvaro Negredo",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Oğuzhan Özyakup",
+          "ascii_yazim": "Oguzhan Ozyakup",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mustafa Pektemek",
+          "ascii_yazim": "Mustafa Pektemek",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gary Medel",
+          "ascii_yazim": "Gary Medel",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Jeremain Lens",
+          "ascii_yazim": "Jeremain Lens",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Necip Uysal",
+          "ascii_yazim": "Necip Uysal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Caner Erkin",
+          "ascii_yazim": "Caner Erkin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Anderson Talisca",
+          "ascii_yazim": "Anderson Talisca",
+          "ek_yazimlar": [
+            "Talisca"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "UEFA_BJK17"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "bjk2017",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q19",
+      "konu": "Kulüplerin Avrupa maçları",
+      "soru": "Trabzonspor’un 14 Eylül 2011 Inter deplasmanına ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "Milano’da 1–0 kazanılan Şampiyonlar Ligi maçı; yalnız başlangıç 11’i.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Tolga Zengin",
+          "ascii_yazim": "Tolga Zengin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ondřej Čelůstka",
+          "ascii_yazim": "Ondrej Celustka",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arkadiusz Głowacki",
+          "ascii_yazim": "Arkadiusz Glowacki",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Giray Kaçar",
+          "ascii_yazim": "Giray Kacar",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Marek Čech",
+          "ascii_yazim": "Marek Cech",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gustavo Colman",
+          "ascii_yazim": "Gustavo Colman",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Didier Zokora",
+          "ascii_yazim": "Didier Zokora",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Serkan Balcı",
+          "ascii_yazim": "Serkan Balci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Alanzinho",
+          "ascii_yazim": "Alanzinho",
+          "ek_yazimlar": [
+            "Alan Carlos Gomes da Costa"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Halil Altıntop",
+          "ascii_yazim": "Halil Altintop",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Paulo Henrique",
+          "ascii_yazim": "Paulo Henrique",
+          "ek_yazimlar": [
+            "Paulo Henrique Carneiro Filho"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_TS11"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "ts2011",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q20",
+      "konu": "Kulüplerin Avrupa maçları",
+      "soru": "Bursaspor’un 14 Eylül 2010 Bursa’daki Valencia Şampiyonlar Ligi maçına ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "Bursa’daki 0–4 biten ilk maç; Valencia deplasmanı değil. Yalnız başlangıç 11’i.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Dimitar İvankov",
+          "ascii_yazim": "Dimitar Ivankov",
+          "ek_yazimlar": [
+            "Dimitar Ivankov"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gökçek Vederson",
+          "ascii_yazim": "Gokcek Vederson",
+          "ek_yazimlar": [
+            "Vederson"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ömer Erdoğan",
+          "ascii_yazim": "Omer Erdogan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ali Tandoğan",
+          "ascii_yazim": "Ali Tandogan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Milan Stepanov",
+          "ascii_yazim": "Milan Stepanov",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hüseyin Çimşir",
+          "ascii_yazim": "Huseyin Cimsir",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Federico Insúa",
+          "ascii_yazim": "Federico Insua",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Volkan Şen",
+          "ascii_yazim": "Volkan Sen",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ozan İpek",
+          "ascii_yazim": "Ozan Ipek",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ivan Ergić",
+          "ascii_yazim": "Ivan Ergic",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Leonel Núñez",
+          "ascii_yazim": "Leonel Nunez",
+          "ek_yazimlar": [
+            "Leonel Nunez"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "BURSA10"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "bursa2010",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q21",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin 18 Haziran 2024 Gürcistan EURO maçına ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "3–1 kazanılan EURO 2024 grup maçı; yalnız başlangıç 11’i.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Mert Günok",
+          "ascii_yazim": "Mert Gunok",
+          "ek_yazimlar": [
+            "Fehmi Mert Günok"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Samet Akaydin",
+          "ascii_yazim": "Samet Akaydin",
+          "ek_yazimlar": [
+            "Samet Akaydın"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Orkun Kökçü",
+          "ascii_yazim": "Orkun Kokcu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Güler",
+          "ascii_yazim": "Arda Guler",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Çalhanoğlu",
+          "ascii_yazim": "Hakan Calhanoglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Abdülkerim Bardakcı",
+          "ascii_yazim": "Abdulkerim Bardakci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mert Müldür",
+          "ascii_yazim": "Mert Muldur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kenan Yıldız",
+          "ascii_yazim": "Kenan Yildiz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ferdi Kadıoğlu",
+          "ascii_yazim": "Ferdi Kadioglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Barış Alper Yılmaz",
+          "ascii_yazim": "Baris Alper Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kaan Ayhan",
+          "ascii_yazim": "Kaan Ayhan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_GEO24"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "euro2024",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q22",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin 2 Temmuz 2024 Avusturya EURO son 16 maçına ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "2–1 kazanılan EURO 2024 eleme turu maçı; yalnız başlangıç 11’i.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Mert Günok",
+          "ascii_yazim": "Mert Gunok",
+          "ek_yazimlar": [
+            "Fehmi Mert Günok"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Merih Demiral",
+          "ascii_yazim": "Merih Demiral",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Orkun Kökçü",
+          "ascii_yazim": "Orkun Kokcu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Güler",
+          "ascii_yazim": "Arda Guler",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Abdülkerim Bardakcı",
+          "ascii_yazim": "Abdulkerim Bardakci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İsmail Yüksek",
+          "ascii_yazim": "Ismail Yuksek",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mert Müldür",
+          "ascii_yazim": "Mert Muldur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kenan Yıldız",
+          "ascii_yazim": "Kenan Yildiz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ferdi Kadıoğlu",
+          "ascii_yazim": "Ferdi Kadioglu",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Barış Alper Yılmaz",
+          "ascii_yazim": "Baris Alper Yilmaz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kaan Ayhan",
+          "ascii_yazim": "Kaan Ayhan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "UEFA_AUT24"
+      ],
+      "editor_notu": "Hakan Çalhanoğlu cezalı; başlangıç 11’inde değil.",
+      "benzer_havuz_grubu": "euro2024",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q23",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin 15 Haziran 2008 Çek Cumhuriyeti EURO grup maçına ilk 11’de başlayan futbolcularından birini yaz.",
+      "sinirlar": "3–2 kazanılan EURO 2008 grup maçı; yalnız başlangıç 11’i. Rakibin bugünkü adı Çekya.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 11,
+      "cevaplar": [
+        {
+          "ad": "Volkan Demirel",
+          "ascii_yazim": "Volkan Demirel",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Balta",
+          "ascii_yazim": "Hakan Balta",
+          "ek_yazimlar": [
+            "Hakan Kadir Balta"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Servet Çetin",
+          "ascii_yazim": "Servet Cetin",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Emre Güngör",
+          "ascii_yazim": "Emre Gungor",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hamit Altıntop",
+          "ascii_yazim": "Hamit Altintop",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Tuncay Şanlı",
+          "ascii_yazim": "Tuncay Sanli",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Arda Turan",
+          "ascii_yazim": "Arda Turan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mehmet Aurélio",
+          "ascii_yazim": "Mehmet Aurelio",
+          "ek_yazimlar": [
+            "Mehmet Aurelio",
+            "Marco Aurélio"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Mehmet Topal",
+          "ascii_yazim": "Mehmet Topal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Semih Şentürk",
+          "ascii_yazim": "Semih Senturk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Nihat Kahveci",
+          "ascii_yazim": "Nihat Kahveci",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "UEFA_CZE08"
+      ],
+      "editor_notu": "Emre Aşık, Emre Güngör’ün yerine oyuna girdi; başlangıç 11’inde değil.",
+      "benzer_havuz_grubu": "euro2008",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q24",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin 20 Haziran 2008 Hırvatistan EURO çeyrek finalinde seri penaltı vuruşunu gole çeviren futbolcularından birini yaz.",
+      "sinirlar": "Yalnız maç sonu seri penaltılar; maç içindeki Semih golü ayrı olaydır.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 3,
+      "cevaplar": [
+        {
+          "ad": "Arda Turan",
+          "ascii_yazim": "Arda Turan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Semih Şentürk",
+          "ascii_yazim": "Semih Senturk",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hamit Altıntop",
+          "ascii_yazim": "Hamit Altintop",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "UEFA_CRO08"
+      ],
+      "editor_notu": "Yalnız üç cevap; tüm kademeler zorunlu olursa bu soru yayımlanamaz.",
+      "benzer_havuz_grubu": "euro2008",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q25",
+      "konu": "Kulüplerin Avrupa maçları",
+      "soru": "Galatasaray’ın 17 Mayıs 2000 Arsenal UEFA Kupası finalinde seri penaltı vuruşunu gole çeviren futbolcularından birini yaz.",
+      "sinirlar": "Yalnız seri penaltıları atan oyuncular; kaleci ve rakip oyuncular dahil değil.",
+      "cevap_turu": "futbolcu",
+      "cevap_sayisi": 4,
+      "cevaplar": [
+        {
+          "ad": "Ergün Penbe",
+          "ascii_yazim": "Ergun Penbe",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hakan Şükür",
+          "ascii_yazim": "Hakan Sukur",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Ümit Davala",
+          "ascii_yazim": "Umit Davala",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Gheorghe Popescu",
+          "ascii_yazim": "Gheorghe Popescu",
+          "ek_yazimlar": [
+            "Popescu"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "GS_PENS00"
+      ],
+      "editor_notu": "Yalnız dört cevap; kademe dağılımı incelemesi gerekli.",
+      "benzer_havuz_grubu": "gs2000",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q26",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin 2002 Dünya Kupası final turnuvasında karşılaştığı millî takımlardan birini yaz.",
+      "sinirlar": "Yalnız final turnuvası; eleme rakipleri hariç. Brezilya iki maçta karşılaşılmasına rağmen tek cevap.",
+      "cevap_turu": "millî takım",
+      "cevap_sayisi": 6,
+      "cevaplar": [
+        {
+          "ad": "Brezilya",
+          "ascii_yazim": "Brezilya",
+          "ek_yazimlar": [
+            "Brazil"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Kosta Rika",
+          "ascii_yazim": "Kosta Rika",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Çin",
+          "ascii_yazim": "Cin",
+          "ek_yazimlar": [
+            "Çin Halk Cumhuriyeti",
+            "China"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Japonya",
+          "ascii_yazim": "Japonya",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Senegal",
+          "ascii_yazim": "Senegal",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Güney Kore",
+          "ascii_yazim": "Guney Kore",
+          "ek_yazimlar": [
+            "Kore Cumhuriyeti",
+            "South Korea",
+            "Korea Republic"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "DFB_02"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "dunya2002",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q27",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin EURO 2008 final turnuvasında karşılaştığı millî takımlardan birini yaz.",
+      "sinirlar": "Grup ve eleme turları dahil; turnuva öncesi elemeler ve hazırlık maçları hariç.",
+      "cevap_turu": "millî takım",
+      "cevap_sayisi": 5,
+      "cevaplar": [
+        {
+          "ad": "Portekiz",
+          "ascii_yazim": "Portekiz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İsviçre",
+          "ascii_yazim": "Isvicre",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Çekya",
+          "ascii_yazim": "Cekya",
+          "ek_yazimlar": [
+            "Çek Cumhuriyeti",
+            "Czech Republic",
+            "Czechia"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hırvatistan",
+          "ascii_yazim": "Hirvatistan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Almanya",
+          "ascii_yazim": "Almanya",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_08_HISTORY",
+        "UEFA_CRO08"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "euro2008",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q28",
+      "konu": "Millî takım",
+      "soru": "Türkiye’nin EURO 2024 final turnuvasında karşılaştığı millî takımlardan birini yaz.",
+      "sinirlar": "Grup, son 16 ve çeyrek final dahil; turnuva öncesi elemeler ve hazırlık maçları hariç.",
+      "cevap_turu": "millî takım",
+      "cevap_sayisi": 5,
+      "cevaplar": [
+        {
+          "ad": "Gürcistan",
+          "ascii_yazim": "Gurcistan",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Portekiz",
+          "ascii_yazim": "Portekiz",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Çekya",
+          "ascii_yazim": "Cekya",
+          "ek_yazimlar": [
+            "Çek Cumhuriyeti",
+            "Czech Republic",
+            "Czechia"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Avusturya",
+          "ascii_yazim": "Avusturya",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hollanda",
+          "ascii_yazim": "Hollanda",
+          "ek_yazimlar": [
+            "Netherlands"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "TFF_24_FIX"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "euro2024",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q29",
+      "konu": "Türk futbolcuların kariyerleri",
+      "soru": "Nuri Şahin’in futbolculuk kariyerinde Türkiye dışında A takım düzeyinde resmî maça çıktığı kulüplerden birini yaz.",
+      "sinirlar": "Kiralık dönemler dahil; altyapı, rezerv takımlar ve teknik direktörlük kulüpleri hariç. Futbolculuk kariyeri sonuna kadar.",
+      "cevap_turu": "kulüp",
+      "cevap_sayisi": 5,
+      "cevaplar": [
+        {
+          "ad": "Borussia Dortmund",
+          "ascii_yazim": "Borussia Dortmund",
+          "ek_yazimlar": [
+            "Dortmund",
+            "BVB"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Feyenoord",
+          "ascii_yazim": "Feyenoord",
+          "ek_yazimlar": [
+            "Feyenoord Rotterdam"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Real Madrid",
+          "ascii_yazim": "Real Madrid",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Liverpool",
+          "ascii_yazim": "Liverpool",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Werder Bremen",
+          "ascii_yazim": "Werder Bremen",
+          "ek_yazimlar": [
+            "Bremen"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "BUNDES_NURI",
+        "LFC_NURI"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "yurtdisi-kariyer",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q30",
+      "konu": "Türk futbolcuların kariyerleri",
+      "soru": "Hamit Altıntop’un futbolculuk kariyerinde Türkiye dışında A takım düzeyinde resmî maça çıktığı kulüplerden birini yaz.",
+      "sinirlar": "Kiralık dönemler dahil; altyapı ve II/rezerv takımlar hariç. Kariyerin sonuna kadar.",
+      "cevap_turu": "kulüp",
+      "cevap_sayisi": 5,
+      "cevaplar": [
+        {
+          "ad": "Wattenscheid 09",
+          "ascii_yazim": "Wattenscheid 09",
+          "ek_yazimlar": [
+            "SG Wattenscheid 09",
+            "Wattenscheid"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Schalke 04",
+          "ascii_yazim": "Schalke 04",
+          "ek_yazimlar": [
+            "Schalke",
+            "FC Schalke 04"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bayern Münih",
+          "ascii_yazim": "Bayern Munih",
+          "ek_yazimlar": [
+            "Bayern München",
+            "Bayern Munich",
+            "Bayern"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Real Madrid",
+          "ascii_yazim": "Real Madrid",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Darmstadt 98",
+          "ascii_yazim": "Darmstadt 98",
+          "ek_yazimlar": [
+            "SV Darmstadt 98",
+            "Darmstadt"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "DFB_HAMIT",
+        "RM_HAMIT"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "yurtdisi-kariyer",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q31",
+      "konu": "Türk futbolcuların kariyerleri",
+      "soru": "Arda Turan’ın futbolculuk kariyerinde A takım düzeyinde resmî maça çıktığı kulüplerden birini yaz.",
+      "sinirlar": "Türkiye içi ve dışı dahil; kiralık Manisaspor ve Başakşehir dahil. Altyapı ve teknik direktörlük kulüpleri hariç.",
+      "cevap_turu": "kulüp",
+      "cevap_sayisi": 5,
+      "cevaplar": [
+        {
+          "ad": "Galatasaray",
+          "ascii_yazim": "Galatasaray",
+          "ek_yazimlar": [
+            "GS"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Manisaspor",
+          "ascii_yazim": "Manisaspor",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Atlético Madrid",
+          "ascii_yazim": "Atletico Madrid",
+          "ek_yazimlar": [
+            "Atletico Madrid",
+            "Atletico de Madrid"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Barcelona",
+          "ascii_yazim": "Barcelona",
+          "ek_yazimlar": [
+            "FC Barcelona",
+            "Barça"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "İstanbul Başakşehir",
+          "ascii_yazim": "Istanbul Basaksehir",
+          "ek_yazimlar": [
+            "Başakşehir",
+            "Medipol Başakşehir",
+            "İstanbul Başakşehir FK"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "SHAKHTAR_ARDA"
+      ],
+      "editor_notu": "",
+      "benzer_havuz_grubu": "yurtdisi-kariyer",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q32",
+      "konu": "Türk futbolcuların kariyerleri",
+      "soru": "Emre Belözoğlu’nun futbolculuk kariyerinde Türkiye dışında A takım düzeyinde resmî maça çıktığı kulüplerden birini yaz.",
+      "sinirlar": "Yalnız futbolculuk; altyapı ve teknik direktörlük kulüpleri hariç. Kariyer sonuna kadar.",
+      "cevap_turu": "kulüp",
+      "cevap_sayisi": 3,
+      "cevaplar": [
+        {
+          "ad": "Inter",
+          "ascii_yazim": "Inter",
+          "ek_yazimlar": [
+            "Internazionale",
+            "Internazionale Milano",
+            "Inter Milan"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Newcastle United",
+          "ascii_yazim": "Newcastle United",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Atlético Madrid",
+          "ascii_yazim": "Atletico Madrid",
+          "ek_yazimlar": [
+            "Atletico Madrid",
+            "Atletico de Madrid"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "AA_EMRE"
+      ],
+      "editor_notu": "İkincil kaynak kullanıldı; yayın öncesi kulüp kayıtlarıyla ikinci kontrol önerilir. Üç cevaplı havuz.",
+      "benzer_havuz_grubu": "yurtdisi-kariyer",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q33",
+      "konu": "Türk futbolcuların kariyerleri",
+      "soru": "Hakan Şükür’ün 2003’te Galatasaray’a dönüşüne kadar Türkiye dışında A takım düzeyinde resmî maça çıktığı kulüplerden birini yaz.",
+      "sinirlar": "Kesim noktası 2003 dönüşü; Türkiye kulüpleri ve altyapı hariç.",
+      "cevap_turu": "kulüp",
+      "cevap_sayisi": 4,
+      "cevaplar": [
+        {
+          "ad": "Torino",
+          "ascii_yazim": "Torino",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Inter",
+          "ascii_yazim": "Inter",
+          "ek_yazimlar": [
+            "Internazionale",
+            "Internazionale Milano",
+            "Inter Milan"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Parma",
+          "ascii_yazim": "Parma",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Blackburn Rovers",
+          "ascii_yazim": "Blackburn Rovers",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "UEFA_HAKAN"
+      ],
+      "editor_notu": "Dört cevaplı havuz.",
+      "benzer_havuz_grubu": "yurtdisi-kariyer",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q34",
+      "konu": "Türk futbolcuların kariyerleri",
+      "soru": "Yıldıray Baştürk’ün futbolculuk kariyerinde A takım düzeyinde resmî maça çıktığı kulüplerden birini yaz.",
+      "sinirlar": "Altyapı ve rezerv takımlar hariç; kariyer sonuna kadar.",
+      "cevap_turu": "kulüp",
+      "cevap_sayisi": 6,
+      "cevaplar": [
+        {
+          "ad": "Wattenscheid 09",
+          "ascii_yazim": "Wattenscheid 09",
+          "ek_yazimlar": [
+            "SG Wattenscheid 09",
+            "Wattenscheid"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bochum",
+          "ascii_yazim": "Bochum",
+          "ek_yazimlar": [
+            "VfL Bochum"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bayer Leverkusen",
+          "ascii_yazim": "Bayer Leverkusen",
+          "ek_yazimlar": [
+            "Bayer 04 Leverkusen",
+            "Leverkusen"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Hertha Berlin",
+          "ascii_yazim": "Hertha Berlin",
+          "ek_yazimlar": [
+            "Hertha BSC"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Stuttgart",
+          "ascii_yazim": "Stuttgart",
+          "ek_yazimlar": [
+            "VfB Stuttgart"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Blackburn Rovers",
+          "ascii_yazim": "Blackburn Rovers",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "BAYER_YILDIRAY"
+      ],
+      "editor_notu": "Altyapı kulübü Wanne-Eickel dahil değil.",
+      "benzer_havuz_grubu": "yurtdisi-kariyer",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    },
+    {
+      "id": "Q35",
+      "konu": "Türk futbolcuların kariyerleri",
+      "soru": "Tuncay Şanlı’nın futbolculuk kariyerinde Türkiye dışında A takım düzeyinde resmî maça çıktığı kulüplerden birini yaz.",
+      "sinirlar": "Kiralık Bolton dönemi dahil; Türkiye kulüpleri, altyapı ve teknik direktörlük kulüpleri hariç. Kariyer sonuna kadar.",
+      "cevap_turu": "kulüp",
+      "cevap_sayisi": 6,
+      "cevaplar": [
+        {
+          "ad": "Middlesbrough",
+          "ascii_yazim": "Middlesbrough",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Stoke City",
+          "ascii_yazim": "Stoke City",
+          "ek_yazimlar": [],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Wolfsburg",
+          "ascii_yazim": "Wolfsburg",
+          "ek_yazimlar": [
+            "VfL Wolfsburg"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Bolton Wanderers",
+          "ascii_yazim": "Bolton Wanderers",
+          "ek_yazimlar": [
+            "Bolton"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Umm Salal",
+          "ascii_yazim": "Umm Salal",
+          "ek_yazimlar": [
+            "Umm-Salal",
+            "Umm Salal SC"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        },
+        {
+          "ad": "Pune City",
+          "ascii_yazim": "Pune City",
+          "ek_yazimlar": [
+            "FC Pune City",
+            "Pune"
+          ],
+          "nadirlik_kademesi": null,
+          "puan": null,
+          "nadirlik_gerekcesi": null,
+          "olculmus_populerlik": null
+        }
+      ],
+      "kaynaklar": [
+        "MACKOLIK_TUNCAY"
+      ],
+      "editor_notu": "İkincil kaynak kullanıldı; yayın öncesi kulüp/lig kayıtlarıyla ikinci kontrol önerilir.",
+      "benzer_havuz_grubu": "yurtdisi-kariyer",
+      "durum": "İnceleme taslağı; yayına hazır değil"
+    }
+  ]
+}

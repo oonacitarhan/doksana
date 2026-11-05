@@ -1,0 +1,35 @@
+# ADR 0001 — Doksana için önerilen tam yığın
+
+**Durum:** Önerildi; kullanıcı tarafından henüz kabul edilmedi.
+
+**Tarih:** 5 Kasım 2026.
+
+## Bağlam
+
+Doksana başlangıçta yaklaşık 100 günlük aktif oyuncuya, alan adı hariç aylık 1.000–2.000 TL altyapı bütçesine ve hızlı büyütülebilen bir işletime ihtiyaç duyuyor. Google ile giriş, misafir günlük tur, cihazlar arası devam, arşiv, sıralama ve içerik yönetimi ilk sürüme dahil. Süre ve puan sunucuda doğrulanmalı; eşzamanlı gönderim çift sonuç yaratmamalı.
+
+## Önerilen karar
+
+React + TypeScript + Vite ile statik arayüz; Cloudflare Workers üzerinde Hono API; Supabase PostgreSQL ve Google Auth; Supabase HTTP/RPC ile atomik oyun işlemleri; GitHub Actions ile doğrulama ve dağıtım. Üretim başlangıcı için tek Supabase Pro projesi ve Workers Paid öneriliyor.
+
+Bu öneri uygulama veya hesap açma işlemi değildir. Sağlayıcı seçimi, bölge ve ödeme ekranındaki gerçek toplam kullanıcı incelemesi sonrasında kesinleşecek.
+
+## Gerekçe
+
+Statik sahne ve olay bazlı API, sürekli bağlantı gerektirmeden günlük oyun için yeterli. PostgreSQL transaction ve benzersizlik kuralları tek resmî turu, cevap sürümlerini ve eşzamanlı işlemleri güvenilir biçimde ifade ediyor. Hazır kimlik hizmeti hesap yaşam döngüsünü kolaylaştırıyor. Yönetilen servisler sunucu bakımını azaltıyor.
+
+## Sonuçlar ve bedeller
+
+- İki sağlayıcı var; tek DB’nin kapasitesi ayrıca izlenip büyütülmeli.
+- Önerilen taban 30 USD/ay; vergi, kur farkı, aşım ve ek projeler ayrıca değerlendirilir.
+- Ayrıcalıklı anahtar yalnız backend’de kalır; RLS, RPC yetkisi ve sahiplik denetimi açık tasarlanır.
+- SQL migration ve içerik dışa aktarımı taşınabilirliği artırır; Auth geçişini ücretsiz veya otomatik yapmaz.
+- BFF çerez oturumu ve Google PKCE akışı ilk prototipte doğrulanır.
+
+## İncelenen alternatifler
+
+Workers + D1 daha düşük taban sağlayabilir; ayrı Google oturumu ve farklı SQL/veri geçişi gerektirir. Vercel + Supabase dağıtım açısından uygun fakat ticari kullanıma uygun plan maliyeti ayrıca gerekir. Tek VPS düşük sabit bedelle çalışabilir; yedekleme, sistem bakımı ve kapasite yönetimi sorumluluğunu artırır.
+
+## İlgili kayıt
+
+[Tam uygulama planının 7, 8, 11, 13 ve 18. bölümleri](../UYGULAMA_PLANI.md) mimariyi, veri bütünlüğünü, kimliği, güncel fiyat kaynaklarını ve açık tercihleri ayrıntılandırır. Kabul edildiğinde bu ADR’nin durumu ve gerekiyorsa önerisi güncellenecek.

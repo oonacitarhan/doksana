@@ -1,17 +1,22 @@
 # Doksana
 
-A Turkish football quiz project inspired by the daily long-range quiz format of [Longshots](https://longshots.app/).
+Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-The project is currently in research and planning. The working name is **Doksana**; the Turkish edition’s content, rules, design, and implementation will be developed in subsequent steps.
+Proje şu anda **araştırma ve plan incelemesi** aşamasında. Uygulama henüz geliştirilmedi; ücretli altyapı açılmadı.
 
-## Step 1 — Reference analysis
+## İnceleme belgeleri
 
-The [Longshots website and game analysis](LONGSHOTS_WEBSITE_ANALYSIS.md) documents gameplay, scoring, question structure, interface design, animation, accounts, archive, sharing, and the public technical structure. It separates directly observed behavior from frontend findings and unresolved server behavior.
+- [Ayrıntılı tam yığın uygulama planı](docs/UYGULAMA_PLANI.md): kabul edilen ürün kararları, mimari öneri, veri modeli, API, Türkçe cevap eşleme, güvenlik, maliyet, ölçekleme ve aşamalı geliştirme.
+- [35 kaynaklı soru ve geçerli cevapların tamamı](research/SORU_HAVUZU_35.md): soru metinleri, kapsam sınırları, kanıtlar ve editör notları.
+- [Soru havuzunun JSON karşılığı](research/soru_havuzu_35.json): inceleme verisi; henüz puanlanmış veya yayıma hazır içerik değil.
+- [Mimari karar önerisi](docs/decisions/0001-tam-yigin-onerisi.md): React/Vite, Cloudflare Workers ve Supabase seçeneğinin gerekçesi.
 
-The [evidence index](research/longshots_evidence_index.json) records source URLs, asset fingerprints, the observed round, and verification limits.
+## İlk adım: referans oyun araştırması
 
-Research snapshot: **5 November 2026**, match day 3.
+[Longshots](https://longshots.app/) referans araştırmasının [ayrıntılı analizi](LONGSHOTS_WEBSITE_ANALYSIS.md) oynanış, puanlama, sorular, arayüz, animasyon, hesaplar, arşiv, paylaşım ve kamuya açık teknik yapıyı kapsar. [Kanıt dizini](research/longshots_evidence_index.json) kaynakları, dosya parmak izlerini ve doğrulama sınırlarını kaydeder. İlk araştırma İngilizce hazırlanmıştır; Doksana planı ve sonraki iletişim Türkçedir.
 
-## Workflow
+Araştırma tarihi: **5 Kasım 2026**. Referansın tasarımı ve varlıkları Doksana’ya kopyalanmış değildir.
 
-Each completed step is verified, committed, and pushed to GitHub as a distinct increment. The reference analysis is the first step.
+## Çalışma biçimi
+
+Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın teknik önerileri ve açık tercihleri kullanıcı incelemesinden sonra karara bağlanır.

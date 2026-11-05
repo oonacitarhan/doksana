@@ -1,0 +1,684 @@
+# Doksana ayrıntılı uygulama planı
+
+**Durum:** Kullanıcı incelemesi için teknik öneri. Bu belge uygulama geliştirmesini veya ücretli servis açılmasını başlatmaz.
+
+**Tarih:** 5 Kasım 2026, Europe/Istanbul.
+
+**Depo:** [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana).
+
+Doksana, Türk erkek futbolu hakkında her gün beş çok cevaplı bilgi sorusu sunacak. Oyuncu her soruda 30 saniye içinde doğru bir cevap yazacak. Her doğru cevap kesin gol olacak; önceden belirlenen nadirlik derecesi hem puanı hem de penaltının kalede ulaştığı konumu belirleyecek. En nadir cevaplar üst köşelere gidecek. Günlük en yüksek puan 500 olacak; resmî tur İstanbul saatiyle 00.00’da kapanacak.
+
+**Önerilen tam yığın:** React + TypeScript + Vite arayüzü; Cloudflare Workers üzerinde Hono API; Supabase üzerinde PostgreSQL ve Google ile giriş; GitHub Actions ile kontrol ve dağıtım. İlk üretim ortamı için Workers Paid ve Supabase Pro birlikte yaklaşık **30 USD/ay** taban bedel oluşturuyor. İnceleme tarihindeki resmî gösterge kuruyla yaklaşık **1.501 TL/ay** eder; vergi, kart kuru farkı, aşım ve alan adı bu tutara dahil değildir. Bu nedenle servis satın alma aşamasında toplam tahsilatın 2.000 TL tavanını karşılayıp karşılamadığı ayrıca kontrol edilecek. Fiyat kaynakları ve daha ucuz seçenekler bölüm 13’te yer alıyor.
+
+Bu yığın bir **teknik öneridir**; kullanıcının kabul ettiği ürün kararlarıyla aynı statüde değildir. Belgedeki kalan ürün tercihleri bölüm 18’de açıkça incelemeye bırakılmıştır.
+
+## İçindekiler
+
+1. Kesinleşmiş ürün kararları
+2. İlk sürümün sınırları ve kabul ölçütleri
+3. Nadirlik nasıl belirlenecek
+4. Soru havuzu ve kanıt sistemi
+5. Penaltı deneyimi ve sanat yönü
+6. Ekranlar ve kullanıcı yolculukları
+7. Tam yığın mimari ve alternatifler
+8. Veri modeli ve değişmez kurallar
+9. API ve oyun işlemleri
+10. Türkçe cevap eşleştirme
+11. Giriş, misafir oyunu ve cihazlar arası senkronizasyon
+12. Günlük yayın, arşiv ve sıralama
+13. Maliyet, kapasite ve ölçekleme
+14. Güvenlik, veri yaşam döngüsü ve gözlemlenebilirlik
+15. Geliştirme ortamı, testler ve dağıtım
+16. Aşamalı uygulama ve GitHub commit planı
+17. Başlıca riskler ve yayına çıkış koşulları
+18. İncelemede karara bağlanacak öneriler
+19. Beceriler, eklentiler ve kaynaklar
+
+## 1 Kesinleşmiş ürün kararları
+
+Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği yanıtları kaydeder.
+
+| Kimlik | Kabul edilen karar |
+| --- | --- |
+| K01 | Ürün adı Doksana; mevcut GitHub deposu kullanılacak. |
+| K02 | Oyun mesafeden gol yerine penaltı üzerine kurulacak. Cevap, topun kalede gideceği bölgeyi belirleyecek. |
+| K03 | Her gün 5 soru; her soruda 30 saniye. Toplam nominal cevap süresi 150 saniye. |
+| K04 | Her doğru cevap kesin gol. Kalecinin rastgele kurtarışı doğru cevabı geçersiz kılamaz. |
+| K05 | Yanlış cevap sonrasında süre bitene kadar yeniden deneme mümkün. |
+| K06 | Beş nadirlik kademesi; doğru cevap puanları 20, 40, 60, 80 ve 100. Günlük üst sınır 500. |
+| K07 | En nadir cevaplar sağ veya sol üst köşeye; daha yaygın cevaplar merkeze daha yakın gidecek. |
+| K08 | Nadirlik yayın öncesinde belirlenecek. Gün içindeki oyuncu sayısına göre puan değişmeyecek. |
+| K09 | Popülerlik ölçümü eksikse editör değerlendirmesi kullanılabilir. Yeni veri gelecekteki yayınları iyileştirir. |
+| K10 | İçerik yalnız erkek futbolu: Süper Lig, Türk futbolcular ve Türkiye millî takımı. |
+| K11 | Süper Lig kulüplerinin Avrupa kupası maçları da içerik kapsamında. |
+| K12 | Türk vatandaşlığı olup başka millî takımda oynayanlar ve Türkiye millî takımında oynayan farklı pasaport sahipleri kapsamda. Köken veya isimden vatandaşlık varsayılmayacak. |
+| K13 | Sorular açık, doğrudan ve kanıtlanabilir olacak. Her sorunun geçerli cevap kümesi tanımlanacak. |
+| K14 | Türkçe karakterler ve ASCII karşılıkları kabul edilecek; görünen isimler doğru Türkçe yazılacak. |
+| K15 | Arayüz ve proje iletişimi Türkçe; tarih ve günlük sınır Europe/Istanbul. Gerekli fiziksel ölçüler metrik. |
+| K16 | İlk sürümde yalnız Google ile hesap girişi. Misafir günlük oyunu açık. |
+| K17 | Hesap, cihazlar arası kayıt ve arşive erişim sağlayacak. |
+| K18 | Günde tek resmî tur. Yenileme ve cihaz değiştirme yeni süre veya puan hakkı vermeyecek. |
+| K19 | Arşiv sınırsız tekrar oynanabilir. |
+| K20 | Günlük açık sıralama, paylaşılabilir sonuç görseli ve yönetici içerik paneli ilk sürüme dahil. |
+| K21 | İlk sürümde reklam ve ödeme yok. Gelecekte gelir modellerini ekleyebilmek için erişim kuralları ayrıştırılacak. |
+| K22 | Başlangıç hedefi 100 günlük aktif oyuncu. İlk ay altyapı bütçesi, alan adı hariç 1.000–2.000 TL. |
+| K23 | Her tamamlanan adım doğrulanacak, ayrı bir mantıksal commit olarak GitHub’a gönderilecek. |
+| K24 | Resmî tur İstanbul saatiyle 00.00’da kapanır. Bitmeyen sorular 0 puan olur; ek tamamlama penceresi yok. |
+| K25 | Her yeni soruyu oyuncu başlatır; sorular arasında bekleyebilir. Günlük kapanış sınırı yine geçerlidir. |
+| K26 | Yayımlanmış soruda içerik hatası bulunursa kayıtlı cevaplar düzeltilmiş cevap kümesine göre herkes için yeniden puanlanır. |
+
+## 2 İlk sürümün sınırları ve kabul ölçütleri
+
+### Oyuncuya sunulacak bütün akış
+
+Bir ziyaretçi giriş yapmadan bugünün oyununu açabilmeli, beş soruyu tamamlayabilmeli ve sonucu paylaşabilmeli. Google ile giriş yaptığında kendi turuna başka cihazdan erişebilmeli ve geçmiş günleri oynayabilmeli. Oyunun durumu, süre ve puan için sunucudaki kayıt belirleyici olacak.
+
+İlk sürüm mobil tarayıcı ve masaüstü tarayıcıyı kapsayan bir web uygulaması olacak. Ana ekrana eklenebilen bir PWA öneriliyor. Ayrı App Store/Google Play uygulaması bu planda ilk sürümün parçası olarak önerilmiyor.
+
+### Özellik bazında kabul ölçütleri
+
+| Özellik | Tamamlanmış sayılması için gereken davranış |
+| --- | --- |
+| Günlük oyun | İstanbul tarihine göre herkes aynı onaylı beş soru sürümünü görür. |
+| Süre | Her sorunun tek bir sunucu başlangıcı ve son zamanı vardır; yenileme bu zamanı değiştirmez. |
+| Cevap | Geçerli ad ve onaylı yazım biçimleri aynı kanonik cevaba bağlanır. |
+| Puan | Puan yalnız yayımlanmış nadirlik kademesinden gelir; istemciden gelen puan kabul edilmez. |
+| Penaltı | Doğru cevap her cihazda gol görünür; farklı ekran boyutları puanı veya sonucu değiştirmez. |
+| Yanlış deneme | Süre devam eder; sonraki doğru cevap aynı soru içinde kabul edilebilir. |
+| Sonuç | Beş nihai sonuçtan hesaplanan toplam, tek tek soruların toplamıyla aynıdır. |
+| Senkronizasyon | İki cihaz aynı aktif soruyu ve kalan son zamanı görür; eşzamanlı gönderimler iki kez puan yazamaz. |
+| Arşiv | Hesap gerekir; yeni antrenman turları günlük resmî kaydı değiştirmez. |
+| Sıralama | Yalnız uygun resmî turdan beslenir; arşiv tekrarları ayrı kalır. Kimlik ve eşitlik tercihi Ö03’te öneriliyor. |
+| Yönetim | Kanıtı, tüm cevapları, takma yazımları ve puanları tamamlanmamış soru yayımlanamaz. |
+| Dağıtım | Geri alınabilir uygulama sürümü, sürümlü veri değişiklikleri ve çalışan yedek geri yükleme prosedürü bulunur. |
+
+## 3 Nadirlik nasıl belirlenecek
+
+### Gün başında en nadir cevap nereden gelecek
+
+**Gün başladığında nadirlik hesaplanmayacak; daha önce hazırlanıp onaylanmış cevap puanları kullanılacak.** Her soru sürümünün, geçerli cevapların tamamını ve her birinin 1–5 arasındaki nadirlik kademesini içeren bir kaydı olacak. Günlük yayın bu sürüme bağlanacak.
+
+Örnek süreç:
+
+1. Bir soru için geçerli cevapların tam listesi kaynaklarla çıkarılır.
+2. Her cevap için ilk akla gelme ihtimalini değerlendirmeye yarayan bilgi toplanır.
+3. Editör her cevaba 1–5 arasında bir kademe, kısa gerekçe ve güven düzeyi verir.
+4. Verinin kapsamı, alias çakışmaları ve puanlar önizlemede kontrol edilir.
+5. Günlük beşli, bu onaylanmış soru sürümlerine bağlanarak dondurulur.
+6. İstanbul saatiyle gün açıldığında bütün oyuncular aynı puanlarla oynar.
+7. O gün hangi cevabın kaç kez seçildiği sonraki editör değerlendirmesine yardımcı olabilir; geçmiş puanlar otomatik değiştirilmez.
+
+Bu yöntem sıfır oyuncuyla da çalışır. Bir cevabın 100 puan alması için mutlaka bir kullanıcı yüzdesinin hesaplanması gerekmez.
+
+### Popülerlik verisinin rolü
+
+Arama ilgisi, oyuncunun genel tanınırlığını gösterebilir; ancak soruya özgü akla gelme olasılığını tek başına ölçmez. Çok tanınan bir futbolcunun az bilinen bir transferi, o soruda nadir bir cevap olabilir. Eski bir futbolcu hakkındaki ani haberler de arama ilgisini bilgi oyunu bağlamından bağımsız yükseltebilir.
+
+Önerilen başlangıç yöntemi otomatik, ağırlıkları keyfî seçilmiş bir formül yerine **editörün doğrudan kademe ataması ve kanıtlı yardımcı sinyaller** kullanmasıdır. Yardımcı veriler mevcutsa değerlendirme kaydında saklanır; mevcut değilse boş bırakılır. Editör değerlendirmesi gerçek kullanıcı istatistiği gibi etiketlenmez.
+
+Google Trends kullanılacaksa aynı coğrafya, zaman aralığı ve futbol bağlamı karşılaştırılmalı; ayrı sorgulardaki 0–100 değerleri doğrudan birleştirilmemelidir. Sıfır değer ölçülemeyecek kadar az veri anlamına gelebilir; otomatik olarak “en nadir” sayılmamalıdır. Trends göreli ve örneklenmiş veri sunar. [Google Trends veri açıklaması](https://support.google.com/trends/answer/4365533?hl=tr).
+
+Trends otomasyonuna erişim varmış gibi plan yapılmayacak. Google’ın resmî API duyurusu sınırlı alfa erişimini tarif ediyor; kullanılabilirlik ayrıca doğrulanmadan oyun veya yayın süreci buna bağımlı olmayacak. İlk aşamada editörün belgelenmiş veri girişi yeterli. [Resmî API duyurusu](https://developers.google.com/search/blog/2025/07/trends-api).
+
+### Kademe ve konum eşlemesi
+
+Puanlar kabul edilmiş karardır. Aşağıdaki isimler ve kesin koordinatlar tasarım önerisidir; görsel denemede değiştirilebilir.
+
+| Kademe | Puan | Önerilen ad | Kalede hedef bölge |
+| --- | ---: | --- | --- |
+| 1 | 20 | Ortaya | Kalecinin merkezine yakın, fakat kurala göre gol olan vuruş |
+| 2 | 40 | Açığa | Merkezden biraz uzak |
+| 3 | 60 | Köşeye | Belirgin yan bölge |
+| 4 | 80 | Direk dibine | Direğe yakın, üst köşenin biraz altında |
+| 5 | 100 | Doksana | Sağ veya sol üst köşe |
+
+Sol/sağ seçiminin puanı değiştirmemesi öneriliyor. Aynı soru sürümü ve cevap aynı görsel tarafı üretebilir; böylece cihazlar arası tekrar gösterimde topun yönü değişmez. Kalecinin hareketi gol sonucunu görselleştirir; şans hesabı yapmaz.
+
+Her soru mutlaka beş kademenin hepsinde cevap bulundurmak zorunda değil. Üç geçerli cevabı olan bir soruya sırf beş kademe dolsun diye sahte cevap veya yapay ayrım eklenmez. Birden çok cevap aynı en yüksek kademeyi paylaşabilir. Bu iki yayın kuralı Ö02’de incelemeye sunuluyor.
+
+### Sürümleme ve düzeltme
+
+`soru_sürümü`, `cevap_kümesi_sürümü` ve `puanlama_sürümü` günlük kayıtta sabitlenecek. Yeni editör değerlendirmesi yeni sürüm oluşturur. Oyuncunun tamamladığı tur eski sürümünü korur.
+
+Gerçekten doğru bir cevabın unutulması ile editörün nadirlik fikrini değiştirmesi farklı olaylardır. İlki adalet düzeltmesi gerektirir; ikincisi gelecek yayınları etkilemelidir. K26 uyarınca kayıtlı cevaplar düzeltilmiş cevap kümesine göre bütün oyuncular için yeniden puanlanacaktır. Bölüm 12’deki düzeltme işlemi eski kayıtları silmeden yeni sonuç revizyonu oluşturur.
+
+## 4 Soru havuzu ve kanıt sistemi
+
+### Bu adımın içerik çıktısı
+
+[35 soruluk inceleme havuzu](../research/SORU_HAVUZU_35.md), her soru için oyuncuya gösterilecek metni, geçerli cevapların tam kümesini, sınır koşullarını ve kaynakları içerir. [Yapılandırılmış karşılığı](../research/soru_havuzu_35.json) sonraki içerik aktarımının başlangıcıdır.
+
+Bu havuz **yayınlanmış içerik değildir**. Kaynaklardan doğrulanan cevaplar ile henüz ölçülmemiş nadirlikler ayrıdır. JSON içindeki puan/kademe alanları editör onayı öncesinde boş kalacaktır; kanıtlı futbol bilgisinden ölçülmüş popülerlik sonucu uydurulmayacaktır.
+
+### Soru yazma standardı
+
+- Tek doğru cevap zorunlu değildir; sorunun neyi istediği tek anlamlı olmalıdır. Oyuncu açıkça tanımlanan kümeden bir cevap verir.
+- Dönem belirtilir: örneğin “2000–01 ile 2009–10 sezonları arasında, iki sınır dahil”.
+- “Kadroda bulunmak”, “ilk 11 başlamak” ve “süre almak” birbirine karıştırılmaz.
+- “Gol atmak” sorularında seri penaltılar ve kendi kalesine goller açıkça dışarıda tutulur; seri penaltı sorusu ayrıca adlandırılır.
+- Transfer ve kulüp sorularında altyapı, rezerv takım, kiralık dönem ve resmî maç şartı açıkça belirtilir.
+- Bir sonuç eşit paylaşılmışsa bütün hak sahipleri kabul edilir.
+- İsim veya soyad tek başına birden çok geçerli kişiye gidiyorsa sistem sessizce birini seçmez.
+
+### Kaynak kaydı
+
+Her soru sürümünde kaynak URL’si, kaynağın adı/türü, incelenen bölüm, olay tarihi veya sezon, kontrol tarihi ve editör notu bulunacak. Geniş tarihçe sayfasındaki bir liste kullanılıyorsa sorunun tarih aralığı o listeden açık bir filtreyle üretilecek.
+
+Futbolcu kapsamı için vatandaşlık veya millî temsil, kişinin adı ya da doğduğu şehirden çıkarılmayacak. Türkiye A millî takımında oynayan oyuncular resmî federasyon kaydıyla kapsamda olabilir. Başka millî takımda oynayan bir isim Türk vatandaşlığı üzerinden kapsama alınacaksa bunun için ayrıca güvenilir açık kaynak gerekir; özel kimlik belgesi toplanmaz.
+
+### İçerik üretimi ve yönetim paneli
+
+Panel; soru oluşturma, cevap ekleme, Türkçe/ASCII eşleşme önizlemesi, kaynak iliştirme, nadirlik gerekçesi, günlük beşli takvimi ve yayımlanacak sürüm özeti sunacak. “Taslak → doğrulandı → planlandı → yayımlandı → arşiv” durumları ayrı tutulacak.
+
+Yayın öncesi kontroller: boş cevap kümesi, yinelenen cevap, çakışan kısa yazım, eksik kanıt, puansız cevap, geçmiş güne yanlışlıkla bağlanan yeni sürüm ve aynı güne birden çok günlük kayıt. Yayımlanmış nesne yerinde değiştirilmeyecek.
+
+35 soru, beş soruluk turlar için matematiksel olarak yedi güne yeter; ancak ilişkili havuzları peş peşe kullanmamak kaliteyi artırır. Bu nedenle bu dosyadan doğrudan yedi günlük otomatik yayın takvimi çıkarılmıyor. Yayın öncesinde daha büyük bir içerik tamponu oluşturmak ayrıca öneriliyor; hedefi bölüm 17’de belirtiliyor.
+
+## 5 Penaltı deneyimi ve sanat yönü
+
+### Seçilen görsel yön
+
+İlk tasarım için **gece stadında geçen, çizgisel ve hafif derinlikli 2D penaltı sahnesi** öneriyorum. Özgün kale, ağ, kaleci silueti, tribün katmanları ve top hareketi kullanılacak. Arayüz kartları spor yayını skor grafikleri kadar okunaklı, fakat bir takımın kimliğine bağlı olmayan bir yapıda olacak.
+
+Önerilen renkler: koyu lacivert `#0B1420`, sıcak beyaz `#F3F4F6`, vurgu kırmızısı `#D72638`, nadirlik vurgusunda altın `#FFD166` ve yardımcı açık mavi `#53D6F4`. Kademe farkları yalnız renkle anlatılmayacak; isim ve puan birlikte gösterilecek.
+
+Bu yön kullanıcının sanat seçimini bana bırakması kapsamında önerilmiştir. Sanat katmanı oyun kurallarından ayrılacak; daha sonra piksel, çizgi film veya başka bir üsluba geçmek için puanlama ve API yeniden yazılmayacak.
+
+### Sahnenin teknik uygulaması
+
+İlk sürüm için SVG + CSS + `requestAnimationFrame` yeterli bir başlangıç önerisi. Üç boyutlu motor, fizik sunucusu veya video akışı gerekmiyor. Topun bitiş konumu sunucunun döndürdüğü kademeden gelir; animasyon yalnız bu sonucu gösterir.
+
+Oyun motoru; zaman, cevap ve puanı yönetir. Sahne bileşeni `gol`, `yanlış_deneme`, `süre_doldu` gibi olayları alır. Ses ve titreşim ayrı tercihlerdir. Hareket azaltma seçeneğinde sonuç kısa bir geçişle gösterilir; görsel gösterimin bitmesini beklemek cevabı kaydetmenin koşulu olmaz.
+
+### Türk futbolu karakteri
+
+Türkçe kısa eylemler kullanılacak: “Vur”, “Sonraki penaltı”, “Maç sonu”, “Bugünün sıralaması”, “Arşiv”, “Doksana!”. Stadyum dili, kırmızı-beyaz vurgular ve futbol hafızasına dayanan soru çeşitliliği atmosferi oluşturacak.
+
+Kulüp bazlı taraftar marşları yerine özgün kısa tribün ve vuruş sesleri öneriliyor. Gerçek futbolcu portresi veya kulüp arması sahnenin teknik gereği olmayacak. Penaltının fiziksel uzaklığı gösterilecekse 11 metre yazılacak; puanlar metre veya mesafeye çevrilmeyecek. [IFAB saha ölçüleri](https://www.theifab.com/laws/latest/the-field-of-play/).
+
+## 6 Ekranlar ve kullanıcı yolculukları
+
+### Ekran haritası
+
+| Ekran | İçerik ve eylemler |
+| --- | --- |
+| Ana sayfa | Doksana, İstanbul tarihli gün bilgisi, 5 soru/30 saniye açıklaması, oyuna giriş, hesap ve arşiv bağlantıları |
+| Penaltı | Soru, süre, 5 ilerleme işareti, toplam puan, kale sahnesi, cevap alanı, vur düğmesi |
+| Cevap sonucu | Kanonik isim, kademe, kazanılan puan, gol konumu, sıradaki soru |
+| Maç sonu | Toplam/500, beş penaltının kale haritası, soru bazında sonuç, paylaşım, sonraki gün bilgisi |
+| Günlük sıralama | Uygun resmî sonuçlar, kamuya açık takma ad, eşitlik gösterimi, tarih seçimi |
+| Arşiv | Geçmiş günler, önceki sonuçlar, yeni antrenman turu, bugüne dönüş |
+| Hesap | Google girişi, Türkçe karakterli takma ad, kayıtlı turlar, çıkış, hesap veri işlemleri |
+| Yönetim | Soru/cevap/kanıt/nadirlik düzenleme, takvim, önizleme, doğrulama, yayın durumu ve işlem kaydı |
+
+### Oyun durumları
+
+```mermaid
+stateDiagram-v2
+    [*] --> Hazir
+    Hazir --> Cevapliyor: Soruyu sunucuda başlat
+    Cevapliyor --> Kontrol: Cevap gönder
+    Kontrol --> Cevapliyor: Yanlış veya eksik isim
+    Kontrol --> Gol: Doğru cevap
+    Cevapliyor --> Sonuc: Süre doldu
+    Kontrol --> Sonuc: Sunucuya göre geç kaldı
+    Gol --> Sonuc: Kaydedilmiş golü göster
+    Sonuc --> Cevapliyor: Sonraki soru
+    Sonuc --> MacSonu: Beş soru tamamlandı
+```
+
+Yanlış deneme sırasında saat devam eder. Doğru cevap kaydedilince o sorunun saati biter. K25 uyarınca bir sonraki soruyu oyuncu başlatır. K24 uyarınca gece yarısı tur kapanır; kalan sorular 0 puandır.
+
+### İlk sürüm kullanılabilirlik hedefleri
+
+360 piksel genişlikte cevap alanı ve temel kontroller kırpılmayacak. Sanal klavye açıldığında kalan süre ve gönderim eylemi görünür kalacak. Enter ile gönderim, görünür klavye odağı, ekran okuyucuya metinsel sonuç ve ses kapatma bulunacak. Bildirimler yalnız renkle veya yalnız sesle anlaşılır olmayacak.
+
+## 7 Tam yığın mimari ve alternatifler
+
+### Önerilen bileşenler
+
+| Katman | Öneri | Görevi |
+| --- | --- | --- |
+| Arayüz | React + TypeScript + Vite | Oyuncu ve yönetim ekranları; derlenmiş statik dağıtım |
+| Görsel sahne | SVG, CSS, küçük animasyon modülü | Penaltı hedefi, top, kaleci ve sonuç haritası |
+| İstemci veri yönetimi | Küçük oyun durum makinesi ve istek katmanı | Tek kaynaklı oyun durumu, tekrar gönderim ve bağlantı durumları |
+| Sunucu | Hono + TypeScript, Cloudflare Workers | Aynı alan adında API, oturum, doğrulama ve erişim |
+| Veritabanı | Supabase PostgreSQL | İlişkisel kayıt, işlem bütünlüğü, günlük sürümler ve puanlar |
+| Kimlik | Supabase Auth, yalnız Google sağlayıcısı | OAuth kimliği ve hesap yaşam döngüsü |
+| Veri erişimi | İlk aşamada Supabase HTTP/RPC; SQL migration’ları | Oyun işlemlerini tek veritabanı işlemiyle yürütmek |
+| Statik dağıtım | Workers Static Assets | JS/CSS/font/özgün görselleri önbellekten sunmak |
+| CI | GitHub Actions | Tür kontrolü, test, derleme, içerik kontrolü ve dağıtım |
+| Gözlem | Sağlayıcı günlükleri ve uygulama ölçümleri | Hata, gecikme, kota ve maliyet takibi |
+
+React SPA + Hono + Cloudflare Vite birlikte resmî olarak desteklenen bir kurulum yolu. Ayrı sunucu filosu yönetmeden tek depodan arayüz ve API yayımlamaya uygundur. [Cloudflare Hono rehberi](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/hono/).
+
+### Önerilen depo düzeni
+
+Tek depoda TypeScript çalışma alanları öneriliyor. Aşağıdaki yapı taslaktır; bu klasörlerde henüz uygulama oluşturulmadı.
+
+```text
+apps/web/                 oyuncu ve yönetim arayüzü, penaltı sahnesi
+apps/api/                 Worker, Hono rotaları, oturum ve erişim
+packages/contracts/       istek/yanıt tipleri, doğrulama şemaları
+packages/game/            saf oyun durumları ve puan/konum sözleşmesi
+supabase/migrations/      tablolar, indeksler, RLS ve atomik RPC'ler
+tests/integration/        gerçek DB ile yetki, süre ve yarış testleri
+tests/e2e/                tarayıcı kullanıcı akışları
+research/                 kaynaklı içerik incelemesi; web paketine girmez
+docs/                     kararlar, işletim ve içerik kuralları
+.github/workflows/        CI ve kontrollü dağıtım
+```
+
+Arayüzdeki yönetim ekranı normal oyuncu API’sinden ayrı yetki denetimi gerektirir. Ortak paketler gizli cevap havuzunu içermez. Türkçe eşleme kuralları için tek otorite sunucudaki doğrulamadır; yönetim önizlemesi aynı kabul örnekleriyle karşılaştırılır. SQL ve TypeScript tarafında farklı normalleştirme sonuçları üreten iki bağımsız kural dizisi geliştirilmez.
+
+Uygulama ortamları: yerel geliştirme, sentetik verili önizleme/test ve üretim. Her ortamın OAuth dönüş adresi, DB bağlantısı ve sırları ayrıdır. Üretim sırları GitHub/Worker secret yönetiminde tutulur; `.env.example` yalnız değişken adlarını ve güvenli açıklamaları içerir. DNS, TLS, Google izinli yönlendirmeleri ve hesap sahipliği yayın adımında kontrol edilir.
+
+```mermaid
+flowchart TD
+    T[Tarayıcı: React ve penaltı sahnesi] --> S[Statik dosyalar: CDN]
+    T --> A[Aynı alan adında Hono API]
+    A --> O[Google OAuth: Supabase Auth]
+    A --> V[PostgreSQL: oyun işlemleri ve içerik]
+    V --> Y[Günlük sürümler ve cevaplar]
+    V --> R[Turlar, soru durumları ve sonuçlar]
+    V --> P[Sıralama ve toplulaştırılmış sayımlar]
+    G[GitHub Actions] --> S
+    G --> A
+    G --> M[Sürümlü veritabanı değişiklikleri]
+    M --> V
+```
+
+### Neden bu öneri
+
+Oyun, aynı anda bütün oyuncuların birbirine bağlandığı bir gerçek zamanlı maç değil. Süre tarayıcıda görselleştirilip sunucuda denetlenebilir. Bu nedenle sürekli WebSocket, saniye başına veritabanı yazımı ve ayrı bir Redis servisi ilk ihtiyaçlar değil.
+
+PostgreSQL; aynı cevabın iki cihazdan gönderilmesi, tek resmî tur, arşiv tekrarları, yayın sürümleri ve yönetici kayıtları için net benzersizlik ve işlem kuralları sağlar. Kimlik yönetimini mevcut bir hizmete bırakmak Google girişi ve hesap yaşam döngüsünde geliştirme işini azaltır.
+
+Cloudflare tarafında uygulama sunucuları istekle ölçeklenebilir; bu, tek PostgreSQL örneğinin sınırsız yazma kapasitesine sahip olduğu anlamına gelmez. Veritabanı ölçümleri ve sorgular ayrı ölçekleme konusu olarak izlenecek.
+
+### Alternatifler ve kararın durumu
+
+| Alternatif | Güçlü tarafı | Bu proje için bedeli | Durum |
+| --- | --- | --- | --- |
+| Workers + Supabase | Hazır kimlik, PostgreSQL, yönetilen yedek ve taşınabilir SQL | Veritabanı için sabit ücret; iki sağlayıcı | Ana öneri |
+| Workers + D1 + Google OAuth çözümü | Daha düşük başlangıç tabanı; kullanım bazlı SQL | Ayrı kimlik/oturum çözümü; SQLite ve D1 sınırları; PostgreSQL’e geçiş ayrı çalışma | Düşük maliyet alternatifi |
+| Vercel + Supabase | İyi dağıtım deneyimi ve mevcut eklenti seçeneği | Ek platform bedeli gündeme gelebilir; ticari kullanımda Hobby uygunluğu yok | Karşılaştırıldı, ana öneri değil |
+| Tek VPS + PostgreSQL | Düşük sabit bedel ve tam kontrol | Sistem güncelleme, yedek, yüksek erişilebilirlik ve büyütme operasyonu | Kolay ölçekleme hedefi nedeniyle ikinci planda |
+
+Vercel Hobby kişisel ve ticari olmayan kullanım için sınırlandırılıyor. Bu nedenle gelecekte gelir elde etme hedefi olan bir ürünün kalıcı ücretsiz üretim temeli olarak kabul edilmiyor. [Vercel plan açıklaması](https://vercel.com/docs/plans/hobby).
+
+D1’in istek/satır ve depolama bazlı fiyatı avantaj sağlayabilir; düşük fiyat tek bir veritabanının sınırsız yazabileceği anlamına gelmez. Bu alternatif kabul edilirse şema ve oturum tasarımı PostgreSQL planından ayrı bir karar kaydıyla revize edilmeli. [D1 fiyatları](https://developers.cloudflare.com/d1/platform/pricing/).
+
+### Bölge ve taşınabilirlik
+
+Türkiye kullanıcıları için Avrupa bölgesinde bir PostgreSQL yerleşimi öneriliyor; sağlayıcının güncel bölgeleri ve gerçek ağ gecikmesi kurulum adımında ölçülecek. Bölge seçimi otomatik yapılmış kabul edilmiyor.
+
+Standart SQL migration’ları, JSON içerik dışa aktarımı ve sağlayıcıya özel kodu ince bir erişim katmanında tutmak taşınmayı kolaylaştırır. Tamamen maliyetsiz veya anlık sağlayıcı değişikliği vaat edilmiyor. Kimlik ve geçmiş tur verisinin taşınması ayrıca planlanır.
+
+## 8 Veri modeli ve değişmez kurallar
+
+### Önerilen ana tablolar
+
+| Tablo kavramı | Temel alanlar ve ilişki |
+| --- | --- |
+| Oyuncu | Opak kimlik, isteğe bağlı auth kullanıcı kimliği, oluşturulma zamanı; misafirden hesaba bağlanabilir |
+| Profil | Kullanıcı kimliği, görünen takma ad, benzersiz ad anahtarı; e-posta kamuya açık değildir |
+| Varlık | Futbolcu/kulüp/ülke, kanonik ad, tür ve editoryal kapsam kanıtı |
+| Yazım biçimi | Varlık, normalize anahtar, kaynak/onay; tek anahtar birden çok varlığa işaret edebilir |
+| Soru | Kalıcı kimlik, konu, editoryal durum |
+| Soru sürümü | Kesin metin, kapsam, tarih sınırı, doğrulama durumu ve sürüm kimliği |
+| Soru cevabı | Soru sürümü, varlık, kademe, puan, nadirlik gerekçesi/güveni |
+| Kanıt | URL, kaynak, ilgili bölüm, kontrol tarihi; soru/cevap ilişkisi |
+| Günlük yayın | İstanbul takvim tarihi, açılış/kapanış zamanları, durum ve puanlama sürümü |
+| Günün soruları | Günlük yayın, 1–5 sıra, sabit soru sürümü |
+| Tur | Oyuncu, günlük yayın, resmî/antrenman türü, durum, toplam ve bitiş |
+| Tur sorusu | Tur, sıra, başlangıç, son zaman, nihai cevap/kademe/puan, sürüm sayacı |
+| Gönderim | İstek kimliği, tur sorusu, normalize girdi veya varlık, sunucu zamanı ve sonuç |
+| Günlük özet | Puan kovaları ve toplam uygun tur sayısı; tekrar tamamlamayla artmaz |
+| İçerik düzeltmesi / sonuç revizyonu | Gerekçe ve kanıt, eski/yeni cevap sürümü, önceki/yeni sonuç, yeniden hesaplama durumu ve yetkili |
+| Yönetim işlem kaydı | Yetkili, değişiklik türü, önceki/yeni sürüm ve zaman |
+
+Bu tablo listesi uygulama şemasının önerisidir; henüz çalıştırılmış SQL değildir. Arşiv sınırsız tekrar için ayrı antrenman turları oluşturur. Aynı güne ait resmî tur benzersizliği antrenmanları engellemeyecek.
+
+### Veritabanıyla korunacak kurallar
+
+1. Bir oyuncunun bir günlük yayın için en fazla bir resmî turu olabilir. Kısmi benzersiz indeks bu koşulu yalnız resmî turlara uygular.
+2. Her günlük yayının tam beş, sıraları benzersiz sorusu olur.
+3. Her soru cevabının kademesi 1–5 ve puanı bu kademenin kabul edilmiş sabit eşlemesidir.
+4. Bir tur sorusu normal oyunda en fazla bir nihai sonuca geçebilir. K26 kapsamındaki yetkili toplu düzeltme, eski sonucu koruyan yeni bir revizyon oluşturabilir.
+5. Aynı gönderim kimliği yeniden işlenince ikinci bir etki yaratmaz.
+6. Resmî tur toplamı 0–500 aralığında ve 20’nin katıdır.
+7. Yayınlanmış günlük kayıt eski soru sürümlerine bağlı kalır.
+8. Antrenman sonucu resmî sıralama veya günlük başarı kaydını değiştiremez.
+
+### Türler ve indeksler
+
+Olay zamanları UTC saklayan `timestamptz`; günlük kimlik için `date`; puanlar tam sayı; isimler `text` olarak tasarlanacak. Opak dış kimliklerde UUID, iç referanslarda uygun birincil anahtar kullanılacak. Değişebilen durumlar kontrollü değer kümesiyle sınırlandırılacak.
+
+Sık erişimler için indeksler: `(oyuncu, gün)` resmî benzersizliği; `(tur, sıra)`; `(soru_sürümü, normalize_yazım)` eşleştirmesi; `(gün, puan DESC)` uygun sonuçlar; `(oyuncu, bitiş DESC)` geçmiş. Yabancı anahtarların ihtiyaç duyduğu indeksler ayrıca tanımlanacak. Bütün veriyi JSON sütunlarına yerleştirmek yerine temel ilişkiler normalize tutulacak.
+
+### İşlem bütünlüğü
+
+Cevap kontrolü, son zaman kontrolü, nihai sonuca geçiş ve puan etkisi tek PostgreSQL işlemi içinde yürütülecek. Birden fazla HTTP çağrısında önce kontrol edip sonra bağımsız güncelleme yapmak eşzamanlı iki cevaba açık bir aralık bırakır.
+
+İlk öneri SQL fonksiyonlarını RPC üzerinden çağırmak; böylece her kritik işlem tek veritabanı gidiş-dönüşünde tamamlanabilir. Fonksiyon yetkileri varsayılan herkese açık durumda bırakılmayacak. Ayrıcalıklı fonksiyonlarda açık yetki, sahiplik denetimi ve güvenli `search_path` gerekir. [Supabase fonksiyon güvenliği](https://supabase.com/docs/guides/database/functions).
+
+## 9 API ve oyun işlemleri
+
+### Önerilen HTTP sözleşmesi
+
+Yol adları teknik sözleşme önerisidir; oyuncuya gösterilen metinler Türkçe olacak.
+
+| Uç nokta | İşlev ve önemli kısıt |
+| --- | --- |
+| `GET /api/gun/bugun` | Gün kimliği, soru sayısı ve yayın sürümü; cevap listesi/puan anahtarı içermez. Soru metni yalnız ilgili başlangıç akışında döndürülür. |
+| `POST /api/turlar` | Bugünün tek resmî turunu oluşturur veya mevcut turu döndürür |
+| `GET /api/turlar/:id` | Yalnız sahibine, devam için gerekli durum ve son zamanlar |
+| `POST /api/turlar/:id/sorular/:sira/baslat` | İlk çağrıda soru metni ve en fazla 30 saniyelik pencere açar; günlük kapanışta kesilir. Tekrar aynı pencereyi döndürür. |
+| `POST /api/turlar/:id/cevaplar` | Girdi ve tekil istek kimliği; sunucu kanonik cevap, sonuç ve puan döndürür |
+| `POST /api/turlar/:id/sorular/:sira/bitir` | Süre dolmuş soruyu sıfırla bitirir; sunucu saati dolmamışsa erken sıfır sonucu yazmaz |
+| `GET /api/turlar/:id/sonuc` | Kaydedilmiş beş sonuç ve toplam; tamamlanmamış turun gelecekteki cevaplarını açmaz |
+| `GET /api/siralama?gun=...` | Kamuya açık sınırlı ve önbelleklenebilir görünüm; özel alan içermez |
+| `GET /api/arsiv` | Girişli kullanıcı için geçmiş günlük yayınlar |
+| `POST /api/arsiv/:gun/turlar` | Yeni antrenman turu; resmî tur benzersizliğinden ayrıdır |
+| `GET /api/hesap` | Oturum ve profilin kullanıcıya ait görünümü |
+| `POST /api/auth/google` / callback | Google OAuth başlangıcı ve sunucuda doğrulanan dönüş |
+| `POST /api/auth/cikis` | Oturumu güvenli biçimde kapatır |
+| `/api/yonetim/...` | Rol denetimli soru, kanıt, takvim ve yayın işlemleri |
+
+### Bir cevap gönderildiğinde
+
+1. Oturumdan oyuncu kimliği çözülür; istemcinin yazdığı kullanıcı kimliğine güvenilmez.
+2. Boyut, tür, istek kimliği, köken ve hız sınırı denetlenir.
+3. Aktif tur sorusu kilitlenir; önceki nihai sonuç varsa aynı sonuç döndürülür.
+4. İşlem sırasında güncel sunucu zamanı alınır; kayıtlı son zamanla karşılaştırılır.
+5. Normalize girdi, o soru sürümünün kabul edilmiş yazım ve varlıklarıyla eşleştirilir.
+6. Yanlış cevap soru süresini sıfırlamaz. Doğru cevap nihai gol ve sabit puanı atomik kaydeder.
+7. Beş soru tamamlanmışsa tur toplamı sunucuda türetilir ve resmî özet bir kez güncellenir.
+8. İstemci, kaydedilmiş sonucu animasyonda gösterir.
+
+### Bağlantı ve yarış durumları
+
+Gönderimin cevabı ağda kaybolursa aynı istek kimliğiyle tekrar denenir; sistem yeni puan eklemek yerine önceki sonucu döndürür. Yanıtlar sıra numarası taşır; gecikmiş bir yanlış cevap animasyonu daha yeni doğru cevabın üstüne yazamaz.
+
+Yeni soruya geçiş, önceki sorunun sunucuda kapanmasına bağlıdır. İki sekmeden veya iki cihazdan aynı anda başlatma yeni bir 30 saniye oluşturmaz. Cihazın saatini değiştirmek görüntüyü etkileyebilse bile sunucunun kabul zamanını değiştirmez.
+
+Sürenin ağ sınırındaki kabul toleransı Ö05’te açık bir karardır. Plan, ölçülmemiş gecikme payını sessizce oyun kuralı yapmaz.
+
+## 10 Türkçe cevap eşleştirme
+
+### Normalize etme zinciri
+
+Görünen metin korunacak; karşılaştırma için ayrı bir anahtar üretilecek. Önerilen zincir: Unicode normalleştirme, boşluk düzenleme, Türkçe büyük/küçük harf ve nokta birleşimlerini ele alma, `ş/s`, `ğ/g`, `ç/c`, `ö/o`, `ü/u`, `ı/i` eşlemesi, onaylı noktalama farklarını sadeleştirme ve kayıtlı alias araması.
+
+`I`, `İ`, `ı`, `i` ile birleşik nokta karakterinin farklı kodlanışları ayrı test edilecek. Yalnız İngilizce `toLowerCase()` çağrısına güvenilmeyecek. Gösterimde “İlhan Mansız” gibi doğru ad korunacak.
+
+| Örnek girdiler | Aynı hedef |
+| --- | --- |
+| `İlhan Mansız`, `Ilhan Mansiz`, `ILHAN MANSIZ` | İlhan Mansız |
+| `Rüştü Reçber`, `Rustu Recber` | Rüştü Reçber |
+| `Oğuzhan Özyakup`, `Oguzhan Ozyakup` | Oğuzhan Özyakup |
+| `Başakşehir`, `Basaksehir`, onaylı eski sponsorlu adlar | İlgili tek kulüp kimliği |
+
+### Kısa ad ve yabancı isimler
+
+Bir kısa yazım o soru içinde tek kişiye gidiyorsa kabul edilmesi öneriliyor. “Arda” bir soruda yalnız Arda Turan’a, başka bir soruda yalnız Arda Güler’e karşılık gelebilir. İkisinin de geçerli olduğu soruda “Ad ve soyadını yaz” geri bildirimi verilir; cevap sessizce seçilmez.
+
+“Alex”, “Fernandão”, “Vágner Love”, “Kazım Kazım”, “Colin Kazım-Richards” ve kulüp kısaltmaları editör onaylı alias kayıtlarıyla ele alınacak. Harf çevrimi farklı bir varlıkla çakışırsa otomatik kabul yok.
+
+İlk sürüm için genel, geniş yazım-hatası benzerliğiyle otomatik gol vermek önerilmiyor. Önce kesin normalize eşleşme ve doğrulanmış alias’lar uygulanacak. Sonradan eklenen yazım toleransı ayrı veri ve testlerle geliştirilecek. Oyunun canlı cevabını karara bağlamak için dil modeli kullanılmayacak.
+
+## 11 Giriş, misafir oyunu ve cihazlar arası senkronizasyon
+
+### Google girişi
+
+Supabase Auth Google sağlayıcısı, sunucu tarafında OAuth/PKCE akışıyla kullanılacak. Yönlendirme adresleri izinli listeyle sınırlanacak; `state`, kod doğrulayıcı ve güvenli dönüş yolu korunacak. Yalnız kimlik için gerekli profil/e-posta kapsamları kullanılacak; Gmail veya Drive erişimi istenmeyecek.
+
+Önerilen oturum modeli aynı alan adında backend üzerinden `HttpOnly`, `Secure`, uygun `SameSite` çerezleri kullanır. Tarayıcıya refresh token yazan bir `localStorage` mimarisi önerilmiyor. Tarayıcı Supabase’e doğrudan özel oyun işlemi göndermeyecek; Google akışını ve token yenilemeyi backend yönetecek. Bu, tarayıcı istemcisi bekleyen standart SSR örneğinin aynen kopyalanması değildir; oturum prototipinde doğrulanacak ayrı bir seçimdir. [Supabase Google sağlayıcısı](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+
+### Misafir kimliği
+
+Misafir, tahmin edilemeyen opak bir sunucu kimliğiyle ilişkilendirilecek. Veritabanındaki resmî tur bu kimliğe bağlanacak; istemcideki değiştirilebilir “oynadım” bayrağına bağlı kalmayacak.
+
+Misafir kimliğini Supabase anonim hesabı açarak üretmek zorunlu değil. Ayrı oyun oyuncusu kaydı, her misafiri auth kullanıcısı olarak saymadan süre/puan denetimi sağlayabilir.
+
+**Sınır:** Giriş yapmadan oynayan kişinin çerez silmesini veya başka tarayıcı açmasını “aynı gerçek kişi” olarak kesin tespit etmek mümkün değildir. İlk sürümde tek resmî tur kuralı misafir tarayıcı kimliği ve girişli hesap düzeyinde korunabilir. İstilacı cihaz parmak izi toplamak yerine kamuya açık sıralama uygunluğunu hesapla sınırlamak Ö03’te öneriliyor.
+
+### Misafirden hesaba geçiş
+
+Google girişi sonrasında mevcut misafir turunun hesaba bağlanması atomik yapılacak. Hesabın o gün zaten resmî turu varsa ikinci resmî sonuç yaratılamaz. Hangi kaydın korunacağı açık bir çatışma kuralı gerektirir; Ö07’de öneri yer alır. Sahibi bilinmeyen bir turu yalnız kimliği tahmin ederek sahiplenmek mümkün olmayacak.
+
+### Cihazlar arası devam
+
+Girişli oyuncunun diğer cihazı güncel tur ve soru durumunu backend’den alır. Başlamış sorunun son zamanı aynıdır. Tamamlanan bir sorunun gol animasyonu yeniden gösterilebilir; puanı yeniden yazılmaz. Yerel depolama yalnız ses tercihi, son görünüm veya bağlantı koptuğunda yardımcı önbellek için kullanılabilir; resmî sonuç kaynağı değildir.
+
+## 12 Günlük yayın, arşiv ve sıralama
+
+### İstanbul tarihine göre günlük yayın
+
+Günün kimliği sunucuda `Europe/Istanbul` takvim tarihinden üretilir. Açılış/kapanış zamanları UTC olay zamanları olarak saklanır. Kodun içine sabit `UTC+3` veya 86.400.000 milisaniyelik bir epoch dizisi gömmek yerine isimli saat dilimi kullanılacak.
+
+Önceden planlanmış günlük yayın, zamanı geldiğinde sorguyla erişilebilir hale gelecek. Gece yarısı çalışan tek bir cron’un başarısı oyunun açılmasının koşulu olmayacak. Zamanlanmış görevler sonraki günlerin hazır olup olmadığını ve kapanan günlerin özetini kontrol edebilir.
+
+Eksik gün için sessizce rastgele soru seçmek veya önceki günü bugünün yeni oyunu gibi sunmak önerilmiyor. Kontrollü bir Türkçe durum ekranı ve yönetici uyarısı kullanılacak. İçerik tamponu bu riski azaltır.
+
+Oyuncu her soruyu kendi başlatır. Başlamış sorunun etkin son zamanı `min(soru başlangıcı + 30 saniye, günlük kapanış)` olur. Örneğin 23.59.50’de başlayan soruya gün kapanana kadar 10 saniye kalır; bu durum başlamadan önce açıkça gösterilecek. 00.00’da aktif veya henüz başlanmamış kalan sorular 0 puanla kapanır. Yeni gün, eski turun ek süresi olarak kullanılmaz. Kapanışın uygulanması cron beklemez; her işlem sunucu zamanını kontrol eder. Eski turun tamamlanma kaydı ilk sonraki okuma veya arka plan uzlaştırmasıyla güvenli biçimde kesinleştirilir.
+
+### İçerik hatasında toplu yeniden puanlama
+
+K26 doğrultusunda düzeltme, yeni bir kanıtlı cevap kümesi revizyonu ve gerekçesiyle açılır. Önceki soru/puan sürümü ve özgün sonuç korunur. Etkilenen resmî turlar için yeni sonuç revizyonu hesaplanır; toplamlar ve günlük sıralama aynı düzeltme sürümüne geçirilir. Kullanıcı düzeltme bildirimini ve güncel puanını görür. Daha önce paylaşılmış indirilen görseller kendiliğinden değişmez; sonuç sayfası güncel revizyonu gösterir.
+
+Bu iş için kabul edilmeyen cevapların da sunucu alım zamanı ve normalize edilmiş girdi anahtarı gerekir. Bunlar genel uygulama loglarına yazılmaz; erişimi sınırlı oyun gönderim kayıtlarında saklanır. Hatalı kabul edilmiş bir cevap çıkarılıyorsa veya eksik bir doğru cevap ekleniyorsa, **hangi tarihsel gönderimin sonuç sayılacağı** Ö06’da ayrıntı kararıdır. Yeni deneme hakkı verilmeyecek; yalnız zamanında kaydedilmiş gönderimler değerlendirilir. Oyuncunun hiç göndermediği alternatif cevabı sonradan yeniden kurmak mümkün değildir. Sonradan değişen editör popülerlik kanaati bu istisnayı tetiklemez.
+
+Yeniden hesaplama iki kez çalıştırıldığında ikinci puan artışı üretmeyecek. Önce kontrol raporu çıkarılır; küçük başlangıç hacminde tek transaction ile, büyüdüğünde sürümlü hazırlama ve tek yayın geçişiyle liste tutarlılığı korunabilir. Hesap silinmiş veya saklama süresi dolmuşsa yeniden hesaplanabilecek verinin sınırı kullanıcıya açıklanır; saklama penceresi Ö08’e bağlıdır.
+
+### Arşiv tekrarları
+
+Her yeniden oyun ayrı bir antrenman turudur. Tarihsel soru ve puan sürümü korunur. “Son deneme”, “en iyi antrenman” ve varsa o günün resmî sonucu birbirine karıştırılmaz. Arşiv, biten günlerden oluşur; henüz açılmamış günlük yayınlara hesap sahibi de erişemez.
+
+Sınırsız tekrar, sonsuz veri saklama zorunluluğu değildir. Kullanıcıya gösterilecek ayrıntılı tekrar geçmişi ve saklama süresi Ö08’de ayrıca öneriliyor.
+
+### Sıralama ve karşılaştırma
+
+Öneri: Google ile giriş yapmış ve kamuya açık takma adı olan hesaplar sıralamaya girsin; misafir kendi sonucunu görsün ve giriş yaparak tek resmî turunu bağlayabilsin. Aynı puana aynı sıra verilsin; hız veya gizli saat avantajı eşitliği bozmasın. Bunlar Ö03’te incelemeye sunulan ürün tercihleridir.
+
+Sunucu sıralamaya istemcinin gönderdiği toplamı eklemez. Tamamlanmış resmî turun beş sonucundan hesaplar. Günlük toplamlar 0–500 arasında 20’nin katları olduğundan yalnız 26 olası toplam vardır. Bu, puan dağılımını küçük bir günlük sayaç tablosuyla saklamayı mümkün kılar; büyük veri taraması yapmadan basit yüzdelik karşılaştırmalar üretilebilir.
+
+Özetin güncellenmesi turu tamamlama işlemiyle tutarlı olacak; aynı turun ikinci tamamlanma çağrısı sayacı ikinci kez artırmayacak. Bu küçük tablo yoğun trafikte sıcak yazma noktası olursa ölçüm sonrası bölünmüş sayaç veya kuyruklu toplulaştırma eklenebilir. İlk günden dağıtık sayaç altyapısı zorunlu değil.
+
+Önerilen ilk liste üst 50 sonuç ve kullanıcının kendi sırasıdır. Kamu listesi kısa süreli önbelleklenebilir; oyuncunun kendi kayıtları özel ve önbellek dışı kalır.
+
+### Paylaşım
+
+Tarayıcıda oluşturulan 1080×1920 sonuç görseli ve kısa metin paylaşımı öneriliyor. Beş vuruşun renk/bölge özeti, toplam/500, gün ve Doksana adresi bulunur. Aynı gün başkalarının oyununu bozmamak için gerçek cevap isimleri görselde verilmez.
+
+Yerel paylaşım desteklenmezse PNG indirme ve metin kopyalama yolları olur. Kullanıcı bir sosyal hesaba bağlanmak zorunda kalmaz. Tarih, görsel oluşturma anından değil oynanan İstanbul gününden alınır.
+
+## 13 Altyapı maliyeti ve büyüme yolu
+
+### Başlangıç önerisi
+
+Üretim için **Cloudflare Workers Paid + bir Supabase Pro projesi** öneriyorum. Workers taban bedeli aylık 5 ABD doları, Supabase Pro başlangıcı 25 ABD dolarıdır. Supabase Pro’nun ilk Micro projesindeki compute kredisi nedeniyle bu senaryoda ayrıca ikinci bir 10 dolar eklemiyorum. Ödeme ekranında proje boyutu, ek hizmetler ve güncel fiyatlar yeniden kontrol edilecek. [Workers fiyatları](https://developers.cloudflare.com/workers/platform/pricing/), [Supabase fiyatları](https://supabase.com/pricing).
+
+| Kalem | Aylık başlangıç | Amaç |
+| --- | ---: | --- |
+| Workers Paid | 5 USD | API, statik uygulama dağıtımı, başlangıç istek/CPU kotası |
+| Supabase Pro, tek Micro proje | 25 USD | PostgreSQL, Google Auth, yönetilen günlük yedek |
+| Toplam taban | **30 USD** | Kullanım aşımı ve ek hizmetler hariç |
+| Alan adı | Ayrı | Kullanıcının bütçe tanımına göre bu hesabın dışında |
+
+5 Kasım 2026 tarihli e-Devlet döviz satış değeri olan **1 USD = 50,0489 TL** ile 30 USD yaklaşık **1.501 TL** eder. Bu, kartın kuru veya vergi dahil kesin fatura değildir. 2.000 TL üst sınırına kadar yaklaşık 499 TL nominal boşluk kalır; satın alma gününde vergi, kur ve zorunlu ek kalemlerle toplam yeniden hesaplanır. [e-Devlet döviz kurları](https://turkiye.gov.tr/doviz-kurlari).
+
+Pro’nun günlük yedeklerinin saklama penceresi fiyat sayfasında 7 gün olarak belirtiliyor. Ücretsiz planda otomatik yedek ve hareketsizliğe karşı aynı üretim koşulları yok. Bu nedenle ücretsiz Supabase’i inceleme/beta seçeneği olarak değerlendirmek, üretim bütçesinde yedeği baştan hesaba katmak daha uygun. İkinci ücretli proje/staging, PITR, özel alan adlı Auth veya başka ek ürün bu 30 dolara dahil kabul edilmiyor. [Supabase plan ayrıntıları](https://supabase.com/pricing).
+
+### Daha ucuz alternatifler
+
+| Seçenek | Taban | Karşılığında alınan sınır |
+| --- | ---: | --- |
+| Workers Free + Supabase Free | 0 USD | Küçük beta; ücretsiz istek/CPU/DB sınırları, hareketsizlik ve yedek sorumluluğu |
+| Workers Free + Supabase Pro | 25 USD | Yönetilen DB yedeği; Worker ücretsiz günlük ve işlem CPU sınırları sürer |
+| **Workers Paid + Supabase Pro** | **30 USD** | Önerilen üretim başlangıcı; daha rahat API bütçesi ve yönetilen DB |
+
+Ücretsiz Worker kotası günlük 100 bin dinamik istek ve ücretsiz invocation başına 10 ms CPU gibi sınırlar içerir. Statik varlık istekleri ayrı ücretsiz modele sahiptir. Bunlar kullanıcı sayısı garantisi değildir. Ücretsiz planı seçmek bir ürün kararını değiştirmez; yük testi ve hizmet sınırlarına göre değerlendirilir. [Workers fiyatlandırması](https://developers.cloudflare.com/workers/platform/pricing/), [statik varlıkların ücretlendirilmesi](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+
+### Kullanım hesabı: tahmin varsayımlarını görünür tutmak
+
+Aşağıdaki tablo ölçüm değildir. Her günlük oyuncunun bir tur oynadığı, tur başına **20 dinamik API isteği** üretildiği ve her isteğin **ortalama 5 ms Worker CPU** tükettiği örnek modeldir. 20 istek; beş soru başlangıcı, soru başına ortalama iki cevap denemesi ve tur/sonuç/liste çağrıları için yuvarlatılmış bir girdidir. Gerçek prototipte ölçülecek. Beklenen 100 günlük aktif oyuncu kullanıcı kararındandır; diğer satırlar büyüme senaryosudur.
+
+| Günlük aktif | 30 günde dinamik istek | Model CPU | Yalnız Workers Paid örnek bedeli |
+| ---: | ---: | ---: | ---: |
+| 100 | 60.000 | 300.000 ms | 5 USD |
+| 1.000 | 600.000 | 3.000.000 ms | 5 USD |
+| 10.000 | 6.000.000 | 30.000.000 ms | 5 USD |
+| 100.000 | 60.000.000 | 300.000.000 ms | 25,40 USD |
+
+Hesap: ücretli tabana dahil 10 milyon istek ve 30 milyon CPU-ms sonrasında, milyon istek başına 0,30 USD ve milyon CPU-ms başına 0,02 USD kullanıldı. Son satır: `5 + 50×0,30 + 270×0,02`. Veritabanı compute, depolama, Auth MAU, dışa veri transferi, gözlemleme ve kötüye kullanım bu Worker hesabının dışında. **Bu tablo 100 bin oyuncunun Supabase’te 25 dolara çalışacağını söylemez.** DB darboğazı ayrıca ölçülür. [Workers ücret birimleri](https://developers.cloudflare.com/workers/platform/pricing/).
+
+Günlük aktif ile aylık aktif aynı değildir. Her gün aynı 100 kişi ile her gün farklı 100 kişinin Auth yükü farklıdır. Misafir oyun kimliklerini ayrı saklamak Auth maliyetini azaltabilir; gerçek Google oturumları sağlayıcının MAU hesabına tabidir.
+
+### Büyürken değişecekler
+
+1. **100 günlük oyuncu:** tek DB, indeksli sorgular, tek cevap RPC’si, statik varlık önbelleği. İlk hedef basit işletimdir.
+2. **1.000–10.000 günlük oyuncu:** cevap süreleri, DB bağlantı/CPU, kilit beklemeleri, yazma yükü ve egress ölçülür. Sıralama kısa süre önbelleklenir; kamu özetleri özel oturumlardan ayrılır. Gerekirse DB compute planı büyütülür.
+3. **Daha yüksek veya ani trafik:** sıcak sayaçlar, pahalı sorgular ve kötüye kullanım ayrı ayrı düzeltilir. Kuyruk, okuma kopyası veya bağlantı havuzu ancak gözlenen darboğaz gerektiriyorsa eklenir. Ölçüm olmadan “serverless, dolayısıyla sınırsız” kabulü yapılmaz.
+4. **Sağlayıcı değiştirme:** PostgreSQL migration’ları ve dışa aktarma korunur; Auth kullanıcı geçişi ve OAuth yönlendirmesi ayrı geçiş işi sayılır. Uygulama alan modeli sağlayıcı SDK’sından ayrılır.
+
+Cloudflare’de statik dosyalar için gereksiz Worker çalıştırılmaması, her tuşta sunucu sorgulanmaması, WebSocket yerine olay bazlı istekler ve cevap için tek atomik DB işlemi başlangıç maliyetini düşürür. Video ve büyük ses dosyaları ilk sürüme gerekmez.
+
+### Harcama denetimi
+
+Öneri: sağlayıcı kullanımı ve fatura tahmini için bütçenin %60 / %80 / %95 noktalarında uyarı; Worker işlem başına CPU sınırı; yönetim ve cevap API’lerinde sınırlama; beklenmedik trafikte antrenman gibi ikincil işleri kısabilecek ayar. Supabase spend cap bütün ek ürünleri kapsayan evrensel bir sert tavan değildir. Cloudflare CPU sınırı da toplam faturaya mutlak tavan sağlamaz. Harcama önlemleri satın alınan ürün özelinde doğrulanacak.
+
+Cloudflare log ücretlerinde 1 Aralık 2026 için duyurulan değişiklik ilk ayı etkileyebilir; tam istek gövdelerini kaydetmeden örneklenmiş operasyon logları kullanılacak ve güncel fiyat dağıtımdan önce tekrar okunacak. [Workers fiyat sayfası](https://developers.cloudflare.com/workers/platform/pricing/).
+
+## 14 Güvenlik, kişisel veri ve işletim
+
+### Yetki sınırları
+
+- Oyun sahibi sunucuda oturumdan çıkarılır; istek gövdesindeki `player_id` kimlik kanıtı sayılmaz.
+- Süre, geçerli cevap, nadirlik ve toplam sunucuda hesaplanır. Gelecek soruların cevapları JS paketine veya başlangıç JSON’una konulmaz.
+- Yönetici rolü sunucu kayıtlarından kontrol edilir; yalnız arayüzde düğmeyi gizlemek yeterli değildir. Rol değişikliği ve yayın işlemleri audit kaydına girer.
+- RLS ve fonksiyon izinleri migration ile açıkça tanımlanır. Ayrıcalıklı DB anahtarı tarayıcıya gönderilmez. Ayrıcalıklı backend bağlantısı kullanılırsa her RPC’nin sahiplik kontrolü yine zorunludur.
+- RPC’lerde varsayılan çalıştırma izinleri daraltılır; gerekirse `security definer` için sabit `search_path`, kontrollü sahip ve açık giriş doğrulaması uygulanır. [Supabase DB fonksiyonları](https://supabase.com/docs/guides/database/functions), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+### Web ve kötüye kullanım
+
+Çerezli yazma istekleri için Origin/CSRF denetimi, yalnız gereken CORS izinleri, CSP, güvenli metin gösterimi ve sınırlandırılmış girdi uzunluğu planlanıyor. Takma ad HTML olarak yorumlanmaz. API hata çıktıları cevap listesi, SQL veya anahtar içermez.
+
+Rate limit hesap/misafir ve ağ düzeylerini birlikte ele alır; ortak ağdaki bütün kullanıcıları tek kişilik limite sıkıştırmaz. Yanlış cevap hakkını ürün kuralına aykırı sınırlamamak için normal insan yazımını kapsayan eşik yük testinde seçilir. Çok yüksek otomatik denemeler ve login saldırıları daha sıkı sınırlandırılır. IP adresinden tek başına kişi kimliği türetilmez.
+
+### Kişisel veri yaşam döngüsü
+
+Google’dan gerekli kimlik bilgileri, hesap/tur bağlantısı ve tercihler tutulur. Kamuya açık listede e-posta veya Google kimliği gösterilmez. E-posta adresi varsayılan takma ad yapılmaz. Yanlış cevap metinleri kişisel veri içerebilir; analiz için süresiz tutulmaz. K26’daki düzeltmenin yapılabilmesi için gereken normalize gönderim anahtarları erişimi sınırlı tabloda, onaylanacak bir süreyle saklanır; ham istek gövdesi operasyon loglarına yazılmaz.
+
+Ö08’deki saklama önerileri onaylanınca şema ve silme görevleri bunlara göre kurulacak. Hesap silme, Auth sağlayıcısı ve uygulama tablolarında tutarlı yürütülmeli; anonim toplu istatistik ile silinecek kişisel kayıt ayrılmalı. Yedeklerin saklama penceresi ve silme sonrası geri yükleme prosedürü belgelenmeli.
+
+KVKK aydınlatma metni, veri sorumlusu kimliği, amaçlar, başvurular ve seçilen sağlayıcıların yurt dışı veri aktarımı koşulları **yayından önce değerlendirilmesi gereken işlerdir**. Bu plan hukuki uygunluk tespiti değildir. Avrupa bölgesi seçimi tek başına Türkiye içi saklama veya hukuki uygunluk anlamına gelmez. İlk sürümde reklam/izleme SDK’sı önerilmiyor; ölçüm için gerekli en küçük ürün olayları kullanılabilir. Hukuki metinler hazırlanırken güncel resmî kaynaklarla ayrı doğrulama yapılacak. [KVKK — yurt dışına aktarım rehberi](https://www.kvkk.gov.tr/Icerik/8143/Kisisel-Verilerin-Yurt-Disina-Aktarilmasi-Rehberi).
+
+### Yedek, gözlem ve olay yönetimi
+
+Önerilen başlangıç hedefleri: DB yedeğine ek geri yükleme tatbikatı; günlük yedek kullanılıyorsa en kötü durumda bir güne yaklaşabilecek veri kaybı riskinin açık kabulü; belgelenmiş geri alma ve içerik durdurma prosedürü. Bunlar sağlayıcının kesintisizlik garantisi değildir. Daha kısa veri kaybı hedefi istenirse ek maliyetli PITR ayrıca değerlendirilir.
+
+İzlenecek metrikler: cevap API hata oranı ve p95 yanıtı, DB RPC gecikmesi/kilit beklemesi, OAuth hataları, günlük tamamlanma oranı, içerik tamponu, DB büyümesi, faturalanan kullanım. Alarm metinlerine cevap veya token eklenmez. Günlük sorular hazır değilse, puan yazımı başarısızsa veya hata oranı artıyorsa operatöre anlamlı uyarı gider.
+
+## 15 Test ve sürekli dağıtım planı
+
+Testler görsel ayrıntıları kopyalamaktan çok puan adaletini ve veri bütünlüğünü koruyacak. Aşağıdaki araçlar öneridir: TypeScript için Vitest, gerçek PostgreSQL üzerinde entegrasyon testleri ve tarayıcı akışları için Playwright. Paket sürümleri uygulamaya başlanırken desteklenen güncel sürümlerden seçilip lockfile’a sabitlenecek. [Vitest](https://vitest.dev/guide/), [Playwright](https://playwright.dev/docs/intro).
+
+| Katman | Kritik doğrulama |
+| --- | --- |
+| Cevap eşleme | Türkçe/ASCII eşleşmesi, Unicode birleşimleri, yabancı ad alias’ları, aynı kısa ada sahip iki oyuncunun ayrılması |
+| Oyun alan mantığı | 5 soru, 30 saniye, 5 kademe, 500 üst sınır, yanlış sonrası doğru, süre dolunca cevap reddi |
+| Gerçek DB işlemi | Aynı cevabın tekrar gönderilmesi, iki cihazın eşzamanlı cevabı, tek resmî tur benzersizliği, guest claim çatışması |
+| Zaman | İstanbul gece yarısı, yanlış cihaz saati, açık sekmede tarih değişimi, yenileme, ağdan geciken istek |
+| Yetki | Başkasının turuna erişim, anonim yönetim çağrısı, gelecek gün/cevap sızıntısı, ayrıcalıklı fonksiyona izinsiz çağrı |
+| Tarayıcı | Misafir tam tur, Google dönüşü, cihazlar arası devam, arşiv tekrarı, paylaşım indirme, klavye/ekran okuyucu |
+| İçerik | Tam cevap listesi, kaynak/kesim tarihi, normalize çakışmalar, eksik kademe, yayımlanmış sürümün değişmezliği |
+| İşletim | Üretim benzeri migration, yedekten geri dönüş, uygulama geri alma, sağlayıcı kesintisi mesajı |
+
+Dış Google giriş ekranını her CI çalışmasında gerçek hesapla otomatik geçmek yerine uygulamanın callback/oturum sınırı kontrollü test edilir. Gerçek Google sağlayıcısı, izinli test hesabıyla dağıtım öncesi ayrıca doğrulanır.
+
+Önerilen CI sırası: bağımlılıkları lockfile ile yükle → biçim/lint → TypeScript → alan testleri → yerel DB migration ve entegrasyon testleri → üretim build → kritik tarayıcı senaryoları → gizli bilgi/bağımlılık kontrolü. Özel GitHub deposunun Actions kotası ve ücretli runner kullanımı ayrıca izlenecek; sınırsız ücretsiz CI varsayılmıyor.
+
+Önizleme ortamı üretim verisini kopyalamaz; sentetik oyuncu verisi ve bu soru havuzunun inceleme sürümü kullanılır. İlk aşamada yerel Supabase/DB ile geliştirme öneriliyor. Kalıcı ikinci bulut projesi açmak bütçede ayrı kalemdir. Üretim deployment ve migration sırayla ilerler; geriye uyumlu ekleme, uygulama geçişi, sonra gerekirse eski alanı kaldırma uygulanır.
+
+Performans için başlangıç **hedefleri**, henüz ölçülmüş sonuçlar değil: Türkiye bağlantısında mobil ilk görünümün hızlı açılması, normal yükte cevap API p95’inin 500 ms altında kalması ve 100 eşzamanlı oyuncu senaryosunda hatalı/çift puan olmaması. Bu hedefler seçilen DB bölgesinde ölçülüp gerçekçi hale getirilecek; Worker CPU süresiyle ağ dahil uçtan uca gecikme karıştırılmayacak.
+
+## 16 Uygulama adımları ve commit sınırları
+
+Bu belge uygulamaya başlama talimatı değil, inceleme planıdır. Onaylanan kapsam üzerinden aşağıdaki küçük, çalışır dilimler sırayla ilerler. Her dilimde değişiklik, ilgili doğrulama ve GitHub commit/push birlikte tamamlanır. Kod için kısa ömürlü `codex/…` dalları kullanılabilir; commit içeriği tek amaca hizmet eder.
+
+| Adım | Somut çıktı | Doğrulama / bitiş koşulu |
+| --- | --- | --- |
+| 0 — Bu plan | Kararlar, teknik öneri, 35 kaynaklı soru | İçerik ve belirsizliklerin incelenmesi; belgenin GitHub’a gönderilmesi |
+| 1 — Kararları kapatma | Ö01–Ö08 yanıtları, kabul edilmiş mimari ADR | Çelişen ürün kuralı kalmaması; yayın kurallarının yazılı olması |
+| 2 — İskelet ve yerel çalışma | React/TS/Vite, Hono Worker, Türkçe başlangıç ekranı, CI | Yerel tek komutla çalışma; build ve sağlık uç noktası |
+| 3 — Şema ve kaynaklı içerik | Migration, varlık/alias, sürümlü soru/cevap, inceleme içe aktarma | Tüm 35 sorunun önizlemesi; eksik puanlı içeriğin yayımlanamaması |
+| 4 — Tek soruluk uçtan uca tur | Misafir kimliği, sunucu zamanlayıcı, cevap RPC, basit sonuç | Yanlış→doğru, süre sonu, yenileme ve tekrar isteğinde tek sonuç |
+| 5 — Günlük beşli | İstanbul günü, yayın sürümü, beş soru, 500 puan toplam | Bir gün/oyuncu için tek resmî tur; gece yarısı ve iki sekme testleri |
+| 6 — Penaltı deneyimi | Beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş | Her doğru gol; animasyon sonucu değiştirmiyor; azaltılmış hareket modu |
+| 7 — Google ve senkronizasyon | OAuth, sunucu çerezleri, guest claim, hesap sayfası | İki cihazda aynı soru/son zaman; başka oyuncunun turuna erişim yok |
+| 8 — Arşiv | Hesapla erişim, sınırsız ayrı antrenman turları | Gelecek gün kapalı; tekrar günlük puanı değiştirmiyor |
+| 9 — Sıralama ve paylaşım | Günlük liste, eşitlik kuralı, Türkçe PNG/metin | Resmî sonuçtan tek güncelleme; e-posta/cevap sızıntısı yok |
+| 10 — Yönetim paneli | Kaynak, alias, kademe editörü; önizleme, yayın takvimi, audit | Yetki kontrolü, eksik içerik engeli, yayımlanmış sürüm kilidi |
+| 11 — İşletim ve güvenlik | Harcama uyarıları, rate limit, silme/saklama, yedek prosedürü | Yetki/ağ/kesinti senaryoları ve geri yükleme tatbikatı |
+| 12 — Kapalı deneme | 100 günlük oyuncu ölçeğine yönelik yük ve kullanılabilirlik incelemesi | Kritik hata yok; ölçülen maliyet/gecikme; içerik ve Türkçe son kontrol |
+| 13 — İlk yayın | Onaylı alan adı/sağlayıcı ayarları, üretim sürümü ve yayın kontrol listesi | Beşli yayın, Google dönüşü, tur tamamlama, sıralama ve izleme çalışıyor |
+
+Süre taahhüdünü ekran sayısından türetmiyorum. İlk uçtan uca soru ve OAuth/DB prototipi bittiğinde belirsizlik azalır; ondan sonra takvim daha güvenilir tahmin edilir. Yönetim paneli canlı yayın öncesi zorunludur; geliştirmede ilk soru sürümleri kontrollü içe aktarmayla hazırlanabilir.
+
+Her kod adımının incelemesinde ilgili test sonucu ve geri alma etkisi yazılır. Bir sonraki dilim, öncekinin puan veya yetki hatasını örtmek için büyütülmez.
+
+## 17 Başlıca riskler ve yayın kontrolü
+
+| Risk | İlk savunma | Yayından önce kanıt |
+| --- | --- | --- |
+| Eksik doğru cevap | Tam liste, kesim tarihi, birincil kaynak ve ikinci kontrol | Editör önizlemesinde tüm cevapların incelenmesi |
+| Öznel nadirlik itirazı | Editör puanı olarak açık adlandırma, gerekçe, sürümleme | Ölçülmüş yüzde gibi sunulmayan Türkçe açıklama |
+| Yenileyerek ek süre | DB’de saklanan başlangıç/son zaman | Yenileme ve cihaz değişimi testi |
+| Çift puan | Transaction, satır kilidi, benzersizlik, idempotency | Eşzamanlı iki gönderim testi |
+| Gün ortasında değişen puan | Değişmez yayın sürümü | Admin üzerinden eski sürümü değiştirme girişiminin reddi |
+| Misafir yeniden hesap açar | Hesap düzeyinde resmî kayıt; liste uygunluk kuralı | Kimlik sınırının ürün metninde dürüst açıklaması |
+| İçeriğin erken sızması | Cevapların sunucuda kalması, gelecek gün yetkisi | Build ve API yanıtlarında sızıntı kontrolü |
+| Bir haftada içerik tükenmesi | 35 soruyu tek haftalık takvim saymamak; sürekli içerik üretimi | İlişkili havuzları ayıran yayın takvimi ve içerik sorumlusu |
+| Trafikle fatura artışı | Kullanım uyarısı, cache, limit, ölçülmüş DB büyütme | Uyarı ve kısıtlama ayarlarının kontrolü |
+| Üçüncü taraf görsel/ses sorunu | Özgün/lisansı kayıtlı çizim ve ses | Kullanılan varlıkların lisans listesi |
+
+Önerilen yayın kapısı: kritik puan/kimlik testi açık kalmaması; 35 sorunun her birinin kaynak ve tam cevap kontrolü; kullanılan günler için tüm nadirliklerin atanması; en az birkaç gün önceden hazır içerik; mobil/klavye akışının tamamlanması; bütçenin ödeme ekranında doğrulanması; çalışan yedek ve geri alma; kullanıcıya açık gizlilik/kurallar/iletişim sayfaları.
+
+## 18 İncelemende yanıt gerektiren öneriler
+
+Aşağıdaki tabloda açık öneriler ile son yanıtlarla kapanmış konular ayrı işaretlidir. Açık kalan tercihler planın somut incelenebilmesi için gerekçeleriyle sunuluyor. Cevaplanmadan ilgili davranış kodlanmayacak.
+
+| Kod | Açık konu | İnceleme için öneri / seçenek |
+| --- | --- | --- |
+| Ö01 | Teknoloji, ücretli plan ve DB bölgesi | React/Vite + Hono/Workers Paid + Supabase Pro; Türkiye’den gecikmesi ölçülecek Avrupa DB bölgesi. Satın alma toplamı 2.000 TL’yi aşarsa önce daha ucuz planı yeniden değerlendirelim. |
+| Ö02 | Küçük cevap havuzu ve kademe yerleşimi | Her soruda beş kademeyi zorla doldurmayalım; birden çok cevap 100 olabilir. Sağ/sol yönü aynı cevap sürümünde sabit olsun. Vuruş etiketleri bölüm 3 ile aynı olsun: Ortaya / Açığa / Köşeye / Direk dibine / Doksana. Günlük 500 puanın erişilebilir olması için her yayımlanmış soruda en az bir 100 puanlık cevap bulunması öneriliyor. |
+| Ö03 | Kamu sıralaması ve eşitlik | Google hesabı + seçilmiş kamu takma adı şartı; misafir sonucu giriş sonrası bağlanabilsin. Eşit puana eşit sıra; hızla eşitlik bozma olmasın. İlk görünüm üst 50 + kendi sıran. |
+| Ö04 | Gece yarısı ve sorular arası bekleme | **Karara bağlandı: K24/K25.** 00.00 kapanış, bitmeyene 0; her yeni soruyu oyuncu başlatır. Ek pencere yok. |
+| Ö05 | Ağ gecikmesi sınırı | En anlaşılır seçenek: cevap, DB’de otorite kabul edilen sunucu alım zamanına kadar ulaşmalı; istemci saatine güvenilmez. Ek tolerans istenirse herkese aynı sabit pencere tanımlanmalı ve gerçek sürenin 30 saniyeden uzadığı açık olmalı. Tolerans ve alım noktası prototip sonrası kesinleştirilsin. |
+| Ö06 | Hatalı yayımlanmış soru | **Ana karar kabul edildi: K26, herkes için yeniden puanlama.** Ayrıntı önerisi: her soruda zamanında kaydedilmiş gönderimleri kronolojik değerlendirip düzeltilmiş kümeye göre ilk geçerli cevabı saymak. Yeni cevap eklenirse kademesi aynı düzeltme sürümünde gerekçeyle sabitlensin. Bu tarihsel gönderim seçimi henüz kabul edilmedi. |
+| Ö07 | Misafir ve hesapta aynı gün iki tur | Öneri: hesabın mevcut resmî turunu korumak; misafir turunu resmî puanla birleştirmemek. İki turdan yüksek olanı seçmek ek hak yaratır. Hesapta tur yoksa misafir turu atomik bağlansın. |
+| Ö08 | Saklama ve silme | Öneri: resmî sonuçları hesap ömrünce; arşiv tekrarlarında en iyi/son özetleri hesap ömrünce; normalize cevap gönderimlerini düzeltme için 30 gün, operasyon loglarını 14 gün tutmak. Ham istek gövdelerini loglamamak. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; sınırsız tarihsel düzeltme istenirse bu süre uzatılmalı. Silme ve yedek penceresi açıklansın. |
+
+Alan adı, kullanılacak Google/Cloudflare/Supabase hesaplarının sahipliği, yönetici olacak hesaplar ve veri sorumlusu/iletişim bilgileri dağıtım için ayrıca gerekecek. Plan bunların var olduğunu varsaymıyor. İlk sürüm ödeme/reklam içermediğinden henüz ödeme sağlayıcısı seçilmiyor; ileride erişim hakkı tablosu ve sağlayıcıdan bağımsız ödeme olayları eklenebilir. Bugünden tahsilat veya reklam SDK’sı kurulmayacak.
+
+## 19 Kullanılan beceriler, araçlar ve kaynak haritası
+
+Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementation**, **postgresql-table-design**, **security-and-hardening** ve **git-workflow-and-versioning** becerileri kullanıldı. Mimariyi kaydetme, küçük doğrulanabilir adımlar, transaction/indeks tasarımı ve sunucu oturum sınırları bu incelemelerden yararlandı. Bunlar kullanıcının kabul etmediği yeni ürün kararları oluşturmaz.
+
+**plugin-management** üzerinden barındırma/veritabanı araçları araştırıldı. Katalogda Supabase, Vercel, Neon ve Render kurulu görünse de mevcut çağrılabilir araçlarda bunların hesap yönetimi/dağıtım yeteneği doğrulanmadı. “Kurulu” kaydı kimlik doğrulanmış üretim erişimi olarak alınmadı. Bu aşamada yeni eklenti kurulmadı; web araştırması ve mevcut GitHub/CLI araçları yeterli oldu. Dağıtım aşamasında gerçek hesap bağlantısı ve yetkiler kontrol edilecek.
+
+| Konu | Birincil başvuru |
+| --- | --- |
+| Referans oyun incelemesi | [Longshots ayrıntılı analiz](../LONGSHOTS_WEBSITE_ANALYSIS.md) ve [kanıt dizini](../research/longshots_evidence_index.json) |
+| Doksana soru kanıtları | [35 soru ve tüm cevaplar](../research/SORU_HAVUZU_35.md), [JSON inceleme verisi](../research/soru_havuzu_35.json) |
+| Worker + Hono + React | [Cloudflare Hono rehberi](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/hono/), [Hono Vite rehberi](https://hono.dev/docs/getting-started/cloudflare-workers-vite) |
+| Supabase bağlantısı | [Workers entegrasyonu](https://developers.cloudflare.com/workers/databases/third-party-integrations/supabase/) |
+| Giriş | [Supabase Google Auth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) |
+| DB yetkisi | [PostgreSQL/RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [DB fonksiyonları](https://supabase.com/docs/guides/database/functions) |
+| Fiyat kontrolü | [Workers](https://developers.cloudflare.com/workers/platform/pricing/), [statik varlıklar](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/), [Supabase](https://supabase.com/pricing), [D1](https://developers.cloudflare.com/d1/platform/pricing/), [Vercel Hobby sınırı](https://vercel.com/docs/plans/hobby) |
+| Arama ilgisinin sınırları | [Google Trends verisi](https://support.google.com/trends/answer/4365533?hl=tr), [Trends API duyurusu](https://developers.google.com/search/blog/2025/07/trends-api) |
+| Kur | [e-Devlet döviz kurları](https://turkiye.gov.tr/doviz-kurlari), kontrol tarihi 5 Kasım 2026 |
+
+Bu dosya uygulanmış sistem veya yük testi raporu değildir. Kabul edilmiş oyun kararları, inceleme için hazırlanmış teknik öneriler ve henüz yanıt gerektiren noktalar ayrı işaretlenmiştir.
