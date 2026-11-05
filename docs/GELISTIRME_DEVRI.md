@@ -7,8 +7,8 @@
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
-- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. Oyun mantığı henüz yok. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adımın çalışma dalı `codex/sema-kaynakli-icerik`.
+- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk atomik DB işlemleri eklendi; HTTP/yerel uçtan uca bağlantı ve arayüz sürüyor. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adımın çalışma dalı `codex/tek-soruluk-tur`.
 
 ## Okuma sırası
 
@@ -52,7 +52,7 @@
 
 ## Sıradaki uygulama işi
 
-Planın **0–3. adımları tamamlandı**. Sıradaki iş **4. adım: tek soruluk uçtan uca tur**. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. Misafir kimliği, sunucu zamanlayıcı, atomik cevap RPC’si ve basit sonuç akışını ekle. Günlük beşli 5. adımdır.
+Planın **0–3. adımları tamamlandı**. **4. adım: tek soruluk uçtan uca tur** sürüyor. DB dilimi ve gerçek PostgreSQL davranış testleri eklendi; HTTP/RPC bağlantısı ve basit sonuç ekranı tamamlanacak. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. Misafir kimliği, sunucu zamanlayıcı, atomik cevap RPC’si ve basit sonuç akışını ekle. Günlük beşli 5. adımdır.
 
 4. adım için üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş soru kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 

@@ -12,9 +12,9 @@ function docker(args: string[], input?: string) {
 }
 
 /** Yalnız bu süreç için ağsız, geçici PostgreSQL; mevcut DB'lere bağlanmaz. */
-export async function createDatabase() {
+export async function createDatabase(network = 'none') {
   const name = `doksana-content-${process.pid}-${Date.now()}`
-  docker(['run', '--detach', '--rm', '--name', name, '--network', 'none',
+  docker(['run', '--detach', '--rm', '--name', name, '--network', network,
     '--user', 'postgres', '--read-only', '--cap-drop', 'ALL',
     '--security-opt', 'no-new-privileges', '--pids-limit', '128', '--memory', '512m',
     '--tmpfs', '/var/lib/postgresql/data:rw,mode=1777',
@@ -51,9 +51,11 @@ export async function createDatabase() {
       try { sql('select 1;'); ready = true; break } catch { await setTimeout(100) }
     }
     if (!ready) throw new Error('Yerel PostgreSQL başlatılamadı.')
+    // Supabase'de bulunan API rolleri; burada yalnız PostgreSQL yetkileri sınanır.
+    sql('create role anon nologin; create role authenticated nologin; create role service_role nologin;')
     const migrations = readdirSync('supabase/migrations').filter((file) => file.endsWith('.sql')).sort()
     for (const file of migrations) sql(readFileSync(`supabase/migrations/${file}`, 'utf8'))
-    return { sql, sqlAsync, close }
+    return { name, sql, sqlAsync, close }
   } catch (error) {
     close()
     throw error
