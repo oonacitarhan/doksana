@@ -135,7 +135,7 @@ begin
   select * into item from doksana_auth.sessions where session_hash = p_hash for update;
   at_time := clock_timestamp();
   if not found or item.expires_at <= at_time then raise insufficient_privilege using message = 'Oturum sona erdi.'; end if;
-  if p_lease is null or item.version <> p_version or item.refresh_until > at_time then return jsonb_build_object('acquired', false); end if;
+  if p_lease is null or p_version is null or item.version <> p_version or item.refresh_until > at_time then return jsonb_build_object('acquired', false); end if;
   update doksana_auth.sessions set refresh_lease = p_lease, refresh_until = at_time + interval '15 seconds' where session_hash = p_hash;
   return jsonb_build_object('acquired', true);
 end;

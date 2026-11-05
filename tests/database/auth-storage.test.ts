@@ -47,6 +47,7 @@ it('aynı giriş tamamlama tekrarında tek oturum oluşturur; iptal/sona ermede 
 it('iki yenilemeden biri lease alır; eski lease tokenları veya yeni sürümü değiştiremez', async () => {
   createSession()
   expect(() => db.sql(`select public.doksana_finish_refresh('${session}', null, '${user}', '${ciphertext}', now() + interval '1 hour');`)).toThrow(/Oturum/)
+  expect(JSON.parse(db.sql(`select public.doksana_begin_refresh('${session}', null, '10000000-0000-4000-8000-000000000003');`)).acquired).toBe(false)
   const leases = ['10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002']
   const values = await Promise.all(leases.map((lease, n) => db.sqlAsync(`select public.doksana_begin_refresh('${session}', 0, '${lease}');`, `refresh_${n}`)))
   const acquired = values.map((value) => JSON.parse(value).acquired)
