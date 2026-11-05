@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import type { Context } from 'hono'
 import { getCookie, setCookie } from 'hono/cookie'
 import { bodyLimit } from 'hono/body-limit'
-import { isRecord, parseAnswerResult, parseGameState, uuidPattern } from '../shared/game'
+import { isRecord, parseAnswerResult, parseGameState, parseToday, uuidPattern } from '../shared/game'
 
 export type GameBindings = {
   DATABASE_RPC_URL?: string
@@ -32,9 +32,9 @@ async function identity(c: Context<GameEnv>, create = false) {
   return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-async function rpc(c: Context<GameEnv>, method: string, parameters: Record<string, string>) {
+async function rpc(c: Context<GameEnv>, method: string, parameters: Record<string, string | number>) {
   const { DATABASE_RPC_URL: base, DATABASE_SERVICE_KEY: key } = c.env
-  if (!base || !key) throw new GameError(503, 'Tek soruluk deneme şu anda hazır değil.')
+  if (!base || !key) throw new GameError(503, 'Bugünün oyunu şu anda hazır değil.')
   const url = new URL(base)
   if (url.protocol !== 'https:' && !(c.env.LOCAL_PROTOTYPE === 'true' && url.protocol === 'http:'
     && ['127.0.0.1', 'localhost'].includes(url.hostname))) throw new GameError(503, 'Oyun bağlantısı hazır değil.')
@@ -68,6 +68,12 @@ function roundId(c: Context<GameEnv>) {
   return id
 }
 
+function position(c: Context<GameEnv>) {
+  const value = c.req.param('position')
+  if (!value || !/^[1-5]$/.test(value)) throw new GameError(400, 'Soru sırası geçersiz.')
+  return Number(value)
+}
+
 const game = new Hono<GameEnv>()
 game.use('*', async (c, next) => {
   c.header('Cache-Control', 'no-store')
@@ -82,7 +88,10 @@ game.onError((error, c) => error instanceof GameError
   ? c.json({ error: error.message }, error.status)
   : c.json({ error: 'Oyun hizmetine ulaşılamadı. Yeniden deneyin.' }, 503))
 
-game.get('/prototip', (c) => c.json({ available: Boolean(c.env.DATABASE_RPC_URL && c.env.DATABASE_SERVICE_KEY), mode: 'prototype' }))
+game.get('/gun/bugun', async (c) => {
+  if (!c.env.DATABASE_RPC_URL || !c.env.DATABASE_SERVICE_KEY) return c.json({ available: false })
+  return c.json(parseToday(await rpc(c, 'doksana_today', {})))
+})
 game.post('/turlar', async (c) => {
   await input(c, [])
   const p_hash = await identity(c, true)
@@ -92,23 +101,28 @@ game.get('/turlar/:id', async (c) => {
   const p_round = roundId(c); const p_hash = await identity(c)
   return c.json(parseGameState(await rpc(c, 'doksana_get_round', { p_hash, p_round })))
 })
-game.post('/turlar/:id/baslat', async (c) => {
-  await input(c, [])
+game.get('/turlar/:id/sonuc', async (c) => {
   const p_round = roundId(c); const p_hash = await identity(c)
-  return c.json(parseGameState(await rpc(c, 'doksana_start_round', { p_hash, p_round })))
+  return c.json(parseGameState(await rpc(c, 'doksana_get_round', { p_hash, p_round })))
 })
-game.post('/turlar/:id/bitir', async (c) => {
+game.post('/turlar/:id/sorular/:position/baslat', async (c) => {
   await input(c, [])
   const p_round = roundId(c); const p_hash = await identity(c)
-  return c.json(parseGameState(await rpc(c, 'doksana_finish_round', { p_hash, p_round })))
+  return c.json(parseGameState(await rpc(c, 'doksana_start_round', { p_hash, p_round, p_position: position(c) })))
+})
+game.post('/turlar/:id/sorular/:position/bitir', async (c) => {
+  await input(c, [])
+  const p_round = roundId(c); const p_hash = await identity(c)
+  return c.json(parseGameState(await rpc(c, 'doksana_finish_round', { p_hash, p_round, p_position: position(c) })))
 })
 game.post('/turlar/:id/cevaplar', async (c) => {
-  const body = await input(c, ['answer', 'requestId'])
+  const body = await input(c, ['answer', 'requestId', 'position'])
   if (typeof body.answer !== 'string' || body.answer.trim().length === 0 || [...body.answer].length > 120
+    || !Number.isInteger(body.position) || Number(body.position) < 1 || Number(body.position) > 5
     || typeof body.requestId !== 'string' || !uuidPattern.test(body.requestId)) throw new GameError(400, 'Cevap ve istek kimliği gerekli.')
   const p_round = roundId(c); const p_hash = await identity(c)
   return c.json(parseAnswerResult(await rpc(c, 'doksana_answer', {
-    p_hash, p_round, p_input: body.answer, p_request: body.requestId,
+    p_hash, p_round, p_position: body.position as number, p_input: body.answer, p_request: body.requestId,
   })))
 })
 

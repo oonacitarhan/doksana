@@ -5,125 +5,221 @@ import { setTimeout } from 'node:timers/promises'
 
 let db: Awaited<ReturnType<typeof createDatabase>>
 const hash = 'a'.repeat(64)
+const topAnswers = ['Arda Güler', 'Rüştü Reçber', 'İlhan Mansız', 'Arda Turan', 'Arda Güler']
 beforeAll(async () => {
   db = await createDatabase()
-  db.sql(readFileSync('tests/fixtures/prototype.sql', 'utf8'))
+  for (const file of ['prototype', 'daily-content', 'daily-schedule']) db.sql(readFileSync(`tests/fixtures/${file}.sql`, 'utf8'))
 })
 afterAll(() => db?.close())
 beforeEach(() => db.sql('truncate doksana_game.guests cascade;'))
+const open = () => JSON.parse(db.sql(`select public.doksana_open_round('${hash}');`))
+const start = (id: string, position = 1) => JSON.parse(db.sql(`select public.doksana_start_round('${hash}', '${id}', ${position});`))
+const answer = (id: string, position: number, text: string, request = crypto.randomUUID()) =>
+  JSON.parse(db.sql(`select public.doksana_answer('${hash}', '${id}', ${position}, '${request}', '${text}');`))
 
-function open() {
-  return JSON.parse(db.sql(`select public.doksana_open_round('${hash}');`))
-}
+function goal(id: string, position: number) { start(id, position); return answer(id, position, topAnswers[position - 1]) }
 
-describe('Tek soruluk atomik tur', () => {
-  it('yeniden açma ve başlatmada aynı turu ve son zamanı korur', () => {
+describe('Günlük atomik beşli', () => {
+  it('aynı gün tek resmî tur açar; beş soru ve yayın sürümü herkes için aynıdır', () => {
     const ready = open()
-    expect(ready.status).toBe('ready')
-    expect(ready.prompt).toBeNull()
+    expect(ready.mode).toBe('official')
+    expect(ready.questions).toHaveLength(5)
+    expect(ready.questions.every((q: { prompt: unknown; answer: unknown }) => q.prompt === null && q.answer === null)).toBe(true)
     expect(open().id).toBe(ready.id)
-    const first = JSON.parse(db.sql(`select public.doksana_start_round('${hash}', '${ready.id}');`))
-    const again = JSON.parse(db.sql(`select public.doksana_start_round('${hash}', '${ready.id}');`))
-    expect(first.status).toBe('active')
-    expect(again.deadline).toBe(first.deadline)
-    expect(Date.parse(first.deadline) - Date.parse(first.started_at)).toBeLessThanOrEqual(30_000)
+    const other = JSON.parse(db.sql(`select public.doksana_open_round('${'b'.repeat(64)}');`))
+    expect(other.publication_id).toBe(ready.publication_id)
+    expect(other.scoring_version).toBe('synthetic-v1')
+    expect(db.sql('select count(*) from doksana_game.round_questions;')).toBe('10')
   })
 
-  it('yanlış ve belirsiz cevaptan sonra Türkçe/ASCII doğru cevabı tek gol olarak kaydeder', () => {
+  it('iki sekmenin eşzamanlı açması ve başlatması ikinci tur veya yeni süre üretmez', async () => {
+    const rounds = await Promise.all([1, 2].map((n) => db.sqlAsync(`select public.doksana_open_round('${hash}');`, `open_${n}`)))
+    const id = JSON.parse(rounds[0]).id
+    expect(JSON.parse(rounds[1]).id).toBe(id)
+    const states = await Promise.all([1, 2].map((n) => db.sqlAsync(`select public.doksana_start_round('${hash}', '${id}', 1);`, `start_${n}`)))
+    expect(JSON.parse(states[0]).questions[0].deadline).toBe(JSON.parse(states[1]).questions[0].deadline)
+    expect(db.sql('select count(*) from doksana_game.rounds;')).toBe('1')
+  })
+
+  it('yenileme ve yeniden başlatmada aynı son zamanı korur; sonraki soruyu otomatik başlatmaz', () => {
     const round = open()
-    db.sql(`select public.doksana_start_round('${hash}', '${round.id}');`)
-    const answer = (text: string, id: number) => JSON.parse(db.sql(`select public.doksana_answer(
-      '${hash}', '${round.id}', '00000000-0000-4000-8000-00000000000${id}', '${text}');`))
-    expect(answer('Yanlış', 1).outcome).toBe('wrong')
-    expect(answer('Arda', 2).outcome).toBe('ambiguous')
-    const goal = answer('ARDA GULER', 3)
-    expect(goal.state.status).toBe('goal')
-    expect(goal.state.points).toBe(100)
-    expect(answer('ARDA GULER', 3).duplicate).toBe(true)
-    expect(answer('Rüştü Reçber', 4).state.points).toBe(100)
+    const first = start(round.id)
+    expect(start(round.id).questions[0].deadline).toBe(first.questions[0].deadline)
+    expect(first.questions[1].started_at).toBeNull()
+    expect(Date.parse(first.questions[0].deadline) - Date.parse(first.questions[0].started_at)).toBeLessThanOrEqual(30_000)
+    expect(() => start(round.id, 2)).toThrow(/Önceki/)
+    expect(() => answer(round.id, 2, 'Arda Güler')).toThrow(/başlat/)
+  })
+
+  it('yanlış ve belirsiz cevaptan sonra ASCII doğru cevabı tek gol olarak kaydeder', () => {
+    const round = open(); const active = start(round.id)
+    expect(answer(round.id, 1, 'Yanlış').outcome).toBe('wrong')
+    const ambiguous = answer(round.id, 1, 'Arda')
+    expect(ambiguous.outcome).toBe('ambiguous')
+    expect(ambiguous.state.questions[0].deadline).toBe(active.questions[0].deadline)
+    const request = crypto.randomUUID()
+    const result = answer(round.id, 1, 'ARDA GULER', request)
+    expect(result.state.total_points).toBe(100)
+    expect(result.state.status).toBe('in_progress')
+    expect(result.state.questions[1].prompt).toBeNull()
+    expect(answer(round.id, 1, 'ARDA GULER', request).duplicate).toBe(true)
+    expect(answer(round.id, 1, 'Rüştü Reçber').state.total_points).toBe(100)
     expect(db.sql('select count(*) from doksana_game.submissions;')).toBe('3')
   })
 
-  it('başkasının turunu okuyamaz, başlatamaz veya cevaplayamaz', () => {
+  it('beş soruda 500 toplamı ve tek nihai özet üretir', () => {
     const round = open()
-    const other = 'b'.repeat(64)
+    for (let position = 1; position <= 5; position++) {
+      const result = goal(round.id, position)
+      expect(result.state.total_points).toBe(position * 100)
+      expect(result.state.status).toBe(position === 5 ? 'completed' : 'in_progress')
+    }
+    expect(open().total_points).toBe(500)
+    expect(db.sql('select count(*), max(total_points) from doksana_game.official_results;')).toBe('1|500')
+    expect(() => db.sql('update doksana_game.official_results set total_points = 0;')).toThrow(/değiştirilemez/)
+  })
+
+  it('aynı isteği farklı soruda veya farklı cevapta kullanamaz', () => {
+    const round = open(); start(round.id)
+    const request = crypto.randomUUID()
+    answer(round.id, 1, 'Arda Güler', request); start(round.id, 2)
+    expect(() => answer(round.id, 2, 'Rüştü Reçber', request)).toThrow(/başka/)
+    expect(() => answer(round.id, 1, 'Arda Turan', request)).toThrow(/başka/)
+  })
+
+  it('eski sorunun yinelenen yanıtı ikinci sorunun güncel durumunu taşır', () => {
+    const round = open(); start(round.id)
+    const request = crypto.randomUUID(); answer(round.id, 1, 'Yanlış', request)
+    goal(round.id, 1); start(round.id, 2)
+    const repeated = answer(round.id, 1, 'Yanlış', request)
+    expect(repeated.outcome).toBe('wrong')
+    expect(repeated.state.questions[0].status).toBe('goal')
+    expect(repeated.state.questions[1].status).toBe('active')
+    expect(repeated.state.total_points).toBe(100)
+  })
+
+  it('başkasının turuna ve anonim RPC çağrısına izin vermez', () => {
+    const round = open(); const other = 'b'.repeat(64)
     for (const call of [
       `doksana_get_round('${other}', '${round.id}')`,
-      `doksana_start_round('${other}', '${round.id}')`,
-      `doksana_answer('${other}', '${round.id}', gen_random_uuid(), 'Arda Güler')`,
+      `doksana_start_round('${other}', '${round.id}', 1)`,
+      `doksana_answer('${other}', '${round.id}', 1, gen_random_uuid(), 'Arda Güler')`,
     ]) expect(() => db.sql(`select public.${call};`)).toThrow(/Tur bulunamadı/)
-    expect(() => db.sql(`set role anon; select public.doksana_open_round('${hash}');`)).toThrow(/permission denied/)
-    expect(() => db.sql('set role service_role; select * from doksana_game.guests;')).toThrow(/permission denied/)
+    for (const role of ['anon', 'authenticated']) {
+      expect(() => db.sql(`set role ${role}; select public.doksana_open_round('${hash}');`)).toThrow(/permission denied/)
+    }
+    expect(() => db.sql('set role service_role; select * from doksana_game.official_results;')).toThrow(/permission denied/)
   })
 
-  it('süre dolmadan sıfır sonuç yazmaz; aynı istek kimliğini başka cevapta reddeder', () => {
-    const round = open()
-    db.sql(`select public.doksana_start_round('${hash}', '${round.id}');`)
-    expect(() => db.sql(`select public.doksana_finish_round('${hash}', '${round.id}');`)).toThrow(/henüz dolmadı/)
-    const request = '00000000-0000-4000-8000-000000000001'
-    db.sql(`select public.doksana_answer('${hash}', '${round.id}', '${request}', 'Yanlış');`)
-    expect(() => db.sql(`select public.doksana_answer('${hash}', '${round.id}', '${request}', 'Arda Güler');`)).toThrow(/başka cevap/)
+  it('süre dolmadan bitirmeyi reddeder ve son zamana eşit anda 0 verir', () => {
+    const round = open(); start(round.id)
+    expect(() => db.sql(`select public.doksana_finish_round('${hash}', '${round.id}', 1);`)).toThrow(/henüz dolmadı/)
+    db.sql(`select doksana_game.reconcile_round('${round.id}', deadline)
+      from doksana_game.round_questions where round_id = '${round.id}' and position = 1;`)
+    expect(open().questions[0].status).toBe('expired')
+    expect(answer(round.id, 1, 'Arda Güler').state.total_points).toBe(0)
+    expect(start(round.id, 2).questions[1].status).toBe('active')
   })
 
-  it('son zamana eşit anda soruyu sıfırla kapatır', () => {
-    const round = open()
-    db.sql(`select public.doksana_start_round('${hash}', '${round.id}');`)
-    expect(db.sql(`begin; select (doksana_game.expire_question(q, q.deadline)).status
-      from doksana_game.round_questions q where round_id = '${round.id}'; rollback;`)).toBe('expired')
+  it('İstanbul gece yarısında aktif ve başlanmamış soruları 0 ile kapatır; gol korunur', () => {
+    const round = open(); goal(round.id, 1); start(round.id, 2)
+    db.sql(`select doksana_game.reconcile_round('${round.id}', closes_at)
+      from doksana_game.rounds where id = '${round.id}';`)
+    const closed = open()
+    expect(closed.status).toBe('completed')
+    expect(closed.total_points).toBe(100)
+    expect(closed.questions.map((q: { status: string }) => q.status)).toEqual(['goal', 'expired', 'expired', 'expired', 'expired'])
+    expect(closed.questions[4].prompt).toBeNull()
+    expect(db.sql('select count(*) from doksana_game.official_results;')).toBe('1')
   })
 
-  it('İstanbul gün kapanışını bekleyen soruda da uygular', () => {
-    const round = open()
-    db.sql("update doksana_game.rounds set closes_at = clock_timestamp() - interval '1 second';")
-    const state = JSON.parse(db.sql(`select public.doksana_start_round('${hash}', '${round.id}');`))
-    expect(state.status).toBe('expired')
-    expect(state.points).toBe(0)
-    expect(state.prompt).toBeNull()
+  it('İstanbul günü UTC 21.00 sınırında değişir; gelecek yayın bugünün RPC yanıtına sızmaz', () => {
+    const day = db.sql("select (clock_timestamp() at time zone 'Europe/Istanbul')::date;")
+    const publication = JSON.parse(db.sql('select public.doksana_today();'))
+    expect(publication.play_date).toBe(day)
+    expect(publication.question_count).toBe(5)
+    expect(publication).not.toHaveProperty('questions')
+    const boundary = db.sql("select max(opens_at) from doksana_game.daily_publications;")
+    expect(db.sql(`select count(distinct id) from (
+      select (doksana_game.publication_at('${boundary}'::timestamptz - interval '1 microsecond')).id
+      union all select (doksana_game.publication_at('${boundary}'::timestamptz)).id) d;`)).toBe('2')
+    expect(db.sql(`set timezone = 'Pacific/Honolulu'; select (public.doksana_today()->>'play_date');`)).toBe(day)
   })
 
-  it('gün kapanışı yakınsa 30 saniye yerine kalan pencereyi kullanır', () => {
-    const round = open()
-    db.sql("update doksana_game.rounds set closes_at = clock_timestamp() + interval '2 seconds';")
-    const state = JSON.parse(db.sql(`select public.doksana_start_round('${hash}', '${round.id}');`))
-    expect(state.deadline).toBe(state.closes_at)
-    expect(Date.parse(state.deadline) - Date.parse(state.started_at)).toBeLessThanOrEqual(2000)
+  it('yayımlanmış beşli yoksa tur oluşturmaz', () => {
+    expect(db.sql('begin; truncate doksana_game.daily_publications cascade; select public.doksana_today(); rollback;'))
+      .toBe('{"available": false}')
+    expect(() => db.sql(`begin; truncate doksana_game.daily_publications cascade;
+      select public.doksana_open_round('${hash}'); rollback;`)).toThrow(/hazır değil/)
+    expect(db.sql('select count(*) from doksana_game.rounds;')).toBe('0')
   })
 
-  it('30 günlük gönderimler silinse bile nihai sonucu ve tek etkiyi korur', () => {
-    const round = open()
-    db.sql(`select public.doksana_start_round('${hash}', '${round.id}');
-      select public.doksana_answer('${hash}', '${round.id}', '00000000-0000-4000-8000-000000000001', 'Arda Güler');
-      update doksana_game.submissions set received_at = now() - interval '31 days', expires_at = now() - interval '1 day';`)
-    expect(db.sql('select public.doksana_purge_submissions();')).toBe('1')
-    const retry = JSON.parse(db.sql(`select public.doksana_answer('${hash}', '${round.id}',
-      '00000000-0000-4000-8000-000000000001', 'Arda Güler');`))
-    expect(retry.state.points).toBe(100)
-    expect(db.sql('select count(*) from doksana_game.submissions;')).toBe('0')
+  it('yeni gün açılırken dünkü bitmemiş tur 0 ile kapanır; bugüne ayrı tur açılır', () => {
+    const yesterday = db.sql(`insert into doksana_game.guests(session_hash) values ('${hash}');
+      insert into doksana_game.rounds(guest_id, publication_id, closes_at)
+      select g.id, p.id, p.closes_at from doksana_game.guests g cross join doksana_game.daily_publications p
+      where p.play_date = (clock_timestamp() at time zone 'Europe/Istanbul')::date - 1 returning id;`)
+    db.sql(`insert into doksana_game.round_questions(round_id, position, question_version_id)
+      select r.id, q.position, q.question_version_id from doksana_game.rounds r
+      join doksana_game.daily_questions q on q.publication_id = r.publication_id where r.id = '${yesterday}';`)
+    const today = open()
+    expect(today.id).not.toBe(yesterday)
+    expect(today.questions.every((q: { status: string }) => q.status === 'ready')).toBe(true)
+    expect(db.sql(`select count(*) from doksana_game.official_results where round_id = '${yesterday}';`)).toBe('1')
+    const old = JSON.parse(db.sql(`select public.doksana_get_round('${hash}', '${yesterday}');`))
+    expect(old.status).toBe('completed')
+    expect(old.total_points).toBe(0)
+    expect(db.sql(`select count(*) from doksana_game.official_results where round_id = '${yesterday}';`)).toBe('1')
+    expect(open().id).toBe(today.id)
   })
 
-  it('iki eşzamanlı doğru cevapta tek nihai sonuç üretir', async () => {
+  it('DB aynı turda iki aktif soru saklamaz', () => {
+    const round = open(); start(round.id)
+    expect(() => db.sql(`update doksana_game.round_questions set status = 'active', started_at = clock_timestamp(),
+      deadline = clock_timestamp() + interval '29 seconds' where round_id = '${round.id}' and position = 2;`)).toThrow(/unique/)
+  })
+
+  it('gün kapanışı yakınsa soru penceresini kalan süreye kısaltır', () => {
     const round = open()
-    db.sql(`select public.doksana_start_round('${hash}', '${round.id}');`)
-    const responses = await Promise.all([1, 2].map((id) => db.sqlAsync(`select public.doksana_answer(
-      '${hash}', '${round.id}', '00000000-0000-4000-8000-00000000000${id}', 'Arda Güler');`, `parallel_${id}`)))
-    expect(responses.map((r) => JSON.parse(r).state.points)).toEqual([100, 100])
-    expect(db.sql('select count(*) from doksana_game.submissions;')).toBe('1')
+    db.sql(`update doksana_game.rounds set closes_at = clock_timestamp() + interval '2 seconds' where id = '${round.id}';`)
+    const state = start(round.id)
+    expect(state.questions[0].deadline).toBe(state.closes_at)
+    expect(Date.parse(state.questions[0].deadline) - Date.parse(state.questions[0].started_at)).toBeLessThanOrEqual(2000)
+  })
+
+  it('30 günlük gönderimler silinse de 500 puanlık özet ve tek etki korunur', () => {
+    const round = open()
+    for (let position = 1; position <= 5; position++) goal(round.id, position)
+    db.sql("update doksana_game.submissions set received_at = now() - interval '31 days', expires_at = now() - interval '1 day';")
+    expect(db.sql('select public.doksana_purge_submissions();')).toBe('5')
+    expect(answer(round.id, 5, 'Arda Güler').state.total_points).toBe(500)
+    expect(db.sql('select count(*) from doksana_game.official_results;')).toBe('1')
+  })
+
+  it('iki sekmenin beşinci soruya eşzamanlı doğru cevabı tek sonuç ve tek özet üretir', async () => {
+    const round = open()
+    for (let position = 1; position <= 4; position++) goal(round.id, position)
+    start(round.id, 5)
+    const responses = await Promise.all([1, 2].map((n) => db.sqlAsync(`select public.doksana_answer(
+      '${hash}', '${round.id}', 5, gen_random_uuid(), 'Arda Güler');`, `parallel_${n}`)))
+    expect(responses.map((r) => JSON.parse(r).state.total_points)).toEqual([500, 500])
+    expect(db.sql('select count(*) from doksana_game.submissions;')).toBe('5')
+    expect(db.sql('select count(*) from doksana_game.official_results;')).toBe('1')
   })
 
   it('kilit beklerken geçen süreyi transaction başlangıcıyla telafi etmez', async () => {
-    const round = open()
-    db.sql(`select public.doksana_start_round('${hash}', '${round.id}');
-      update doksana_game.round_questions set started_at = now() - interval '29 seconds',
-        deadline = now() + interval '1 second';`)
-    const holding = db.sqlAsync(`begin; select 1 from doksana_game.round_questions for update;
+    const round = open(); start(round.id)
+    db.sql(`update doksana_game.round_questions set started_at = now() - interval '29 seconds',
+      deadline = now() + interval '1 second' where round_id = '${round.id}' and position = 1;`)
+    const holding = db.sqlAsync(`begin; select 1 from doksana_game.round_questions where round_id = '${round.id}' for update;
       select pg_sleep(2); commit;`, 'doksana_clock_lock')
     for (let attempt = 0; attempt < 40; attempt++) {
       if (db.sql("select count(*) from pg_stat_activity where application_name = 'doksana_clock_lock' and wait_event = 'PgSleep';") === '1') break
       await setTimeout(25)
     }
-    const response = db.sqlAsync(`select public.doksana_answer('${hash}', '${round.id}', gen_random_uuid(), 'Arda Güler');`, 'doksana_late')
+    const response = db.sqlAsync(`select public.doksana_answer('${hash}', '${round.id}', 1, gen_random_uuid(), 'Arda Güler');`, 'doksana_late')
     await holding
-    expect(JSON.parse(await response).state.status).toBe('expired')
-    expect(db.sql('select points from doksana_game.round_questions;')).toBe('0')
+    expect(JSON.parse(await response).state.questions[0].status).toBe('expired')
+    expect(db.sql('select points from doksana_game.round_questions where position = 1;')).toBe('0')
   })
 })

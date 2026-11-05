@@ -58,6 +58,16 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px so
 .game-message { color:#ffd166; min-height:24px; margin-bottom:0; }
 .final-score { color:#ffd166; font-size:48px; font-weight:900; margin:18px 0; }
 .final-score small { font-size:18px; font-weight:500; }
+.game-date { color:#b0c1ce; font-size:12px; }
+.question-progress { list-style:none; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.question-progress li { display:flex; flex-direction:column; gap:8px; border:1px solid #536577; border-radius:8px; padding:10px 3px; text-align:center; font-size:11px; }
+.question-progress li[aria-current] { border-color:#53d6f4; }
+.question-progress .scored { color:#97e1b1; border-color:#5b9c74; }
+.question-progress .missed { color:#e0b3b8; }
+.question-progress strong { font-size:10px; overflow-wrap:anywhere; }
+.total-score { display:flex; justify-content:space-between; gap:12px; font-variant-numeric:tabular-nums; }
+.total-score strong,.last-shot { color:#ffd166; }
+.result-list { padding-left:20px; font-size:14px; line-height:1.9; }
 @media (max-width: 480px) {
   .masthead { padding: 22px 0; }
   .edition { max-width: 110px; font-size: 9px; }

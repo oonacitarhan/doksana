@@ -1,10 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import app from './index'
+import { parseGameState } from '../shared/game'
 
 const bindings = { DATABASE_RPC_URL: 'https://db.example.test/rpc', DATABASE_SERVICE_KEY: 'test-only-key' }
-const state = { id: '00000000-0000-4000-8000-000000000001', mode: 'prototype', status: 'ready', prompt: null,
-  scope_note: null, started_at: null, deadline: null, closes_at: '2026-11-06T21:00:00Z',
-  server_now: '2026-11-06T12:00:00Z', points: 0, revision: 0, answer: null, tier: null, side: null }
+const state = { id: '00000000-0000-4000-8000-000000000001', mode: 'official', is_demo: true,
+  publication_id: '93000000-0000-4000-8000-000000000001', publication_revision: 1, scoring_version: 'v1',
+  play_date: '2026-11-06', status: 'in_progress', opens_at: '2026-11-05T21:00:00Z',
+  closes_at: '2026-11-06T21:00:00Z', server_now: '2026-11-06T12:00:00Z', total_points: 0,
+  completed_at: null, revision: 0, questions: Array.from({ length: 5 }, (_, index) => ({ position: index + 1,
+    status: 'ready', prompt: null, scope_note: null, started_at: null, deadline: null,
+    points: 0, revision: 0, answer: null, tier: null, side: null })) }
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Oyun HTTP sınırı', () => {
@@ -41,7 +46,7 @@ describe('Oyun HTTP sınırı', () => {
     const response = await app.request(`https://doksana.example/api/turlar/${state.id}/cevaplar`, {
       method: 'POST', headers: { Origin: 'https://doksana.example', 'Content-Type': 'application/json',
         Cookie: `__Host-doksana_guest=${'a'.repeat(43)}` },
-      body: JSON.stringify({ answer: 'Arda', requestId: crypto.randomUUID(), points: 100, player_id: 'other' }),
+      body: JSON.stringify({ answer: 'Arda', requestId: crypto.randomUUID(), position: 1, points: 100, player_id: 'other' }),
     }, bindings)
     expect(response.status).toBe(400)
   })
@@ -66,11 +71,50 @@ describe('Oyun HTTP sınırı', () => {
   })
 
   it('başlamamış sorunun metnini hatalı RPC yanıtından bile yayımlamaz', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...state, prompt: 'Gelecek soru' })))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...state, questions: state.questions.map((q) => q.position === 5 ? { ...q, prompt: 'Gelecek soru' } : q) })))
     const response = await app.request('https://doksana.example/api/turlar', {
       method: 'POST', headers: { Origin: 'https://doksana.example' },
     }, bindings)
     expect(response.status).toBe(503)
     expect(await response.text()).not.toContain('Gelecek soru')
+  })
+
+  it('istemciden gün veya yayın sürümü seçmez; soru konumunu 1–5 ile sınırlar', async () => {
+    const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
+    const headers = { Origin: 'https://doksana.example', Cookie: `__Host-doksana_guest=${'a'.repeat(43)}`, 'Content-Type': 'application/json' }
+    expect((await app.request('https://doksana.example/api/turlar', { method: 'POST', headers,
+      body: JSON.stringify({ play_date: '2026-11-07', publication_id: state.publication_id }) }, bindings)).status).toBe(400)
+    for (const position of [0, 6, 1.5, '1']) {
+      expect((await app.request(`https://doksana.example/api/turlar/${state.id}/cevaplar`, { method: 'POST', headers,
+        body: JSON.stringify({ position, answer: 'Arda', requestId: crypto.randomUUID() }) }, bindings)).status).toBe(400)
+    }
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('günün görünümünde yalnız bugünün yayın bilgilerini seçer', async () => {
+    const today = { available: true, question_count: 5, ...state, questions: ['gizli'], answer_key: ['gizli'] }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(today)))
+    const response = await app.request('https://doksana.example/api/gun/bugun', {}, bindings)
+    expect(response.status).toBe(200)
+    const value = await response.json()
+    expect(value).toMatchObject({ play_date: state.play_date })
+    expect(value).not.toHaveProperty('questions')
+    expect(value).not.toHaveProperty('answer_key')
+    expect((await app.request('https://doksana.example/api/gun/bugun', {}, {})).status).toBe(200)
+  })
+})
+
+
+describe('Beşli yanıt sözleşmesi', () => {
+  it('eksik soru ve yanlış toplamı güven sınırında reddeder', () => {
+    expect(() => parseGameState({ ...state, questions: state.questions.slice(0, 4) })).toThrow()
+    expect(() => parseGameState({ ...state, total_points: 100 })).toThrow()
+    expect(() => parseGameState({ ...state, status: 'completed', completed_at: state.server_now })).toThrow()
+  })
+  it('iki aktif soru veya kapanış sonrasına uzayan süreyi reddeder', () => {
+    const active = { ...state.questions[0], status: 'active', prompt: 'Sentetik soru',
+      scope_note: 'Sentetik kapsam', started_at: state.server_now, deadline: '2026-11-06T12:00:30Z' }
+    expect(() => parseGameState({ ...state, questions: [active, { ...active, position: 2 }, ...state.questions.slice(2)] })).toThrow()
+    expect(() => parseGameState({ ...state, questions: [{ ...active, deadline: '2026-11-07T12:00:30Z' }, ...state.questions.slice(1)] })).toThrow()
   })
 })

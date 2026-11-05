@@ -82,4 +82,19 @@ describe('Günlük beşlinin yayın kapısı', () => {
     await rejected
     expect(db.sql('select count(*) from doksana_game.daily_questions;')).toBe('5')
   })
+
+  it('önce başlayan düzenlemeyi bekleyen yayın eksilen beşliyi yayımlayamaz', async () => {
+    five()
+    const editing = db.sqlAsync(`begin; delete from doksana_game.daily_questions where position = 5;
+      select pg_sleep(1); commit;`, 'daily_edit_lock')
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (db.sql("select count(*) from pg_stat_activity where application_name = 'daily_edit_lock' and wait_event = 'PgSleep';") === '1') break
+      await setTimeout(25)
+    }
+    const publishing = db.sqlAsync("update doksana_game.daily_publications set status = 'published';", 'daily_publish_wait')
+    const rejected = expect(publishing).rejects.toThrow(/beş/)
+    await editing
+    await rejected
+    expect(db.sql('select status from doksana_game.daily_publications;')).toBe('draft')
+  })
 })
