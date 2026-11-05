@@ -40,4 +40,3 @@ export async function rpc(c: Context<GameEnv>, method: string, parameters: Recor
   }
   return response.status === 204 ? null : response.json() as Promise<unknown>
 }
-
