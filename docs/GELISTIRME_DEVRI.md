@@ -1,6 +1,6 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–5. adımları tamamlandı; sırada penaltı deneyimi var.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–5. adımları tamamlandı; 6. adım olan penaltı deneyimi uygulanıyor.
 
 ## Mevcut durum
 
@@ -8,7 +8,7 @@
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
 - React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adımın çalışma dalı `codex/gunluk-besli`.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adımın çalışma dalı `codex/penalti-deneyimi`.
 
 ## Okuma sırası
 
@@ -73,7 +73,7 @@
 
 ## Sıradaki uygulama işi
 
-Planın **0–5. adımları tamamlandı**. Kullanıcının devam talimatıyla **6. adım: penaltı deneyimi** uygulanacak: beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş ve azaltılmış hareket modu. Her doğru gol olmalı; animasyon sunucudaki sonucu değiştiremez. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru.
+Planın **0–5. adımları tamamlandı**. **6. adım: penaltı deneyimi** uygulanıyor: beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş ve azaltılmış hareket modu. Her doğru gol olmalı; animasyon sunucudaki sonucu değiştiremez. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru.
 
 Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
