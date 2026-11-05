@@ -7,8 +7,8 @@
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
-- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. Migration ve oyun mantığı henüz yok. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. Çalışma dalı `codex/iskelet-yerel-calisma`.
+- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ı ve gerçek PostgreSQL testleri eklendi; inceleme içe aktarımı/önizleme devam ediyor. Oyun mantığı henüz yok. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adımın çalışma dalı `codex/sema-kaynakli-icerik`.
 
 ## Okuma sırası
 
@@ -43,7 +43,7 @@
 
 ## Sıradaki uygulama işi
 
-Planın **0, 1 ve 2. adımları tamamlandı**. Sıradaki iş **3. adım: şema ve kaynaklı içerik**. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. 3. adımın migration, varlık/alias, sürümlü soru/cevap ve inceleme içe aktarma sınırlarını uygula. Tek soruluk uçtan uca oyun 4. adımdır; bütün oyunu tek büyük değişiklikte oluşturma.
+Planın **0, 1 ve 2. adımları tamamlandı**. **3. adım: şema ve kaynaklı içerik** sürüyor. İlk dilimde özel içerik şeması, DB normalleştirmesi, yayın kapısı ve gerçek PostgreSQL testleri eklendi; içe aktarım ve 35 soruluk önizleme sonraki dilimde tamamlanacak. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. 3. adımın migration, varlık/alias, sürümlü soru/cevap ve inceleme içe aktarma sınırlarını uygula. Tek soruluk uçtan uca oyun 4. adımdır; bütün oyunu tek büyük değişiklikte oluşturma.
 
 Her tamamlanan mantıksal adımda uygun doğrulama, odaklı commit ve push yapılır. Paket komutları [README](../README.md) ve `package.json` içinde. Güncel resmî belgeler ve gerçekten kullanılabilir beceriler kullanılır; henüz olmayan servis veya performans sonucu varsayılmaz.
 
