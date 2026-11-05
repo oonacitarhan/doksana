@@ -1,24 +1,12 @@
+import { request, ApiError } from './api'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { isRecord, parseAnswerResult, parseGameState, parseToday } from '../shared/game'
+import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
 import type { GameState } from '../shared/game'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
 
-class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message) }
-}
-async function request(path: string, body?: object) {
-  const started = performance.now()
-  const response = await fetch(path, body === undefined ? { cache: 'no-store', signal: AbortSignal.timeout(10000) } : {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000),
-  })
-  const value: unknown = await response.json()
-  if (!response.ok) throw new ApiError(response.status,
-    isRecord(value) && typeof value.error === 'string' ? value.error : 'Bağlantı kurulamadı.')
-  return { value, elapsed: performance.now() - started }
-}
 const currentQuestion = (state: GameState | null) => state?.questions.find((q) => q.status === 'ready' || q.status === 'active')
 type Connection = { available: false } | { available: true; state: GameState; elapsed: number }
 async function loadConnection(archiveRound: string | undefined, isAlive: () => boolean = () => true): Promise<Connection | null> {
