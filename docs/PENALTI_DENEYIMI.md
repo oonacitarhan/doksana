@@ -9,3 +9,27 @@
 Kaydedilmiş gol veya süre doldu sonucu, yanlış deneme/bağlantı geri bildiriminden önceliklidir. Yanlış deneme yalnız ait olduğu tur, aktif soru ve revizyonda gösterilir. Sonraki soru başlamadan önce son kapanan vuruş görünür; sonraki sorunun süresi yalnız oyuncu başlatınca açılır.
 
 Sahne kodu süre başlatmaz, cevap göndermez veya puan yazmaz. Animasyonun tamamlanması sonraki işlemin koşulu olamaz. Araştırma havuzunun boş puan/nadirlik alanları doldurulmaz; yerel deneme sentetik içerikle çalışır.
+
+## Sahne ve sonuç haritası
+
+`PenaltyScene.tsx` gece stadını, kale/ağı, kaleci siluetini ve topu özgün SVG ile çizer. CSS, kaydedilmiş golü 600 ms top hareketi ve 550 ms kaleci hareketiyle gösterir. Kaleci karşı tarafa açılır; doğru cevabı kurtarmaz. Yanlış deneme kale dışına gider, belirsiz ad tam ad ister, ağda sonucu bilinmeyen gönderime gol çizilmez. Süre doldu görünümü yalnız sunucunun kapattığı sorudan gelir.
+
+Soru kapanınca kanonik cevap, kademe adı, kayıtlı yön ve puan metinle de gösterilir. Sonraki sorunun düğmesi hemen kullanılabilir; animasyon sonu olayı oyun akışına bağlanmaz. Yeni soruyu başlatmak önceki hareketi kesebilir ve süre/puanı etkilemez. Yenilemede hedef aynı kalır; aynı soru/revizyonun tekrarlanan yanıtı sayfa içinde ikinci animasyon anahtarı yaratmaz.
+
+Maç sonu haritası yalnız gol kayıtlarını konumlandırır; numaralar soru sırasıdır. Aynı noktaya gelen vuruşlar tek noktada bütün numaralarıyla gösterilir. Süre dolmuş soruya sahte gol noktası eklenmez; soru bazında metinsel sonuç listesi korunur. Eski tanıtım SVG'sinin yerini bu oyuna bağlı sahne aldı.
+
+## Hareket ve mobil giriş
+
+“Sistem ayarı” varsayılandır; `prefers-reduced-motion: reduce` top/kaleci animasyonlarını kapatır. Sayfa içindeki “Azaltılmış” seçimi de animasyonları kapatıp kayıtlı son konumu doğrudan gösterir. Sistem azaltılmış hareket isterken manuel seçim bunu açamaz. Seçim hesap tercihi olarak kaydedilmez.
+
+Sonuçlar renk dışında isim, bölge, yön ve puanla anlaşılır. Sahne SVG'sinin erişilebilir açıklaması ve metinsel canlı sonuç bölgesi vardır. Hareketi azaltmak sonucu veya hedefi değiştirmez. Bu aşama ses üretmez.
+
+Mobil form sayaç, cevap alanı ve gönderim düğmesini aynı bölgede tutar. Alan 16 px metin ve en az 48 px yüksekliğe sahiptir; otomatik düzeltme/yazım önerisi kapalı, Enter eylemi gönderimdir. IME kompozisyonu sırasında Enter gönderilmez; soru değişiminde kompozisyon durumu sıfırlanır. Vur düğmesine dokunurken açık cevap odağı korunur. Görünür alan boyutu değişirse odaktaki form tekrar görünür konuma alınır.
+
+## Doğrulama ve sınırları
+
+21 hızlı testin sekizi penaltı modeli/sahnesine aittir. Beş kademe ve iki yön, kale içinde hedef, 100 puanın üst köşesi, kaydedilmiş golün eski yanlış/ağ durumuna önceliği, tur/soru/revizyon eşleşmesi ve çakışan harita numaraları test edildi. Revizyon koşulu geçici olarak kaldırıldığında eski yanlış testi başarısız oldu; özgün kod geri yüklendi. Lint/TypeScript ve istemci/Worker derlemesi geçti. Mevcut 48 DB/HTTP/migration testi CI'da korunur; bu aşamada SQL veya API sözleşmesi değişmedi.
+
+Gerçek tarayıcıda yanlış → belirsiz → Enter ile 20 puanlık gol, sağa 40 puanlık gol, sola 100 puanlık üst köşe, süre sonunda 0 ve 260 puanlık maç sonu haritası doğrulandı. Aynı hedefte 3. ve 5. sorular birlikte göründü. Manuel azaltılmış harekette hesaplanan animasyon adı `none`, hedef aynıydı. 360×800 ve 360×480 görünümünde yatay taşma yoktu; daralan görünümde sayaç, cevap ve gönderim ekrandaydı. Konsol hatası görülmedi.
+
+Bu dar ekran kontrolü gerçek iOS/Android sanal klavye veya fiziksel IME cihaz testi değildir; kapalı beta öncesi gerçek telefon kontrolü gerekir. Ağda yanıt kaybının kayıt bütünlüğü mevcut HTTP/RPC testleriyle, görsel belirsizlik ise model/sahne testleriyle doğrulandı. Üretim yükü, Google Auth veya gerçek içerik yayını bu aşamanın sonucu değildir.

@@ -1,4 +1,4 @@
-import type { GameState } from '../shared/game'
+import type { GameState, QuestionState } from '../shared/game'
 
 export interface GoalTarget { x: number; y: number; label: string; side: 'left' | 'right' }
 export interface AttemptFeedback {
@@ -29,6 +29,19 @@ export function goalTarget(tier: number, side: 'left' | 'right'): GoalTarget {
   if (!Number.isInteger(tier) || tier < 1 || tier > 5 || !['left', 'right'].includes(side)) throw new Error('Geçersiz gol bölgesi.')
   const region = regions[tier - 1]
   return { ...region, x: side === 'left' ? region.x : 640 - region.x, side }
+}
+
+export function goalGroups(questions: QuestionState[]) {
+  const groups = new Map<string, { target: GoalTarget; positions: number[] }>()
+  for (const question of questions) {
+    if (question.status !== 'goal' || question.tier === null || question.side === null) continue
+    const target = goalTarget(question.tier, question.side)
+    const key = `${target.x}:${target.y}`
+    const group = groups.get(key) ?? { target, positions: [] }
+    group.positions.push(question.position)
+    groups.set(key, group)
+  }
+  return [...groups.values()]
 }
 
 export function penaltyView(state: GameState | null, options: {

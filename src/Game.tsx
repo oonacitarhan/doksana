@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { isRecord, parseAnswerResult, parseGameState, parseToday } from '../shared/game'
 import type { GameState } from '../shared/game'
+import PenaltyScene, { ShotMap } from './PenaltyScene'
+import { penaltyView } from './penalty'
+import type { AttemptFeedback } from './penalty'
 
 class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
@@ -36,11 +39,15 @@ export default function Game() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(true)
   const [uncertain, setUncertain] = useState(false)
+  const [feedback, setFeedback] = useState<AttemptFeedback | null>(null)
+  const [motion, setMotion] = useState<'system' | 'reduced'>('system')
   const pending = useRef<{ answer: string; position: number; requestId: string } | null>(null)
   const finishing = useRef(false)
   const input = useRef<HTMLInputElement>(null)
-  const panel = useRef<HTMLElement>(null)
+  const answerForm = useRef<HTMLFormElement>(null)
+  const composing = useRef(false)
   const current = currentQuestion(state)
+  const view = penaltyView(state, { feedback, submitting: busy, uncertain })
   const hasState = state !== null
   const dayEnded = !!state && Date.parse(state.server_now) >= Date.parse(state.closes_at)
 
@@ -59,7 +66,9 @@ export default function Game() {
     setRemaining(Math.ceil(timing.current.remaining / 1000))
     if (changed || next.status === 'completed') {
       pending.current = null
+      composing.current = false
       setAnswer('')
+      setFeedback(null)
       setUncertain(false)
       setMessage('')
     }
@@ -129,10 +138,19 @@ export default function Game() {
 
   useEffect(() => {
     if (current?.status === 'active') {
-      panel.current?.scrollIntoView({ block: 'start' })
       input.current?.focus({ preventScroll: true })
+      answerForm.current?.scrollIntoView({ block: 'center' })
     }
   }, [current?.status, current?.position])
+
+  useEffect(() => {
+    const revealAnswer = () => {
+      if (document.activeElement === input.current) answerForm.current?.scrollIntoView({ block: 'center' })
+    }
+    const viewport = window.visualViewport
+    viewport?.addEventListener('resize', revealAnswer)
+    return () => viewport?.removeEventListener('resize', revealAnswer)
+  }, [])
 
   async function start() {
     const question = currentQuestion(latest.current)
@@ -149,7 +167,7 @@ export default function Game() {
   async function submit(event?: FormEvent) {
     event?.preventDefault()
     const question = currentQuestion(latest.current)
-    if (!latest.current || busy || question?.status !== 'active') return
+    if (!latest.current || busy || composing.current || question?.status !== 'active') return
     if (!pending.current) {
       if (!answer.trim()) return
       pending.current = { answer, position: question.position, requestId: crypto.randomUUID() }
@@ -163,6 +181,10 @@ export default function Game() {
       pending.current = null
       setUncertain(false)
       const now = currentQuestion(latest.current)
+      const recorded = result.state.questions[submitted.position - 1]
+      setFeedback(!result.duplicate && recorded.status === 'active' && ['wrong', 'ambiguous'].includes(result.outcome)
+        ? { roundId: result.state.id, position: submitted.position, revision: recorded.revision,
+          outcome: result.outcome as AttemptFeedback['outcome'], requestId: submitted.requestId } : null)
       setMessage(now?.status !== 'active' || now.position !== submitted.position ? ''
         : result.outcome === 'wrong' ? 'Bu cevap geçerli değil. Süren devam ediyor.'
           : result.outcome === 'ambiguous' ? 'Ad ve soyadını yaz.' : '')
@@ -186,7 +208,7 @@ export default function Game() {
     {!busy && <button onClick={reconnect}>Yeniden kontrol et</button>}
   </div>
 
-  return <section className="game-panel" ref={panel} aria-labelledby="game-title">
+  return <section className="game-panel" data-motion={motion} aria-labelledby="game-title">
     <span className="badge">{state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
     <h2 id="game-title">{state?.status === 'completed' ? 'Bugünün sonucu' : `Soru ${current?.position ?? 1} / 5`}</h2>
     <p className="game-description">{state?.is_demo ? 'Örnek kadrolarla yerel deneme. Kamu sıralamasına yazılmaz.'
@@ -201,21 +223,31 @@ export default function Game() {
       </ol>
       <p className="total-score">Toplam <strong>{state.total_points} / 500</strong></p>
     </>}
+    <label className="motion-control">Hareket
+      <select value={motion} onChange={(event) => setMotion(event.target.value === 'reduced' ? 'reduced' : 'system')}>
+        <option value="system">Sistem ayarı</option><option value="reduced">Azaltılmış</option>
+      </select>
+    </label>
+    <div className="penalty-play">
+    <PenaltyScene view={view} />
+    <div className="question-controls">
     {current?.status === 'ready' && <>
-      {state?.questions[current.position - 2] && <p className="last-shot">
-        {state.questions[current.position - 2].status === 'goal' ? 'Gol!' : 'Süre doldu.'} Önceki soru: {state.questions[current.position - 2].points} puan.
-      </p>}
       <p>Hazır olduğunda başlat. 30 saniyen var; yanlış cevapta yeniden deneyebilirsin.</p>
       <button className="primary" disabled={busy} onClick={() => void start()}>{current.position}. soruyu başlat</button>
     </>}
     {current?.status === 'active' && <>
-      <div className="game-score"><span role="timer" aria-label="Kalan süre">{remaining} sn</span><span>Bu soru: {current.points} / 100</span></div>
       <p className="question">{current.prompt}</p>
-      <form onSubmit={(event) => void submit(event)}>
+      <form ref={answerForm} className="answer-form" onSubmit={(event) => void submit(event)}>
+        <div className="game-score"><span role="timer" aria-label="Kalan süre">{remaining} sn</span><span>Bu soru: {current.points} / 100</span></div>
         <label htmlFor="answer">Cevabın</label>
-        <input ref={input} id="answer" autoComplete="off" maxLength={120} value={answer}
-          readOnly={busy || uncertain} onChange={(event) => setAnswer(event.target.value)} />
-        <button className="primary" disabled={busy || (!uncertain && !answer.trim())} type="submit">
+        <input ref={input} id="answer" type="text" inputMode="text" enterKeyHint="send" autoComplete="off"
+          autoCapitalize="words" autoCorrect="off" spellCheck={false} maxLength={120} value={answer}
+          aria-invalid={view.kind === 'wrong'} aria-describedby="game-feedback"
+          onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false }}
+          onKeyDown={(event) => { if (event.key === 'Enter' && (composing.current || event.nativeEvent.isComposing)) event.preventDefault() }}
+          readOnly={busy || uncertain} onChange={(event) => { setAnswer(event.target.value); setFeedback(null); setMessage('') }} />
+        <button className="primary" disabled={busy || (!uncertain && !answer.trim())} type="submit"
+          onPointerDown={(event) => { if (document.activeElement === input.current) event.preventDefault() }}>
           {busy ? 'Kontrol ediliyor…' : uncertain ? 'Aynı gönderimi yeniden dene' : 'Vur'}</button>
       </form>
       <details><summary>Sorunun kapsamı</summary><p>{current.scope_note}</p></details>
@@ -229,7 +261,13 @@ export default function Game() {
       {dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
         : <p>Yeni oyun İstanbul saatiyle 00.00’da.</p>}
     </>}
-    <p className="game-message" role="status">{message}</p>
+    </div>
+    </div>
+    {state?.status === 'completed' && <ShotMap questions={state.questions} />}
+    <details className="tier-legend"><summary>Beş gol bölgesi</summary><ol>
+      {['Ortaya', 'Açığa', 'Köşeye', 'Direk dibine', 'Doksana'].map((label, index) => <li key={label}><strong>{(index + 1) * 20}</strong> · {label}</li>)}
+    </ol></details>
+    <p className="game-message" id="game-feedback" role={['wrong', 'ambiguous', 'unconfirmed'].includes(view.kind) ? undefined : 'status'}>{message}</p>
     {message && !busy && <button className="secondary" onClick={() => void refresh().catch(() => setMessage('Bağlantı kurulamadı.'))}>Durumu yenile</button>}
   </section>
 }

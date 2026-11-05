@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState, QuestionState } from '../shared/game'
-import { goalTarget, penaltyView } from './penalty'
+import { goalTarget, goalGroups, penaltyView } from './penalty'
 
 const ready = (position: number): QuestionState => ({ position, status: 'ready', prompt: null, scope_note: null,
   started_at: null, deadline: null, points: 0, revision: 0, answer: null, tier: null, side: null })
@@ -62,5 +62,13 @@ describe('Sunucu sonucundan penaltı görünümü', () => {
     const expired = { ...active, status: 'expired' as const, revision: 2 }
     expect(penaltyView(round([expired, ready(2)]), { submitting: true }).kind).toBe('expired')
     expect(penaltyView(round([ready(1), ready(2)])).kind).toBe('ready')
+  })
+
+  it('sonuç haritasında aynı hedefe giden iki vuruşun numaralarını korur; bekleyen/sıfır soruya gol çizmez', () => {
+    const goal: QuestionState = { ...active, status: 'goal', answer: 'Sentetik oyuncu', tier: 5, side: 'left', points: 100 }
+    const groups = goalGroups([goal, { ...goal, position: 2 }, { ...active, position: 3, status: 'expired' }, ready(4), ready(5)])
+    expect(groups).toHaveLength(1)
+    expect(groups[0].positions).toEqual([1, 2])
+    expect(groups[0].target).toEqual(goalTarget(5, 'left'))
   })
 })
