@@ -1,6 +1,6 @@
 # Doksana beceri rehberi
 
-**Kontrol:** 5 Kasım 2026. **Aşama:** Plan kabul edildi; uygulama başlangıcı bekleniyor.
+**Kontrol:** 5 Kasım 2026. **Aşama:** Plan kabul edildi; 2. adımdan uygulamaya başlandı.
 
 Mevcut yerel beceriler ve OpenAI’nin resmî kurulabilir beceri kataloğu araştırıldı. Katalog listeleme betiği yalnız kendi kurulum dizinine göre “installed” işareti üretir; başka dizinlerden veya eklentilerden sunulan mevcut beceriler de olabilir. Aşağıdaki mevcut durum, bu oturumda gerçekten erişilebilen becerilere dayanır. Yeni beceri kurulmadı.
 
@@ -33,7 +33,7 @@ Katalog: [OpenAI Skills — curated](https://github.com/openai/skills/tree/main/
 
 ## Önerilen sıra
 
-1. Uygulama başlangıcı beklenirken mevcut dokümantasyon ve Git becerileri yeterli.
+1. Yerel iskelette mevcut dokümantasyon, Git, küçük adım, test ve inceleme becerileri kullanılır.
 2. Uygulamaya geçildiğinde mevcut küçük adım, test, DB ve güvenlik becerileri kullanılsın.
 3. Kabul edilmiş Cloudflare mimarisi için dağıtım öncesinde `cloudflare-deploy` eklenmesi değerlendirilsin.
 4. İlk oynanabilir arayüzde `playwright` gereksinimi mevcut tarayıcı araçlarıyla birlikte değerlendirilsin.

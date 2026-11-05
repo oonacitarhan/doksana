@@ -2,7 +2,33 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Plan incelendi ve kabul edildi; uygulamaya henüz başlanmayacak.** Mimari React/Vite + Hono/Workers + Supabase. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Uygulama henüz geliştirilmedi; altyapı açılmadı.
+**Planın 2. adımı uygulandı: yerel iskelet hazır.** React/Vite arayüzü ve Hono/Workers API’si birlikte çalışır. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; oyun mantığı ve giriş sonraki adımlarda geliştirilecek.
+
+## Yerel çalışma
+
+Node.js 24 (`.nvmrc`) ve npm 11.19.0 kullanılır. Kurulumdan sonra arayüz ve yerel Workers çalışma ortamı tek komutla başlar; hesap, anahtar veya ortam dosyası gerekmez.
+
+```sh
+npm ci
+npm run dev
+```
+
+Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"status":"ok","service":"doksana"}` ve `Cache-Control: no-store`. Bu uç nokta yalnız uygulamanın ayakta olduğunu bildirir; DB veya Auth hazırlığını doğrulamaz. Bilinmeyen API yolları Türkçe JSON ile `404` döner.
+
+| Komut | İşlev |
+| --- | --- |
+| `npm run dev` | Arayüz ve API, aynı yerel adreste; kaynak değişiklikleri canlı yenilenir |
+| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, API testleri, istemci ve Worker derlemesi |
+| `npm run build` | `dist/client` ve `dist/worker` üretim çıktıları |
+| `npm run preview` | Önceden derlenmiş uygulamayı `http://127.0.0.1:4173/` adresinde çalıştırır |
+| `npm audit` | Tüm bağımlılıklar; geliştirme araçlarının bulguları da görünür |
+| `npm audit --omit=dev` | Üretim bağımlılıkları |
+
+`src/` tarayıcıya giden arayüz, `worker/` sunucu API’sidir. Araştırma JSON’u istemciye aktarılmaz. Cloudflare Vite eklentisi yerelde gerçek Workers çalışma ortamını kullanır; `/api` ve `/api/*` yönlendirmeleri SPA HTML geri dönüşüne düşmez. [Resmî kurulum kaynağı](https://developers.cloudflare.com/workers/vite-plugin/tutorial/).
+
+GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run check` ve yüksek/kritik bağımlılık bulgusu kontrolü çalıştırır. Dağıtım yapmaz. `.npmrc` bağımlılık kurulum betiklerini kapatır; bu iskelet platforma özel optional paketlerle betiksiz kurulup doğrulandı. Yeni bağımlılıklar için bu korumayı kaldırmadan betik gereksinimi ayrıca incelenir. Gizli değerler `.env*` / `.dev.vars*` içinde kalır ve Git’e girmez.
+
+5 Kasım 2026 denetiminde üretim bağımlılıklarında bulgu yoktur. Geliştirme zincirindeki `minimatch@10.2.6`, [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) nedeniyle toplam 10 orta seviye kayıt üretir. Saldırı, dışarıdan sağlanan glob desenini gerektirir; mevcut lint/TypeScript desenleri depoda sabittir ve paket üretim çalışma yoluna girmez. Üst bağımlılıklar henüz düzeltilmiş ana sürümü seçmediği için zorlayıcı ana sürüm override/downgrade uygulanmadı. **Yeniden inceleme:** 12 Kasım 2026 veya ilk bağımlılık güncellemesi/genel yayın öncesi, hangisi önceyse. Bu tarih otomatik görev oluşturmaz.
 
 ## İnceleme belgeleri
 
@@ -21,4 +47,4 @@ Araştırma tarihi: **5 Kasım 2026**. Referansın tasarımı ve varlıkları Do
 
 ## Çalışma biçimi
 
-Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Uygulama, kullanıcının ayrı başlangıç talimatı geldiğinde plandaki küçük adımlarla ilerleyecek.
+Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının 5 Kasım 2026 başlangıç talimatıyla 2. adım tamamlandı. Sıradaki dilim 3. adım: şema ve kaynaklı içerik; güncel sınırlar geliştirme devrinde kayıtlı.

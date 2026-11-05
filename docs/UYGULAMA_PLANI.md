@@ -1,6 +1,6 @@
 # Doksana ayrıntılı uygulama planı
 
-**Durum:** Kullanıcı tarafından incelendi ve kabul edildi. 5 Kasım 2026 talimatı: Kullanıcının değiştirmediği önerilerle devam edilecek. **Uygulama geliştirmesine henüz başlanmayacak.** Bu kabul, şu anda servis kurma veya ücretli plan açma işlemi başlatmaz.
+**Durum:** Kullanıcı tarafından incelendi ve kabul edildi. 5 Kasım 2026 talimatı: Kullanıcının değiştirmediği önerilerle devam edilecek. **Kullanıcının sonraki 5 Kasım 2026 talimatıyla 2. adımdan uygulamaya başlandı.** Bu talimat ücretli plan açma işlemi başlatmaz.
 
 **Tarih:** 5 Kasım 2026, Europe/Istanbul.
 
@@ -69,7 +69,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K27 | Kamu sıralaması için Google hesabı ve seçilmiş takma ad gerekir. Eşit puana eşit sıra verilir; misafir sonuçları giriş sonrası bağlanabilir. |
 | K28 | Misafir giriş yaptığında hesabında aynı günün resmî turu zaten varsa hesapta mevcut tur korunur. İki turdan yüksek olanı seçme veya puan birleştirme yok. |
 | K29 | İçerik düzeltmesinde süre içinde kaydedilmiş gönderimler kronolojik değerlendirilir; düzeltilmiş kümeye göre ilk geçerli tarihsel cevap sayılır. |
-| K30 | Kullanıcının değiştirmediği plan önerileri kabul edildi; uygulamaya başlama talimatı henüz verilmedi. |
+| K30 | Kullanıcının değiştirmediği plan önerileri kabul edildi; sonraki 5 Kasım 2026 talimatıyla 2. adımdan uygulamaya başlandı. |
 | K31 | React + TypeScript + Vite, Hono/Cloudflare Workers ve Supabase PostgreSQL/Auth mimarisi kullanılacak. |
 | K32 | 3 kişilik kapalı beta Workers Free + Supabase Free ile; genel yayın Workers Paid + Supabase Pro’ya yükseltildikten sonra yapılacak. |
 | K33 | Her soruda beş kademeyi doldurmak zorunlu değil; birden çok 100 puanlık cevap olabilir ve her yayımlanan soruda en az bir 100 puanlık cevap bulunur. Sağ/sol yönü cevap sürümünde sabittir. |
@@ -616,13 +616,13 @@ Performans için başlangıç **hedefleri**, henüz ölçülmüş sonuçlar değ
 
 ## 16 Uygulama adımları ve commit sınırları
 
-Bu plan kabul edilmiştir; kullanıcının “uygulamaya başlama” kısıtı sürer. Uygulamaya geçme talimatı geldiğinde aşağıdaki küçük, çalışır dilimler sırayla ilerler. Her dilimde değişiklik, ilgili doğrulama ve GitHub commit/push birlikte tamamlanır. Kod için kısa ömürlü `codex/…` dalları kullanılabilir; commit içeriği tek amaca hizmet eder.
+Bu plan kabul edilmiştir; kullanıcı 5 Kasım 2026’da 2. adımdan uygulamaya başlama talimatı verdi. Aşağıdaki küçük, çalışır dilimler sırayla ilerler. Her dilimde değişiklik, ilgili doğrulama ve GitHub commit/push birlikte tamamlanır. Kod için kısa ömürlü `codex/…` dalları kullanılabilir; commit içeriği tek amaca hizmet eder.
 
 | Adım | Somut çıktı | Doğrulama / bitiş koşulu |
 | --- | --- | --- |
 | 0 — Bu plan | Kararlar, mimari, 35 kaynaklı soru | Tamamlandı; kaynaklı belgeler GitHub’da |
 | 1 — Kararları kapatma | Ö01–Ö08 kabul kaydı, kabul edilmiş mimari ADR | Plan incelemesiyle tamamlandı; hesap/alan adı bilgileri ileride dağıtımda sağlanacak |
-| 2 — İskelet ve yerel çalışma | React/TS/Vite, Hono Worker, Türkçe başlangıç ekranı, CI | Yerel tek komutla çalışma; build ve sağlık uç noktası |
+| 2 — İskelet ve yerel çalışma | React/TS/Vite, Hono Worker, Türkçe başlangıç ekranı, CI | Tamamlandı; tek komutla yerel çalışma, lint/tür/test/build ve sağlık uç noktası doğrulandı; ayrıntılar geliştirme devrinde |
 | 3 — Şema ve kaynaklı içerik | Migration, varlık/alias, sürümlü soru/cevap, inceleme içe aktarma | Tüm 35 sorunun önizlemesi; eksik puanlı içeriğin yayımlanamaması |
 | 4 — Tek soruluk uçtan uca tur | Misafir kimliği, sunucu zamanlayıcı, cevap RPC, basit sonuç | Yanlış→doğru, süre sonu, yenileme ve tekrar isteğinde tek sonuç |
 | 5 — Günlük beşli | İstanbul günü, yayın sürümü, beş soru, 500 puan toplam | Bir gün/oyuncu için tek resmî tur; gece yarısı ve iki sekme testleri |
@@ -658,7 +658,7 @@ Her kod adımının incelemesinde ilgili test sonucu ve geri alma etkisi yazıl�
 
 ## 18 İnceleme sonrası kabul edilen tercihler
 
-5 Kasım 2026’da kullanıcı planı incelediğini ve değiştirmediği maddelerde önerilen seçenekle devam edilmesini bildirdi. Dosyadaki iki kullanıcı değişikliği diğer varsayılanlara üstün gelir. Aşağıdaki kayıt yeni bir onay turu gerektirmez; uygulama başlangıcı için ayrıca talimat beklenecek.
+5 Kasım 2026’da kullanıcı planı incelediğini ve değiştirmediği maddelerde önerilen seçenekle devam edilmesini bildirdi. Dosyadaki iki kullanıcı değişikliği diğer varsayılanlara üstün gelir. Aşağıdaki kayıt yeni bir onay turu gerektirmez. Sonraki 5 Kasım 2026 talimatıyla 2. adımdan uygulamaya başlandı.
 
 | Kod | Konu | Son karar |
 | --- | --- | --- |
@@ -691,4 +691,4 @@ Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementa
 | Arama ilgisinin sınırları | [Google Trends verisi](https://support.google.com/trends/answer/4365533?hl=tr), [Trends API duyurusu](https://developers.google.com/search/blog/2025/07/trends-api) |
 | Kur | [e-Devlet döviz kurları](https://turkiye.gov.tr/doviz-kurlari), kontrol tarihi 5 Kasım 2026 |
 
-Bu dosya kabul edilmiş uygulama planıdır; uygulanmış sistem veya yük testi raporu değildir. Kullanıcı henüz uygulamaya başlanmamasını istemektedir. Kararların kabulü ile ölçüm, içerik puanlama ve sağlayıcı kurulumu birbirinden ayrıdır.
+Bu dosya kabul edilmiş uygulama planıdır; uygulanmış sistem veya yük testi raporu değildir. Kullanıcının 5 Kasım 2026 başlangıç talimatıyla 2. adım olan yerel iskelet tamamlandı; gerçekleşen doğrulamalar geliştirme devrinde kaydedilir. Kararların kabulü ile ölçüm, içerik puanlama ve sağlayıcı kurulumu birbirinden ayrıdır.
