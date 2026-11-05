@@ -1,0 +1,36 @@
+name: Doğrulama
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dogrulama-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kontrol:
+    name: Lint, türler, test ve derleme
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: npm sürümünü sabitle
+        run: npm install --global npm@11.19.0 --ignore-scripts
+      - name: Bağımlılıkları lockfile ile kur
+        run: npm ci
+      - name: Uygulamayı doğrula
+        run: npm run check
+      - name: Bağımlılıkları denetle
+        run: npm audit --audit-level=high
