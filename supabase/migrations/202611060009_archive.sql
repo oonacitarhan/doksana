@@ -186,4 +186,5 @@ $$;
 revoke all on all functions in schema doksana_game from public,anon,authenticated;
 revoke all on function public.doksana_open_practice(text,date,uuid),public.doksana_archive(text,date) from public,anon,authenticated;
 grant execute on function public.doksana_open_practice(text,date,uuid),public.doksana_archive(text,date) to service_role;
+notify pgrst, 'reload schema';
 commit;

@@ -1,6 +1,7 @@
 import { api } from './api'
 import game from './game'
 import auth from './auth'
+import archive from './archive'
 
 const app = api()
 
@@ -11,6 +12,7 @@ app.get('/api/health', (c) => {
 
 app.route('/api', auth)
 app.route('/api', game)
+app.route('/api', archive)
 
 app.notFound((c) => c.json({ error: 'Uç nokta bulunamadı.' }, 404))
 

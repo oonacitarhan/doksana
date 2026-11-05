@@ -1,19 +1,9 @@
 import { Hono } from 'hono'
-import { GameError, rpc, type GameEnv } from './http'
+import { GameError, rpc, input, type GameEnv } from './http'
 import { identity } from './session'
 import type { Context } from 'hono'
-import { isRecord, parseAnswerResult, parseGameState, parseToday, uuidPattern } from '../shared/game'
+import { parseAnswerResult, parseGameState, parseToday, uuidPattern } from '../shared/game'
 
-async function input(c: Context<GameEnv>, keys: string[]) {
-  const text = await c.req.text()
-  let value: unknown = {}
-  if (text) {
-    if (c.req.header('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') throw new GameError(400, 'JSON gönderimi gerekli.')
-    try { value = JSON.parse(text) } catch { throw new GameError(400, 'JSON okunamadı.') }
-  }
-  if (!isRecord(value) || Object.keys(value).some((key) => !keys.includes(key))) throw new GameError(400, 'Gönderim alanları geçersiz.')
-  return value
-}
 function roundId(c: Context<GameEnv>) {
   const id = c.req.param('id')
   if (!id || !uuidPattern.test(id)) throw new GameError(400, 'Tur kimliği geçersiz.')

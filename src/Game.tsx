@@ -21,7 +21,13 @@ async function request(path: string, body?: object) {
 }
 const currentQuestion = (state: GameState | null) => state?.questions.find((q) => q.status === 'ready' || q.status === 'active')
 type Connection = { available: false } | { available: true; state: GameState; elapsed: number }
-async function loadConnection(isAlive: () => boolean = () => true): Promise<Connection | null> {
+async function loadConnection(archiveRound: string | undefined, isAlive: () => boolean = () => true): Promise<Connection | null> {
+  if (archiveRound) {
+    const response = await request(`/api/turlar/${archiveRound}`)
+    const state = parseGameState(response.value)
+    if (state.mode !== 'practice') throw new Error('Arşiv turu bulunamadı.')
+    return { available: true, state, elapsed: response.elapsed }
+  }
   const config = parseToday((await request('/api/gun/bugun')).value)
   if (!isAlive()) return null
   if (!config.available) return { available: false }
@@ -29,7 +35,7 @@ async function loadConnection(isAlive: () => boolean = () => true): Promise<Conn
   return { available: true, state: parseGameState(response.value), elapsed: response.elapsed }
 }
 
-export default function Game() {
+export default function Game({ archiveRound }: { archiveRound?: string }) {
   const [available, setAvailable] = useState(false)
   const [state, setState] = useState<GameState | null>(null)
   const latest = useRef<GameState | null>(null)
@@ -49,7 +55,7 @@ export default function Game() {
   const current = currentQuestion(state)
   const view = penaltyView(state, { feedback, submitting: busy, uncertain })
   const hasState = state !== null
-  const dayEnded = !!state && Date.parse(state.server_now) >= Date.parse(state.closes_at)
+  const dayEnded = !!state?.closes_at && Date.parse(state.server_now) >= Date.parse(state.closes_at)
 
   const apply = useCallback((next: GameState, elapsed: number) => {
     if (latest.current && (latest.current.play_date > next.play_date || (latest.current.id === next.id
@@ -58,8 +64,9 @@ export default function Game() {
     const question = currentQuestion(next)
     const changed = currentQuestion(latest.current)?.position !== question?.position || latest.current?.id !== next.id
     latest.current = next
+    const deadline = question?.deadline ?? next.closes_at
     timing.current = {
-      remaining: Math.max(0, Date.parse(question?.deadline ?? next.closes_at) - Date.parse(next.server_now) - elapsed),
+      remaining: deadline ? Math.max(0, Date.parse(deadline) - Date.parse(next.server_now) - elapsed) : 0,
       received: performance.now(),
     }
     setState(next)
@@ -87,15 +94,15 @@ export default function Game() {
   }, [])
   const reconnect = () => {
     setBusy(true)
-    void loadConnection().then(receiveConnection).catch(connectionError)
+    void loadConnection(archiveRound).then(receiveConnection).catch(connectionError)
   }
   useEffect(() => {
     let alive = true
-    loadConnection(() => alive).then((connection) => {
+    loadConnection(archiveRound, () => alive).then((connection) => {
       if (alive) receiveConnection(connection)
     }).catch((error: unknown) => { if (alive) connectionError(error) })
     return () => { alive = false }
-  }, [receiveConnection, connectionError])
+  }, [receiveConnection, connectionError, archiveRound])
 
   const refresh = useCallback(async () => {
     if (!latest.current) return
@@ -209,9 +216,9 @@ export default function Game() {
   </div>
 
   return <section className="game-panel" data-motion={motion} aria-labelledby="game-title">
-    <span className="badge">{state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
-    <h2 id="game-title">{state?.status === 'completed' ? 'Bugünün sonucu' : `Soru ${current?.position ?? 1} / 5`}</h2>
-    <p className="game-description">{state?.is_demo ? 'Örnek kadrolarla yerel deneme. Kamu sıralamasına yazılmaz.'
+    <span className="badge">{archiveRound ? (state?.is_demo ? 'SENTETİK ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
+    <h2 id="game-title">{state?.status === 'completed' ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${current?.position ?? 1} / 5`}</h2>
+    <p className="game-description">{archiveRound ? 'Bu deneme resmî puanını değiştirmez. Her soruyu sen başlatırsın.' : state?.is_demo ? 'Örnek kadrolarla yerel deneme. Kamu sıralamasına yazılmaz.'
       : 'Her gün tek resmî tur. Her soruyu sen başlatırsın.'}</p>
     {state && <>
       <p className="game-date">{new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long' }).format(new Date(state.opens_at))} · İstanbul günü</p>
@@ -258,7 +265,7 @@ export default function Game() {
         {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
       </li>)}</ul>
       <p>Tur tamamlandı. Sayfayı yenilemek sonucu veya süreleri değiştirmez.</p>
-      {dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
+      {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
         : <p>Yeni oyun İstanbul saatiyle 00.00’da.</p>}
     </>}
     </div>

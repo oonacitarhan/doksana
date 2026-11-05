@@ -36,12 +36,15 @@ it('aynı açma isteği tek antrenmandır; yeni istek ayrı tur, yenileme aynı 
   const request = crypto.randomUUID()
   const replies = await Promise.all([0,1].map(n => db.sqlAsync(`select public.doksana_open_practice('${owner}','${yesterday}','${request}');`, `practice_${n}`)))
   const round = JSON.parse(replies[0]); expect(JSON.parse(replies[1]).id).toBe(round.id)
-  expect(round.mode).toBe('practice'); expect(round.closes_at).toBeNull()
+  expect(round.mode).toBe('practice'); expect(round.closes_at).toBeNull(); expect(round.play_date).toBe(yesterday)
   expect(round.questions.every((q: {prompt:unknown}) => q.prompt === null)).toBe(true)
   const started = JSON.parse(db.sql(`select public.doksana_start_round('${owner}','${round.id}',1);`))
   expect(Date.parse(started.questions[0].deadline)-Date.parse(started.questions[0].started_at)).toBe(30000)
   expect(open(request).questions[0].deadline).toBe(started.questions[0].deadline)
   expect(open().id).not.toBe(round.id)
+  expect(()=>db.sql(`insert into doksana_game.official_results values('${round.id}',0,clock_timestamp());`)).toThrow(/Sonuç türü/)
+  const other = JSON.parse(db.sql("select public.doksana_link_account('a0000000-0000-4000-8000-000000000002',null,null);")).owner_hash
+  expect(()=>get(round.id,other)).toThrow(/Tur bulunamadı/)
   expect(() => get(round.id, 'b'.repeat(64))).toThrow(/Tur bulunamadı/)
 })
 it('tarihsel beşliyi yeniden oynar; son/en iyi özet ayrı, resmî sonuç değişmez', () => {
@@ -55,6 +58,8 @@ it('tarihsel beşliyi yeniden oynar; son/en iyi özet ayrı, resmî sonuç deği
   expect(db.sql('select count(*) from doksana_game.official_results;')).toBe('1')
   expect(db.sql('select count(*) from doksana_game.practice_results;')).toBe('2')
   get(practice.id); expect(list().days[0].last_practice.total_points).toBe(420)
+  db.sql("delete from doksana_game.rounds where mode='practice';")
+  expect(list().days[0]).toMatchObject({best_practice:{total_points:500},last_practice:{total_points:420}})
 })
 it('süresi dolmuş soruya gol yazmaz; sonraki soru oyuncuyu bekler', () => {
   const round = open()
