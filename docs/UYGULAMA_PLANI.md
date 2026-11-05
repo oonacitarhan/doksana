@@ -66,6 +66,9 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K24 | Resmî tur İstanbul saatiyle 00.00’da kapanır. Bitmeyen sorular 0 puan olur; ek tamamlama penceresi yok. |
 | K25 | Her yeni soruyu oyuncu başlatır; sorular arasında bekleyebilir. Günlük kapanış sınırı yine geçerlidir. |
 | K26 | Yayımlanmış soruda içerik hatası bulunursa kayıtlı cevaplar düzeltilmiş cevap kümesine göre herkes için yeniden puanlanır. |
+| K27 | Kamu sıralaması için Google hesabı ve seçilmiş takma ad gerekir. Eşit puana eşit sıra verilir; misafir sonuçları giriş sonrası bağlanabilir. |
+| K28 | Misafir giriş yaptığında hesabında aynı günün resmî turu zaten varsa hesapta mevcut tur korunur. İki turdan yüksek olanı seçme veya puan birleştirme yok. |
+| K29 | İçerik düzeltmesinde süre içinde kaydedilmiş gönderimler kronolojik değerlendirilir; düzeltilmiş kümeye göre ilk geçerli tarihsel cevap sayılır. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -88,7 +91,7 @@ Bir ziyaretçi giriş yapmadan bugünün oyununu açabilmeli, beş soruyu tamaml
 | Sonuç | Beş nihai sonuçtan hesaplanan toplam, tek tek soruların toplamıyla aynıdır. |
 | Senkronizasyon | İki cihaz aynı aktif soruyu ve kalan son zamanı görür; eşzamanlı gönderimler iki kez puan yazamaz. |
 | Arşiv | Hesap gerekir; yeni antrenman turları günlük resmî kaydı değiştirmez. |
-| Sıralama | Yalnız uygun resmî turdan beslenir; arşiv tekrarları ayrı kalır. Kimlik ve eşitlik tercihi Ö03’te öneriliyor. |
+| Sıralama | Yalnız uygun resmî turdan beslenir; Google hesabı ve takma ad gerekir, eşit puana eşit sıra verilir. Arşiv tekrarları ayrı kalır. |
 | Yönetim | Kanıtı, tüm cevapları, takma yazımları ve puanları tamamlanmamış soru yayımlanamaz. |
 | Dağıtım | Geri alınabilir uygulama sürümü, sürümlü veri değişiklikleri ve çalışan yedek geri yükleme prosedürü bulunur. |
 
@@ -442,11 +445,11 @@ Misafir, tahmin edilemeyen opak bir sunucu kimliğiyle ilişkilendirilecek. Veri
 
 Misafir kimliğini Supabase anonim hesabı açarak üretmek zorunlu değil. Ayrı oyun oyuncusu kaydı, her misafiri auth kullanıcısı olarak saymadan süre/puan denetimi sağlayabilir.
 
-**Sınır:** Giriş yapmadan oynayan kişinin çerez silmesini veya başka tarayıcı açmasını “aynı gerçek kişi” olarak kesin tespit etmek mümkün değildir. İlk sürümde tek resmî tur kuralı misafir tarayıcı kimliği ve girişli hesap düzeyinde korunabilir. İstilacı cihaz parmak izi toplamak yerine kamuya açık sıralama uygunluğunu hesapla sınırlamak Ö03’te öneriliyor.
+**Sınır:** Giriş yapmadan oynayan kişinin çerez silmesini veya başka tarayıcı açmasını “aynı gerçek kişi” olarak kesin tespit etmek mümkün değildir. İlk sürümde tek resmî tur kuralı misafir tarayıcı kimliği ve girişli hesap düzeyinde korunabilir. K27 doğrultusunda kamu sıralaması Google hesabı ve takma ad gerektirir; bu da aynı kişinin birden çok Google hesabını kesin engelleyen bir gerçek kişi doğrulaması değildir.
 
 ### Misafirden hesaba geçiş
 
-Google girişi sonrasında mevcut misafir turunun hesaba bağlanması atomik yapılacak. Hesabın o gün zaten resmî turu varsa ikinci resmî sonuç yaratılamaz. Hangi kaydın korunacağı açık bir çatışma kuralı gerektirir; Ö07’de öneri yer alır. Sahibi bilinmeyen bir turu yalnız kimliği tahmin ederek sahiplenmek mümkün olmayacak.
+Google girişi sonrasında mevcut misafir turunun hesaba bağlanması atomik yapılacak. K28 uyarınca hesabın o gün zaten resmî turu varsa hesaptaki mevcut tur korunur; misafir puanıyla değiştirilmez veya birleştirilmez. Hesapta resmî tur yoksa misafir turu bağlanabilir. Sahibi bilinmeyen bir turu yalnız kimliği tahmin ederek sahiplenmek mümkün olmayacak.
 
 ### Cihazlar arası devam
 
@@ -468,7 +471,7 @@ Oyuncu her soruyu kendi başlatır. Başlamış sorunun etkin son zamanı `min(s
 
 K26 doğrultusunda düzeltme, yeni bir kanıtlı cevap kümesi revizyonu ve gerekçesiyle açılır. Önceki soru/puan sürümü ve özgün sonuç korunur. Etkilenen resmî turlar için yeni sonuç revizyonu hesaplanır; toplamlar ve günlük sıralama aynı düzeltme sürümüne geçirilir. Kullanıcı düzeltme bildirimini ve güncel puanını görür. Daha önce paylaşılmış indirilen görseller kendiliğinden değişmez; sonuç sayfası güncel revizyonu gösterir.
 
-Bu iş için kabul edilmeyen cevapların da sunucu alım zamanı ve normalize edilmiş girdi anahtarı gerekir. Bunlar genel uygulama loglarına yazılmaz; erişimi sınırlı oyun gönderim kayıtlarında saklanır. Hatalı kabul edilmiş bir cevap çıkarılıyorsa veya eksik bir doğru cevap ekleniyorsa, **hangi tarihsel gönderimin sonuç sayılacağı** Ö06’da ayrıntı kararıdır. Yeni deneme hakkı verilmeyecek; yalnız zamanında kaydedilmiş gönderimler değerlendirilir. Oyuncunun hiç göndermediği alternatif cevabı sonradan yeniden kurmak mümkün değildir. Sonradan değişen editör popülerlik kanaati bu istisnayı tetiklemez.
+Bu iş için kabul edilmeyen cevapların da sunucu alım zamanı ve normalize edilmiş girdi anahtarı gerekir. Bunlar genel uygulama loglarına yazılmaz; erişimi sınırlı oyun gönderim kayıtlarında saklanır. K29 uyarınca süre içinde kaydedilmiş gönderimler kronolojik değerlendirilir ve düzeltilmiş kümeye göre ilk geçerli cevap sayılır; geçerli gönderim yoksa sonuç 0’dır. Yeni deneme hakkı verilmeyecek. Oyuncunun hiç göndermediği alternatif cevabı sonradan yeniden kurmak mümkün değildir. Sonradan değişen editör popülerlik kanaati bu istisnayı tetiklemez.
 
 Yeniden hesaplama iki kez çalıştırıldığında ikinci puan artışı üretmeyecek. Önce kontrol raporu çıkarılır; küçük başlangıç hacminde tek transaction ile, büyüdüğünde sürümlü hazırlama ve tek yayın geçişiyle liste tutarlılığı korunabilir. Hesap silinmiş veya saklama süresi dolmuşsa yeniden hesaplanabilecek verinin sınırı kullanıcıya açıklanır; saklama penceresi Ö08’e bağlıdır.
 
@@ -480,7 +483,7 @@ Sınırsız tekrar, sonsuz veri saklama zorunluluğu değildir. Kullanıcıya g�
 
 ### Sıralama ve karşılaştırma
 
-Öneri: Google ile giriş yapmış ve kamuya açık takma adı olan hesaplar sıralamaya girsin; misafir kendi sonucunu görsün ve giriş yaparak tek resmî turunu bağlayabilsin. Aynı puana aynı sıra verilsin; hız veya gizli saat avantajı eşitliği bozmasın. Bunlar Ö03’te incelemeye sunulan ürün tercihleridir.
+K27 uyarınca Google ile giriş yapmış ve kamuya açık takma adı olan hesaplar sıralamaya girer; misafir kendi sonucunu görür ve giriş yaparak K28 sınırları içinde resmî turunu bağlayabilir. Aynı puana aynı sıra verilir; hız veya gizli saat avantajı eşitliği bozmaz.
 
 Sunucu sıralamaya istemcinin gönderdiği toplamı eklemez. Tamamlanmış resmî turun beş sonucundan hesaplar. Günlük toplamlar 0–500 arasında 20’nin katları olduğundan yalnız 26 olası toplam vardır. Bu, puan dağılımını küçük bir günlük sayaç tablosuyla saklamayı mümkün kılar; büyük veri taraması yapmadan basit yüzdelik karşılaştırmalar üretilebilir.
 
@@ -654,11 +657,11 @@ Aşağıdaki tabloda açık öneriler ile son yanıtlarla kapanmış konular ayr
 | --- | --- | --- |
 | Ö01 | Teknoloji, ücretli plan ve DB bölgesi | React/Vite + Hono/Workers Paid + Supabase Pro; Türkiye’den gecikmesi ölçülecek Avrupa DB bölgesi. Satın alma toplamı 2.000 TL’yi aşarsa önce daha ucuz planı yeniden değerlendirelim. |
 | Ö02 | Küçük cevap havuzu ve kademe yerleşimi | Her soruda beş kademeyi zorla doldurmayalım; birden çok cevap 100 olabilir. Sağ/sol yönü aynı cevap sürümünde sabit olsun. Vuruş etiketleri bölüm 3 ile aynı olsun: Ortaya / Açığa / Köşeye / Direk dibine / Doksana. Günlük 500 puanın erişilebilir olması için her yayımlanmış soruda en az bir 100 puanlık cevap bulunması öneriliyor. |
-| Ö03 | Kamu sıralaması ve eşitlik | Google hesabı + seçilmiş kamu takma adı şartı; misafir sonucu giriş sonrası bağlanabilsin. Eşit puana eşit sıra; hızla eşitlik bozma olmasın. İlk görünüm üst 50 + kendi sıran. |
+| Ö03 | Kamu sıralaması ve eşitlik | **Ana kurallar kabul edildi: K27.** Google hesabı + takma ad; eşit puana eşit sıra; misafir giriş sonrası bağlanabilir. Listenin ilk görünümünde üst 50 + kendi sıran gösterilmesi teknik/arayüz önerisi olarak duruyor. |
 | Ö04 | Gece yarısı ve sorular arası bekleme | **Karara bağlandı: K24/K25.** 00.00 kapanış, bitmeyene 0; her yeni soruyu oyuncu başlatır. Ek pencere yok. |
 | Ö05 | Ağ gecikmesi sınırı | En anlaşılır seçenek: cevap, DB’de otorite kabul edilen sunucu alım zamanına kadar ulaşmalı; istemci saatine güvenilmez. Ek tolerans istenirse herkese aynı sabit pencere tanımlanmalı ve gerçek sürenin 30 saniyeden uzadığı açık olmalı. Tolerans ve alım noktası prototip sonrası kesinleştirilsin. |
-| Ö06 | Hatalı yayımlanmış soru | **Ana karar kabul edildi: K26, herkes için yeniden puanlama.** Ayrıntı önerisi: her soruda zamanında kaydedilmiş gönderimleri kronolojik değerlendirip düzeltilmiş kümeye göre ilk geçerli cevabı saymak. Yeni cevap eklenirse kademesi aynı düzeltme sürümünde gerekçeyle sabitlensin. Bu tarihsel gönderim seçimi henüz kabul edilmedi. |
-| Ö07 | Misafir ve hesapta aynı gün iki tur | Öneri: hesabın mevcut resmî turunu korumak; misafir turunu resmî puanla birleştirmemek. İki turdan yüksek olanı seçmek ek hak yaratır. Hesapta tur yoksa misafir turu atomik bağlansın. |
+| Ö06 | Hatalı yayımlanmış soru | **Karara bağlandı: K26/K29.** Herkes için yeniden hesaplama ve zamanında gönderilmiş ilk geçerli tarihsel cevabı sayma. Yeni eklenen cevabın kademesinin aynı düzeltme sürümünde gerekçeyle sabitlenmesi uygulama önerisidir. Saklama penceresi Ö08’de açık. |
+| Ö07 | Misafir ve hesapta aynı gün iki tur | **Karara bağlandı: K28.** Hesaptaki mevcut resmî tur korunur. Misafir turu puan birleştirmez veya hesabın sonucunun yerini almaz. Hesapta tur yoksa atomik bağlanır. |
 | Ö08 | Saklama ve silme | Öneri: resmî sonuçları hesap ömrünce; arşiv tekrarlarında en iyi/son özetleri hesap ömrünce; normalize cevap gönderimlerini düzeltme için 30 gün, operasyon loglarını 14 gün tutmak. Ham istek gövdelerini loglamamak. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; sınırsız tarihsel düzeltme istenirse bu süre uzatılmalı. Silme ve yedek penceresi açıklansın. |
 
 Alan adı, kullanılacak Google/Cloudflare/Supabase hesaplarının sahipliği, yönetici olacak hesaplar ve veri sorumlusu/iletişim bilgileri dağıtım için ayrıca gerekecek. Plan bunların var olduğunu varsaymıyor. İlk sürüm ödeme/reklam içermediğinden henüz ödeme sağlayıcısı seçilmiyor; ileride erişim hakkı tablosu ve sağlayıcıdan bağımsız ödeme olayları eklenebilir. Bugünden tahsilat veya reklam SDK’sı kurulmayacak.
