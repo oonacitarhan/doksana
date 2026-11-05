@@ -1,0 +1,115 @@
+import { beforeAll, afterAll, beforeEach, it, expect } from 'vitest'
+import { createLocalGame } from '../../scripts/local-game'
+import { authProvider } from '../helpers/auth-provider'
+import app from '../../worker/index'
+import { randomToken, tokenHash } from '../../worker/credentials'
+
+let game: Awaited<ReturnType<typeof createLocalGame>>
+let provider: Awaited<ReturnType<typeof authProvider>>
+const user = 'a0000000-0000-4000-8000-000000000001'
+const origin = 'http://127.0.0.1:5173'
+let env: { DATABASE_RPC_URL: string; DATABASE_SERVICE_KEY: string; LOCAL_PROTOTYPE: string; SUPABASE_URL: string; AUTH_PUBLISHABLE_KEY: string; APP_ORIGIN: string; SESSION_ENCRYPTION_KEY: string }
+beforeAll(async () => {
+  game = await createLocalGame(); provider = await authProvider()
+  env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true', SUPABASE_URL: provider.url, AUTH_PUBLISHABLE_KEY: 'test-publishable', APP_ORIGIN: origin, SESSION_ENCRYPTION_KEY: randomToken() }
+})
+afterAll(async () => { game?.close(); await provider?.close() })
+beforeEach(() => { game.db.sql('truncate doksana_game.guests cascade; truncate doksana_auth.oauth_attempts;'); provider.unavailable(false); provider.google(true) })
+function device() {
+  const cookies = new Map<string, string>()
+  return {
+    cookies,
+    async request(path: string, method = 'GET', body?: string, headers: Record<string, string> = {}) {
+      const res = await app.request(`${origin}${path}`, { method, headers: { Origin: origin, Cookie: Array.from(cookies, ([k, v]) => `${k}=${v}`).join('; '), ...(body ? { 'Content-Type': 'application/json' } : {}), ...headers }, body }, env)
+      for (const cookie of res.headers.getSetCookie()) { const [pair] = cookie.split(';'); const [key, value] = pair.split('='); if (value) cookies.set(key, value); else cookies.delete(key) }
+      return res
+    },
+  }
+}
+async function begin(d: ReturnType<typeof device>) {
+  const response = await d.request('/api/auth/google', 'POST', 'returnTo=%2F', { 'Content-Type': 'application/x-www-form-urlencoded' })
+  expect(response.status).toBe(303)
+  return new URL(response.headers.get('location')!)
+}
+async function callback(d: ReturnType<typeof device>, authorize: URL, account = user) {
+  const url = new URL(authorize.searchParams.get('redirect_to')!); url.searchParams.set('code', provider.code(authorize, account))
+  return d.request(url.pathname + url.search)
+}
+async function login(d: ReturnType<typeof device>) { const response = await callback(d, await begin(d)); expect(response.headers.get('location')).toContain('giris=basarili'); return response }
+async function open(d: ReturnType<typeof device>) { const response = await d.request('/api/turlar', 'POST'); expect(response.status).toBe(200); return response.json() }
+
+it('iki cihaz aynı Google hesabıyla aynı turu ve süreyi sürdürür; eski misafir erişemez', async () => {
+  const a = device(); const b = device(); const guest = device()
+  const round = await open(a); guest.cookies.set('doksana_guest', a.cookies.get('doksana_guest')!)
+  const started = await (await a.request(`/api/turlar/${round.id}/sorular/1/baslat`, 'POST')).json()
+  const response = await login(a); await login(b)
+  expect(response.headers.getSetCookie().join(' ')).toContain('HttpOnly')
+  expect(response.headers.getSetCookie().join(' ')).toContain('SameSite=Lax')
+  const resumed = await open(b)
+  expect(resumed.id).toBe(round.id); expect(resumed.questions[0].deadline).toBe(started.questions[0].deadline)
+  expect((await guest.request(`/api/turlar/${round.id}`)).status).toBe(403)
+  const account = await (await a.request('/api/hesap')).json()
+  expect(account).toEqual({ signedIn: true, googleAvailable: true, provider: 'google' })
+  expect(game.db.sql('select token_cipher from doksana_auth.sessions;')).not.toContain('NEVER-STORE-GOOGLE-TOKEN')
+  expect(JSON.stringify(account)).not.toMatch(/access|refresh|owner_hash|user_id|email/)
+})
+it('hesapta tur varsa daha yüksek misafir sonucuna rağmen hesap turu kalır', async () => {
+  const a = device(); await login(a); const original = await open(a)
+  await a.request(`/api/turlar/${original.id}/sorular/1/baslat`, 'POST')
+  await a.request(`/api/turlar/${original.id}/cevaplar`, 'POST', JSON.stringify({ position: 1, answer: 'Hakan Şükür', requestId: crypto.randomUUID() }))
+  const guest = device(); const other = await open(guest)
+  await guest.request(`/api/turlar/${other.id}/sorular/1/baslat`, 'POST')
+  await guest.request(`/api/turlar/${other.id}/cevaplar`, 'POST', JSON.stringify({ position: 1, answer: 'Arda Güler', requestId: crypto.randomUUID() }))
+  const response = await login(guest)
+  expect(response.headers.get('location')).toContain('tur=hesap_korundu')
+  expect((await open(guest)).id).toBe(original.id)
+})
+it('state başka tarayıcıda ve tekrar kullanılamaz; CSRF ve harici dönüş yolu reddedilir', async () => {
+  const a = device(); const b = device(); const url = await begin(a)
+  expect((await callback(b, url)).headers.get('location')).toBe('/hesap?giris=basarisiz')
+  const code = provider.code(url, user); const cb = new URL(url.searchParams.get('redirect_to')!); cb.searchParams.set('code', code)
+  expect((await a.request(cb.pathname + cb.search)).headers.get('location')).toContain('giris=basarili')
+  expect((await a.request(cb.pathname + cb.search)).headers.get('location')).toBe('/hesap?giris=basarisiz')
+  expect((await a.request('/api/auth/google', 'POST', 'returnTo=%2F', { Origin: 'https://evil.example', 'Content-Type': 'application/x-www-form-urlencoded' })).status).toBe(403)
+  expect((await a.request('/api/auth/google', 'POST', 'returnTo=https%3A%2F%2Fevil.example', { 'Content-Type': 'application/x-www-form-urlencoded' })).status).toBe(400)
+})
+it('Google dışı kimlikle oturum açmaz; sağlayıcı hatasını veya kodu arayüze yansıtmaz', async () => {
+  const a = device(); provider.google(false)
+  const result = await callback(a, await begin(a))
+  expect(result.headers.get('location')).toBe('/hesap?giris=basarisiz')
+  expect(a.cookies.has('doksana_session')).toBe(false)
+  expect(game.db.sql('select count(*) from doksana_auth.sessions;')).toBe('0')
+})
+it('eşzamanlı istekler tokenı bir kez yeniler; ağ hatası misafire geçirmez; çıkış diğer cihazı bırakır', async () => {
+  const a = device(); const b = device(); await login(a); await login(b)
+  const hash = await tokenHash(a.cookies.get('doksana_session')!)
+  game.db.sql(`update doksana_auth.sessions set access_expires_at = clock_timestamp() where session_hash = '${hash}';`)
+  const initial = provider.rotations
+  const results = await Promise.all([a.request('/api/hesap'), a.request('/api/hesap')])
+  expect(results.map((r) => r.status)).toEqual([200, 200]); expect(provider.rotations - initial).toBe(1)
+  provider.unavailable(true)
+  expect((await a.request('/api/turlar', 'POST')).status).toBe(503)
+  expect(game.db.sql('select count(*) from doksana_auth.sessions;')).toBe('2')
+  provider.unavailable(false)
+  const old = a.cookies.get('doksana_session')!
+  expect((await a.request('/api/auth/cikis', 'POST')).status).toBe(303)
+  const revoked = device(); revoked.cookies.set('doksana_session', old)
+  expect((await revoked.request('/api/turlar', 'POST')).status).toBe(401)
+  expect((await b.request('/api/hesap')).status).toBe(200)
+  expect(game.db.sql('select count(*) from doksana_auth.sessions;')).toBe('1')
+})
+it('30 günlük oturum sona erince misafir turu oluşturmaz; yenileme kesintisi kaydı silmez', async () => {
+  const a = device(); await login(a)
+  const hash = await tokenHash(a.cookies.get('doksana_session')!)
+  game.db.sql(`update doksana_auth.sessions set access_expires_at = clock_timestamp() where session_hash = '${hash}';`)
+  provider.unavailable(true)
+  expect((await a.request('/api/hesap')).status).toBe(503)
+  expect(game.db.sql('select refresh_lease is null from doksana_auth.sessions;')).toBe('t')
+  provider.unavailable(false)
+  expect((await a.request('/api/hesap')).status).toBe(200)
+  const players = game.db.sql('select count(*) from doksana_game.guests;')
+  game.db.sql(`update doksana_auth.sessions set expires_at = clock_timestamp() - interval '1 second' where session_hash = '${hash}';`)
+  expect((await a.request('/api/turlar', 'POST')).status).toBe(401)
+  expect(a.cookies.has('doksana_guest')).toBe(false)
+  expect(game.db.sql('select count(*) from doksana_game.guests;')).toBe(players)
+})

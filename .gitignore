@@ -24,6 +24,7 @@ __pycache__/
 # Workers yerel durumu ve gizli ortam değerleri
 .wrangler/
 .dev.vars*
+!.dev.vars.example
 *.tsbuildinfo
 *.log
 .local/

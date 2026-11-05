@@ -1,14 +1,14 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–6. adımları tamamlandı; sırada Google ve senkronizasyon var.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–7. adımları tamamlandı; sıradaki adım arşiv. 7. adımın PR incelemesi/merge işlemi kullanıcıya bırakılır.
 
 ## Mevcut durum
 
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
-- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. 6. adımda özgün SVG/CSS penaltı sahnesi, beş görsel hedef, sonuç haritası, mobil form ve azaltılmış hareket eklendi. Sağlayıcı hesabı/projesi açılmadı; ücretli plan etkinleştirilmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adımın çalışma dalı `codex/penalti-deneyimi`.
+- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. 6. adımda özgün SVG/CSS penaltı sahnesi, beş görsel hedef, sonuç haritası, mobil form ve azaltılmış hareket eklendi. 7. adımda kullanıcı Supabase projesi ve Google istemcisi hazırladı; gerçek Auth yerel sentetik oyunla doğrulandı. Hosted oyun migration/dağıtımı yapılmadı; ajan ücretli plan etkinleştirmedi. Ek beceriler kurulmadı.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adımın çalışma dalı `codex/google-senkronizasyon`; [PR #6](https://github.com/oonacitarhan/doksana/pull/6) incelemeye açıktır.
 
 ## Okuma sırası
 
@@ -81,9 +81,19 @@
 - Doğrulama: 21 hızlı test (8 penaltı modeli/sahne testi), lint/tür/build. Eski revizyon koşulu geçici kaldırıldığında test başarısız oldu ve kod geri yüklendi. API/SQL değişmedi; mevcut 48 DB/HTTP/migration testi CI'da korunur.
 - Gerçek tarayıcıda yanlış/belirsiz/Enter, 20/40/100 puanlık goller, sabit sol/sağ hedef, süre sonunda 0 ve 260 puanlık maç sonu haritası görüldü. Manuel azaltılmış harekette animasyon `none`, hedef aynıydı. 360×800 ve 360×480 görünümünde yatay taşma yok; sayaç/alan/düğme görünür, konsol temizdi. Gerçek iOS/Android klavye ve fiziksel IME cihaz testi henüz yapılmadı; beta öncesi gereklidir. [Rehber](PENALTI_DENEYIMI.md).
 
+## Tamamlanan 7. adım: Google ve senkronizasyon
+
+- Google PKCE, sabit callback/iki dönüş yolu, tek kullanımlı state/tarayıcı ispatı; Auth `/user` ile Google UUID doğrulaması. Tarayıcı token yerine Secure/HttpOnly opak oturum çerezi taşır; Supabase tokenları DB'de AES-256-GCM şifrelidir. E-posta veya Google servis tokenı uygulama tablolarına kopyalanmaz.
+- Hesap oyuncusunun sahip özeti backend'de kalır. Misafir bağlama atomiktir; tur/soru/gönderim/son zaman korunur. Aynı günün hesap turu varsa daha yüksek misafir sonucu dahil hesap kaydı değiştirilmez/birleşmez. İki cihazın eşzamanlı ilk girişinde tek hesap turu kalır.
+- DB'de süreli cihaz oturumu, yenileme lease/sürümü, giriş hız sınırı ve sınırlı temizlik var. Hesap oturumu bozulduğunda yeni misafire sessiz geçiş yoktur. Çıkış yalnız cihazı iptal eder. Hesap sayfasında girişin süreyi durdurmadığı ve hesap turunun üstünlüğü anlatılır.
+- Doğrulama: 65 gerçek PostgreSQL/PostgREST/HTTP/migration testi, 29 hızlı test, lint/tür/build. Google dışı kimlik mutasyonu testi başarısız kıldı ve geri yüklendi; eksik lease/sürüm reddi, replay/CSRF, dış dönüş, eşzamanlı yenileme, sağlayıcı kesintisi ve cihaz çıkışı sınandı.
+- Kullanıcı ilk gerçek Google izin ekranını tamamladı. Gerçek Supabase Auth callback, oturum yenilemesi, çıkış/yeniden giriş tarayıcıda geçti; başlamış sorunun 30 saniyelik DB penceresi uzamadı. Dar hesap görünümünde yatay taşma yoktu. İki bağımsız cihaz senaryosu kontrollü HTTP sağlayıcısıyla test edildi; iki fiziksel cihazdaki gerçek giriş ve üretim hostu hâlâ beta öncesi doğrulanmalı.
+- `.dev.vars` kullanıcı tarafından yerelde dolduruldu; içerik/anahtarları Git'e veya chate taşıma. Yeni chat dosyanın varlığını/biçimini değerleri göstermeden kontrol etmeli. `dev:game` yalnız Auth ayarlarını alır, DB'sini kendisi oluşturur; hosted oyun şeması uygulanmadı. [Rehber](GOOGLE_VE_SENKRONIZASYON.md), [ADR 0003](decisions/0003-google-ve-sunucu-oturumlari.md).
+- Düzenli Auth temizliği, logların 14 günlük ayarı, anahtar değişimi/hesap silme yaşam döngüsü ve hosted migration/dağıtım 11–13. aşamalarda tamamlanmalıdır. Geri alma kod commit'lerini geri almakla mümkündür; gerçek Auth kullanıcısını veya gelecekte kalıcı DB'yi otomatik silme.
+
 ## Sıradaki uygulama işi
 
-Planın **0–6. adımları tamamlandı**. Kullanıcının devam talimatıyla **7. adım: Google ve senkronizasyon** uygulanacak: OAuth, sunucu çerezleri, misafir turunu hesaba bağlama ve hesap sayfası. İki cihazda aynı soru/son zaman korunmalı, başka oyuncunun turuna erişilememeli. Hesapta aynı günün resmî turu varsa misafir sonucu değiştiremez/birleşemez. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. Sağlayıcı hesabı, OAuth istemcisi veya gizli değerler mevcut sayılmaz; bağlantı gerektirmeyen yetkili işi sürdür.
+Planın **0–7. adımları tamamlandı**. **8. adım: Arşiv** sırada: hesapla erişim, sınırsız ve resmî puandan ayrı antrenman turları; gelecek günler kapalı olmalı. Kullanıcı mevcut PR'ı merge edip devam talimatı verdiğinde başla. Önce Git durumunu ve güncel talimatları kontrol et; mevcut kullanıcı değişikliklerini koru. Supabase/Google Auth yerelde doğrulandı; Cloudflare dağıtımı, hosted oyun şeması ve üretim ayarları hazır sayılmaz.
 
 Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
@@ -91,10 +101,10 @@ Her tamamlanan mantıksal adımda uygun doğrulama, odaklı commit ve push yapı
 
 ## Daha sonra doğrulanacak ayrıntılar
 
-Google/Cloudflare/Supabase hesap sahipliği, yönetici hesapları, alan adı ve veri sorumlusu/iletişim bilgileri dağıtım adımında gerekir. Bunlar şu anda mevcut sayılmaz. DB’nin Avrupa bölgesi, ağ gecikmesi, paket sürümleri, rate limit eşikleri ve gerçek fatura dağıtım/prototip adımında doğrulanır. Ölçülmüş performans veya kesin kart tahsilatı iddiası yoktur.
+Kullanıcı Supabase projesi ve Google istemcisini hazırladı; gerçek Auth yerelde sınandı. Cloudflare hesap/dağıtım yetkisi, yönetici hesapları, alan adı, veri sorumlusu/iletişim bilgileri ve üretim sağlayıcı ayarları dağıtım adımında doğrulanmalıdır. DB’nin Avrupa bölgesi, ağ gecikmesi, paket sürümleri, rate limit eşikleri ve gerçek fatura dağıtım/prototip adımında doğrulanır. Ölçülmüş performans veya kesin kart tahsilatı iddiası yoktur.
 
 Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 kaynak; puan/nadirlik alanları editör ataması yapılmadığından boştur. Planın kabulü cevaplara puan atanmış veya soru sürümleri yayımlanmış olduğu anlamına gelmez.
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 6. adımı tamamlandı; 7. adım olan Google ve senkronizasyondan küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 7. adımı tamamlandı; PR merge edildiyse 8. adım olan arşivden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.

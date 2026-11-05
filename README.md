@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 6. adımı tamamlandı: penaltı deneyimi hazır.** Sunucu sonucunu izleyen SVG/CSS sahnesi, beş gol bölgesi, maç sonu haritası, mobil cevap alanı ve azaltılmış hareket seçimi eklendi. İstanbul gününe bağlı sabit beş soru, misafir başına tek resmî tur, soru başına sunucu denetimli 30 saniye ve 500 puanlık toplam gerçek PostgreSQL/PostgREST bağlantısıyla çalışır. Yerel içerik sentetiktir ve kamu sıralamasına yazılmaz; gerçek içerik yayını henüz yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda, genel yayın Workers Paid + Supabase Pro’ya geçildikten sonra yapılacak. Sağlayıcı altyapısı henüz açılmadı; Google girişi sonraki adımda geliştirilecek.
+**Planın 7. adımı tamamlandı: Google ve senkronizasyon hazır.** Google PKCE girişi, HttpOnly cihaz oturumu, misafir turunu hesaba bağlama ve hesap sayfası eklendi. Hesapta aynı günün turu varsa o kayıt korunur; giriş veya cihaz değişimi yeni süre vermez. Gerçek Supabase Auth ile yerel giriş/yenileme/çıkış doğrulandı. Oyun DB'si hâlâ yerel ve sentetiktir; hosted oyun şeması, gerçek içerik yayını ve üretim dağıtımı yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda; genel yayın Workers Paid + Supabase Pro sonrasında yapılacak.
 
 ## Yerel çalışma
 
@@ -19,8 +19,8 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 | --- | --- |
 | `npm run dev:game` | Docker ile geçici PostgreSQL/PostgREST ve oynanabilir sentetik beşli |
 | `npm run dev` | Arayüz ve API, aynı yerel adreste; kaynak değişiklikleri canlı yenilenir |
-| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 21 hızlı test, istemci ve Worker derlemesi |
-| `npm run test:db` | 48 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
+| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 29 hızlı test, istemci ve Worker derlemesi |
+| `npm run test:db` | 65 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
 | `npm run build` | `dist/client` ve `dist/worker` üretim çıktıları |
 | `npm run preview` | Önceden derlenmiş uygulamayı `http://127.0.0.1:4173/` adresinde çalıştırır |
 | `npm audit` | Tüm bağımlılıklar; geliştirme araçlarının bulguları da görünür |
@@ -28,7 +28,7 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 
 `src/` tarayıcıya giden arayüz, `worker/` sunucu API’sidir. Araştırma JSON’u istemciye aktarılmaz. Cloudflare Vite eklentisi yerelde gerçek Workers çalışma ortamını kullanır; `/api` ve `/api/*` yönlendirmeleri SPA HTML geri dönüşüne düşmez. [Resmî kurulum kaynağı](https://developers.cloudflare.com/workers/vite-plugin/tutorial/).
 
-GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run check`, `npm run test:db`, içerik inceleme raporu ve yüksek/kritik bağımlılık bulgusu kontrolü çalıştırır. Dağıtım yapmaz. `.npmrc` bağımlılık kurulum betiklerini kapatır; bu iskelet platforma özel optional paketlerle betiksiz kurulup doğrulandı. Yeni bağımlılıklar için bu korumayı kaldırmadan betik gereksinimi ayrıca incelenir. Gizli değerler `.env*` / `.dev.vars*` içinde kalır ve Git’e girmez.
+GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run check`, `npm run test:db`, içerik inceleme raporu ve yüksek/kritik bağımlılık bulgusu kontrolü çalıştırır. Dağıtım yapmaz. `.npmrc` bağımlılık kurulum betiklerini kapatır; bu iskelet platforma özel optional paketlerle betiksiz kurulup doğrulandı. Yeni bağımlılıklar için bu korumayı kaldırmadan betik gereksinimi ayrıca incelenir. Gizli değerler `.env*` / `.dev.vars*` içinde kalır ve Git’e girmez; yalnız değersiz `.dev.vars.example` şablonu izlenir.
 
 5 Kasım 2026 denetiminde üretim bağımlılıklarında bulgu yoktur. Geliştirme zincirindeki `minimatch@10.2.6`, [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) nedeniyle toplam 10 orta seviye kayıt üretir. Saldırı, dışarıdan sağlanan glob desenini gerektirir; mevcut lint/TypeScript desenleri depoda sabittir ve paket üretim çalışma yoluna girmez. Üst bağımlılıklar henüz düzeltilmiş ana sürümü seçmediği için zorlayıcı ana sürüm override/downgrade uygulanmadı. **Yeniden inceleme:** 12 Kasım 2026 veya ilk bağımlılık güncellemesi/genel yayın öncesi, hangisi önceyse. Bu tarih otomatik görev oluşturmaz.
 
@@ -39,6 +39,12 @@ GitHub Actions push ve pull request üzerinde lockfile ile kurulum, `npm run che
 Komut geçici test DB’si oluşturur; `Ctrl+C` yalnız bu oturumun kaynaklarını kapatır. Yeniden başlatma yeni bir sentetik ortamdır. Ayrıcalıklı anahtarlar yalnız sunucuda ve Git dışında üretilir; hesap veya bulut hizmeti gerekmez. Ağ, çerez, API ve doğrulama sınırları [günlük beşli rehberinde](docs/GUNLUK_BESLI.md).
 
 Sahne kaydedilmiş golün kademesini ve yönünü gösterir; animasyon sonraki soruyu veya puanı bekletmez. Hareket seçimi sistem ayarına uyar veya azaltılabilir. Maç sonu haritasında aynı hedefe gelen goller birlikte numaralanır. Mobil ve erişilebilirlik doğrulama sınırları [penaltı deneyimi rehberinde](docs/PENALTI_DENEYIMI.md).
+
+## Google ile yerel deneme
+
+[Kurulum rehberini](docs/GOOGLE_VE_SENKRONIZASYON.md) izleyip `.dev.vars.example` şablonunu Git dışındaki `.dev.vars` dosyasına kopyala. Google Client ID/Secret Supabase panelinde; uygulama anahtarları yalnız yerel dosyada kalır. `npm run dev:game` gerçek Auth ile geçici sentetik oyun DB'sini birlikte kullanabilir. Bu komut hosted DB'ye migration/yayın yüklemez; yeniden başlatma yerel oturumları siler. Sağlayıcı ayarı olmadan misafir denemesi çalışır.
+
+Google ile giriş başlamış sorunun süresini durdurmaz. Hesapta bugünün turu varsa misafir puanı onun yerine geçmez. Çıkış yalnız bu cihazı kapatır. [ADR 0003](docs/decisions/0003-google-ve-sunucu-oturumlari.md) oturumların sunucuda tutulma gerekçesini ve işletim işlerini açıklar.
 
 ## Kaynaklı içeriği yerelde inceleme
 
