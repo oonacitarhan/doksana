@@ -81,8 +81,8 @@ export default function Game() {
     setMessage('')
     setBusy(false)
   }, [apply])
-  const connectionError = useCallback(() => {
-    setMessage('Bağlantı kurulamadı. Yeniden deneyebilirsin.')
+  const connectionError = useCallback((error: unknown) => {
+    setMessage(error instanceof ApiError && error.status === 401 ? error.message : 'Bağlantı kurulamadı. Yeniden deneyebilirsin.')
     setBusy(false)
   }, [])
   const reconnect = () => {
@@ -93,7 +93,7 @@ export default function Game() {
     let alive = true
     loadConnection(() => alive).then((connection) => {
       if (alive) receiveConnection(connection)
-    }).catch(() => { if (alive) connectionError() })
+    }).catch((error: unknown) => { if (alive) connectionError(error) })
     return () => { alive = false }
   }, [receiveConnection, connectionError])
 

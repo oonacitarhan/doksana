@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs'
+import { parseEnv } from 'node:util'
+import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createLocalGame } from './local-game.ts'
 
@@ -9,7 +10,9 @@ mkdirSync(directory, { recursive: true, mode: 0o700 })
 const configPath = `${directory}/wrangler.json`
 const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'))
 config.main = resolve('worker/index.ts')
-config.vars = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true' }
+const authVars = existsSync('.dev.vars') ? parseEnv(readFileSync('.dev.vars', 'utf8')) : {}
+const allowed = ['SUPABASE_URL', 'AUTH_PUBLISHABLE_KEY', 'SESSION_ENCRYPTION_KEY', 'APP_ORIGIN']
+config.vars = { ...Object.fromEntries(allowed.filter((key) => authVars[key]).map((key) => [key, authVars[key]])), DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true' }
 delete config.$schema
 writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 })
 

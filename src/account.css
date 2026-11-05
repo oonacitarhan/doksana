@@ -1,0 +1,12 @@
+
+.account { width: min(100%, 46rem); margin: 0 auto 1.5rem; text-align: center; }
+.account-page { padding: 3rem 0 4rem; }
+.account-page h1 { margin-bottom: 1.5rem; }
+.account-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1.2rem; }
+.account-actions form { margin: 0; }
+.account-connected { color: #97e1b1; font-size: .85rem; }
+.account a { color: inherit; text-underline-offset: .2rem; }
+.account-note { font-size: .8rem; line-height: 1.6; opacity: .75; max-width: 34rem; margin: .7rem auto; }
+.google-button { background: #fff; color: #17221e; border: 1px solid #d5e0d8; border-radius: .45rem; padding: .7rem 1.1rem; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
+.text-button { border: 0; background: transparent; color: inherit; text-decoration: underline; text-underline-offset: .2rem; font: inherit; font-size: .85rem; cursor: pointer; padding: .4rem; }
+.back-to-game { display: inline-block; margin-top: 1.5rem; }

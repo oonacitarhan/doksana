@@ -1,6 +1,8 @@
 import Game from './Game'
+import Account from './Account'
 
 export default function App() {
+  const accountPage = window.location.pathname === '/hesap'
   return (
     <main className="stadium">
       <header className="masthead">
@@ -8,6 +10,8 @@ export default function App() {
         <span className="edition">GÜNLÜK FUTBOL HAFIZASI</span>
       </header>
 
+      {accountPage ? <Account page /> : <>
+      <Account />
       <section className="hero" aria-labelledby="title">
         <p className="eyebrow">BİLDİĞİN FUTBOL. BEKLENMEDİK CEVAPLAR.</p>
         <h1 id="title">Futbol hafızanı<br /><em>doksana gönder.</em></h1>
@@ -20,7 +24,7 @@ export default function App() {
         </div>
 
         <Game />
-      </section>
+      </section></>}
 
       <footer>Türk futbolundan beş soru. <span>Her gün yeni bir maç.</span></footer>
     </main>

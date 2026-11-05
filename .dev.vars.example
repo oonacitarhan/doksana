@@ -1,0 +1,11 @@
+# Bu dosyayı .dev.vars olarak kopyala; gerçek değerleri Git'e veya sohbete koyma.
+# Hosted Supabase projesi + yerel uygulama için:
+APP_ORIGIN=http://127.0.0.1:5173
+SUPABASE_URL=https://PROJE_KIMLIGI.supabase.co
+AUTH_PUBLISHABLE_KEY=sb_publishable_BURAYA
+DATABASE_RPC_URL=https://PROJE_KIMLIGI.supabase.co/rest/v1/rpc
+DATABASE_SERVICE_KEY=sb_secret_BURAYA
+# 32 rastgele baytın base64url karşılığı; değeri yalnız yerel dosyada tut.
+SESSION_ENCRYPTION_KEY=BURAYA_43_KARAKTERLIK_RASTGELE_ANAHTAR
+# Yalnız yerel HTTP uygulamasında true. Genel ortamda kaldır.
+LOCAL_PROTOTYPE=true
