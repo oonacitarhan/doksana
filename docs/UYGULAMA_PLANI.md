@@ -83,6 +83,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K41 | **K43 ile kaldırıldı.** Önceki karar: üç kişilik kapalı beta geçici, sunucuda doğrulanan davet koduyla korunur; içeride misafir ve Google akışları sürer. Kod yalnız katılımcılara paylaşılır; gerçek kişi sayısını teknik olarak tespit etme iddiası yoktur. |
 | K42 | Hosted ortam mevcut Supabase projesini kullanır; DB bağlantısı Git dışındaki yerel ayarlarda hazırlanır. Yeni ücretli proje/plan açılmaz. |
 | K43 | Kullanıcı beta ortamı/davet kapısını kaldırdı. Cloudflare uygulaması ayrı `doksana` Worker olacak; kalıcı hedef `https://doksana.app`. Alan adını Cloudflare üzerinden satın aldığını bildirdi. Diğer uygulamanın ortak workers.dev alt alanı değiştirilmez. Alan adı alımı ücretli Workers/Supabase planı etkinleştirmez; içerik ve yayın kabul kontrolleri sürer. |
+| K44 | Kullanıcının açıkça belirttiği doğrulanmış Google hesabına hosted yönetici yetkisi verilir; kişisel hesap tanımları Git’e yazılmaz. Yetkisiz `/yonetim` ve alt yol ziyaretleri gerçek HTTP 404 alır; API rol denetimi korunur. |
 | K44 | 6 Kasım 2026: Uygulama için 50 soru hazırlanacak; soru başına en az 10–15 geçerli cevap isteniyor. Yalnız kadro soruları kullanılmayacak; takım cevaplı sorular da yer alacak. Bu teslimde alt eşik 15 seçildi. Nadirlikler 20/40/60/80/100 editoryal tahmin olarak atanır; ölçülmüş oyuncu frekansı gibi sunulmaz. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
@@ -712,3 +713,5 @@ Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementa
 Bu dosya kabul edilmiş uygulama planıdır; uygulanmış sistem veya yük testi raporu değildir. Kullanıcının 5 Kasım 2026 başlangıç talimatıyla 2. adım olan yerel iskelet ve 3. adım olan içerik şeması/önizleme tamamlandı; gerçekleşen doğrulamalar geliştirme devrinde kaydedilir. Kararların kabulü ile ölçüm, içerik puanlama ve sağlayıcı kurulumu birbirinden ayrıdır.
 
 10. aşama uygulama kaydı: [yönetim paneli](YONETIM_PANELI.md), [ADR 0006](decisions/0006-yonetici-yetkisi-ve-icerik-komutlari.md). K26/K29 toplu geçmiş sonuç düzeltmesi normal sürüm düzenlemesinden ayrıdır ve genel yayın öncesi tamamlanması gereken zorunlu bir dilim olarak sürer.
+
+6 Kasım 2026 yönetim erişimi: **K44 kabul edildi ve uygulandı.** Kullanıcının belirttiği hesap mevcut DB fonksiyonuyla audit kayıtlı yetkilendirildi; gerçek tarayıcıda panel açıldı. Çerezsiz canlı `/yonetim` ve alt yollar 404, yetkili panel önbelleksiz 200 verir.
