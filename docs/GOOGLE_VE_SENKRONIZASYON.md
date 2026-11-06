@@ -14,7 +14,7 @@ Tablolar özel şemada ve RLS ile kapalıdır. Hesap bağlama RPC'si yalnız `se
 
 ## Sunucuda oturum saklama
 
-OAuth denemesi 10 dakika geçerlidir. State ve ayrı tarayıcı ispatının yalnız SHA-256 özetleri tutulur; PKCE verifier AES-256-GCM ile şifrelidir ve tek kullanımdan sonra silinir. Aynı IP'nin anahtarlı HMAC özetine 10 dakikada 20 giriş başlangıcı sınırı DB'de uygulanır; ham IP kaydedilmez.
+OAuth denemesi 10 dakika geçerlidir. State ve ayrı tarayıcı ispatının yalnız SHA-256 özetleri tutulur; PKCE verifier AES-256-GCM ile şifrelidir ve tek kullanımdan sonra silinir. Aynı ağın bağımsız rate anahtarına bağlı günlük HMAC özetine 10 dakikada 150 giriş başlangıcı sınırı DB'de uygulanır; giriş + geri dönüş için ayrıca 300/15 dakika ağ kotası vardır. Eski 20 başlangıç sınırı, 100 oyuncunun ortak ağ testinde gereksiz ret ürettiği için 11. aşamada güncellendi. Ham IP kaydedilmez; ayrıntılar [işletim rehberindedir](ISLETIM_VE_GUVENLIK.md).
 
 Cihaz çerezi 256 bit rastgele opak değerdir. DB yalnız özetini ve şifreli Supabase tokenlarını saklar. AES kaydının ek doğrulama verisi oturum özeti olduğundan şifreli kayıtlar başka oturuma taşınamaz. Oturum en fazla 30 gün sürer; yenileme bu sınırı uzatmaz. Yenileme tokenını tek Worker kullanabilsin diye DB'de 15 saniyelik lease ve sürüm kontrolü vardır. Eski bir lease yeni sürümü yazamaz veya silemez. Süresi dolan kayıtlar sınırlı gruplarla temizlenir; düzenli zamanlama 11. aşamada bağlanacaktır.
 

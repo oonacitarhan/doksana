@@ -1,3 +1,4 @@
+import { rateBucket } from './rate-limit'
 import { getCookie, setCookie } from 'hono/cookie'
 import { Hono } from 'hono'
 import { GameError, local, rpc, type GameEnv } from './http'
@@ -22,10 +23,8 @@ auth.post('/auth/google', async (c) => {
   const stateHash = await tokenHash(state)
   const address = c.req.header('CF-Connecting-IP')
   if (!address && !local(c)) throw new GameError(503, 'Giriş bağlantısı hazır değil.')
-  // IP saklanmaz; Worker anahtarına bağlı HMAC, ortak DB hız sınırının anahtarıdır.
-  const hmacKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.SESSION_ENCRYPTION_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
-  const signature = new Uint8Array(await crypto.subtle.sign('HMAC', hmacKey, new TextEncoder().encode(address ?? 'local')))
-  const rateHash = Array.from(signature, (b) => b.toString(16).padStart(2, '0')).join('')
+  // Üretimde bağımsız günlük HMAC; açık loopback prototipinde sabit sentetik ağ.
+  const rateHash = await rateBucket(c, 'login', local(c) ? 'local' : address!) ?? await tokenHash('local-prototype-network')
   await rpc(c, 'doksana_begin_oauth', { p_state_hash: stateHash, p_browser_hash: await tokenHash(browser),
     p_verifier_cipher: await seal(env.SESSION_ENCRYPTION_KEY, `oauth:${stateHash}`, verifier),
     p_rate_hash: rateHash, p_guest_hash: await guestIdentity(c), p_return_path: path })

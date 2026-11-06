@@ -174,3 +174,23 @@ it('silme onayı CSRF/oturumla korunur; Auth kesintisinde kuyruk kalır ve sonra
   expect(game.db.sql('select count(*) from doksana_auth.accounts;')).toBe('0')
   expect(game.db.sql('select count(*) from doksana_auth.deletions;')).toBe('0')
 })
+it('anahtar yenileme prosedürü eski cihazları ve yarım OAuth’u iptal eder; yeni anahtarla giriş sonucu korur',async()=>{
+  const a=device();await login(a);const round=await open(a)
+  await begin(device())
+  game.db.sql('begin;delete from doksana_auth.sessions;delete from doksana_auth.oauth_attempts;commit;')
+  env.SESSION_ENCRYPTION_KEY=randomToken()
+  expect((await a.request('/api/hesap')).status).toBe(401)
+  expect(game.db.sql('select count(*) from doksana_auth.oauth_attempts;')).toBe('0')
+  await login(a)
+  expect((await open(a)).id).toBe(round.id)
+})
+it('aynı ağdan 100 ayrı Google oyuncusunun normal girişini eski 20 deneme sınırı kesmez',async()=>{
+  Object.assign(env,{RATE_LIMIT_SECRET:randomToken()})
+  try {
+    for(let batch=0;batch<10;batch++)await Promise.all(Array.from({length:10},async()=>{
+      const d=device();const result=await callback(d,await begin(d),crypto.randomUUID())
+      expect(result.headers.get('location')).toContain('giris=basarili')
+    }))
+    expect(game.db.sql('select count(*) from doksana_auth.accounts;')).toBe('100')
+  } finally {delete (env as {RATE_LIMIT_SECRET?:string}).RATE_LIMIT_SECRET}
+})
