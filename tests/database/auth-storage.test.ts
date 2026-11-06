@@ -31,7 +31,7 @@ it('süresi biten OAuth state’i ve harici dönüş yolunu reddeder; ortak rate
   expect(() => db.sql(`select public.doksana_consume_oauth('${state}', '${browser}');`)).toThrow(/Giriş/)
   expect(() => db.sql(`select public.doksana_begin_oauth('${state}', '${browser}', '${ciphertext}', '${rate}', null, '//baska.example');`)).toThrow()
   db.sql('truncate doksana_auth.oauth_attempts;')
-  for (let n = 0; n < 20; n++) begin(n.toString(16).padStart(64, '0'))
+  db.sql(`select public.doksana_begin_oauth(lpad(to_hex(n),64,'0'),'${browser}','${ciphertext}','${rate}',null,'/hesap')from generate_series(0,149)n;`)
   expect(() => begin('f'.repeat(64))).toThrow(/sık/)
 })
 

@@ -18,6 +18,7 @@
 - Günde tek resmî tur; yenileme veya cihaz değişimi yeni süre vermez. Google ile giriş cihazlar arası devam ve arşiv sağlar; misafir günlük oyun açıktır. Arşiv tekrarları sınırsızdır ve resmî sonucu değiştirmez.
 - Kamu sıralaması Google hesabı ve seçilmiş takma ad gerektirir; eşit puan aynı sırayı paylaşır. Hesapta aynı günün resmî turu varsa misafir turuyla değiştirilmez veya birleştirilmez.
 - İçerik hatasında herkes için aynı düzeltme uygulanır: süre içinde kaydedilmiş gönderimlerden düzeltilmiş kümeye göre ilk geçerli cevap sayılır. Eski sonuç ve düzeltme gerekçesi korunur. Normalize gönderimler 30 gün, operasyon logları 14 gün; resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce saklanır. 30 gün sonrası yeniden değerlendirme sınırı açıklanır.
+- Antrenman tur ayrıntıları ve yarım turlar şimdilik korunur; normalize gönderimlerin 30 günlük süresi değişmez. Hesaba bağlanmamış misafir tur/sonuçları son etkinlikten 30 gün sonra silinir (K39/K40).
 - İlk sürümde Google dışında giriş, reklam ve ödeme ekleme. Günlük sıralama, paylaşılabilir sonuç görseli ve içerik yönetimi kabul edilmiş kapsamdadır.
 - İlk aşama ücretsiz planlarda üç kişilik kapalı beta; genel yayından önce Workers Paid + Supabase Pro’ya geç. Genel yayın hedefi 100 günlük aktif oyuncu; ilk ay altyapı bütçesi alan adı hariç 1.000–2.000 TL. Yeni sürekli servis veya plan artışında güncel toplam maliyeti görünür tut; ücretsiz kotayı sınırsız kapasite olarak sunma.
 

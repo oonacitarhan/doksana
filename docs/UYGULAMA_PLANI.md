@@ -78,6 +78,8 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K36 | Sıralamanın ilk görünümü üst 50 ve oyuncunun kendi sırası; yeni eksik cevap düzeltmesinin kademesi aynı düzeltme sürümünde gerekçesiyle sabitlenir. |
 | K37 | Takma ad 3–24 karakter; Türkçe/ASCII harf, rakam ve alt çizgi. Büyük/küçük harf ve Türkçe/ASCII farkı benzersizlikte yok sayılır. Sonradan değiştirilebilir; e-posta varsayılan ad olmaz. |
 | K38 | Eşitlikte 1, 1, 3 sıralaması; ilk listede en fazla 50 kişi. Eşit puandaki alfabetik görünüm sıralamayı değiştirmez; oyuncunun kendi satırı ayrıca gösterilir. |
+| K39 | Antrenman tur ayrıntıları ve yarım turlar şimdilik korunur; normalize gönderimlerin 30 günlük temizliği sürer. |
+| K40 | Google hesabına bağlanmamış misafirlerin tur ve sonuçları son etkinlikten 30 gün sonra silinir. Girişli hesapların resmî sonuçları hesap ömrünce korunur. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -488,7 +490,7 @@ Yeniden hesaplama iki kez çalıştırıldığında ikinci puan artışı üretm
 
 Her yeniden oyun ayrı bir antrenman turudur. Tarihsel soru ve puan sürümü korunur. “Son deneme”, “en iyi antrenman” ve varsa o günün resmî sonucu birbirine karıştırılmaz. Arşiv, biten günlerden oluşur; henüz açılmamış günlük yayınlara hesap sahibi de erişemez.
 
-Sınırsız tekrar, sonsuz veri saklama zorunluluğu değildir. Kullanıcıya gösterilecek en iyi/son özetler hesap ömrünce korunur; ayrıntılı normalize gönderimler K35 uyarınca 30 gün saklanır.
+K39 uyarınca antrenman tur ayrıntıları ve yarım turlar şimdilik korunur. Kullanıcıya gösterilecek en iyi/son özetler hesap ömrünce kalır; normalize gönderimler K35 uyarınca 30 gün saklanır. K40 uyarınca hesaba bağlanmamış misafir verisi son etkinlikten 30 gün sonra temizlenir.
 
 ### Sıralama ve karşılaştırma
 
@@ -633,7 +635,7 @@ Bu plan kabul edilmiştir; kullanıcı 5 Kasım 2026’da 2. adımdan uygulamaya
 | 8 — Arşiv | Hesapla erişim, sınırsız ayrı antrenman turları | Tamamlandı; yalnız biten yayınlar, ayrı antrenman sonuçları ve son/en iyi özetler. İki cihaz/son zaman, açma yanıtı kaybı ve resmî sonuç ayrımı sınandı; gerçek Google oturumunda yerel 500/420 denemeleri doğrulandı |
 | 9 — Sıralama ve paylaşım | Günlük liste, eşitlik kuralı, Türkçe PNG/metin | Tamamlandı; benzersiz takma ad, 1,1,3 ve en fazla 50 kişi + kendi sıra. Yalnız uygun tekil resmî sonuçtan okuma; cevap/kimlik içermeyen PNG/metin. Yerel tarayıcı ve DB/HTTP testleri geçti; fiziksel cihaz paylaşımı beta öncesi sınanmalı |
 | 10 — Yönetim paneli | Kaynak, alias, kademe editörü; önizleme, yayın takvimi, audit | Tamamlandı; DB yönetici rolü, kaynak/cevap/alias/kademe editörü, ortak DB önizlemesi, 20 kayıt sayfalama, atomik/idempotent komutlar ve kilitli beşli takvimi. Gerçek yerel Google oturumunda sınandı; üretim rolü ve K26/K29 geçmiş sonuç düzeltmesi ayrıca tamamlanmalı |
-| 11 — İşletim ve güvenlik | Harcama uyarıları, rate limit, silme/saklama, yedek prosedürü | Yetki/ağ/kesinti senaryoları ve geri yükleme tatbikatı |
+| 11 — İşletim ve güvenlik | Harcama uyarıları, rate limit, silme/saklama, yedek prosedürü | Uygulandı: düzenli gün kapanışı/saklama, atomik ağ/oyuncu sınırları, yönetici işletim uyarıları, hesap silme kuyruğu, anahtar yenileme ve şifreli restore tatbikatı. Hosted görev/yedek/fatura bildirimleri dağıtımda kurulup doğrulanacak; [işletim rehberi](ISLETIM_VE_GUVENLIK.md) |
 | 12 — Kapalı deneme | Ücretsiz planlarda 3 kişilik beta; genel yayına hazırlıkta 100 günlük oyuncu hedefi için yük/kullanılabilirlik incelemesi | Kritik hata yok; ölçülen maliyet/gecikme; içerik ve Türkçe son kontrol |
 | 13 — İlk genel yayın | Workers Paid + Supabase Pro’ya geçiş, alan adı/sağlayıcı ayarları ve yayın kontrol listesi | Ücretli planlara geçilmiş; beşli yayın, Google dönüşü, tur tamamlama, sıralama ve izleme çalışıyor |
 
@@ -671,11 +673,13 @@ Her kod adımının incelemesinde ilgili test sonucu ve geri alma etkisi yazıl�
 | Ö05 | Ağ gecikmesi sınırı | **Kabul edildi: K34.** Ek tolerans yok; atomik DB işlemindeki güncel sunucu saati son zamandan küçük olmalı. Prototip gecikme ölçer, kuralı otomatik uzatmaz. |
 | Ö06 | İçerik hatası | **Kabul edildi: K26/K29/K36.** Herkes için yeniden hesaplama; ilk geçerli tarihsel gönderim sayılır. Yeni eklenen cevabın kademesi aynı düzeltme sürümünde gerekçesiyle sabitlenir. |
 | Ö07 | Misafir / mevcut hesap turu | **Kabul edildi: K28.** Hesaptaki mevcut resmî tur korunur; yüksek olanı seçme veya puan birleştirme yok. |
-| Ö08 | Saklama / silme | **Kabul edildi: K35.** Resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce; normalize gönderimler 30 gün; operasyon logları 14 gün. Ham istek gövdeleri loglanmaz. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; bu sınır kullanıcıya açıklanır. |
+| Ö08 | Saklama / silme | **Kabul edildi: K35/K39/K40.** Antrenman ayrıntıları ve yarım turlar şimdilik korunur; hesaba bağlanmamış misafirler 30 gün etkinlik görmezse silinir. Resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce; normalize gönderimler 30 gün; operasyon logları 14 gün. Ham istek gövdeleri loglanmaz. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; bu sınır kullanıcıya açıklanır. |
 
 Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici hesapları ve veri sorumlusu/iletişim bilgileri dağıtımda gerekecek; kurulmuş varsayılmıyor. Kullanıcı Supabase/Google Auth ayarlarını yerelde hazırladı; 6 Kasım 2026’da mevcut Google hesabının yalnız geçici yerel oyun DB’sinde yönetici yapılmasını onayladı. Üretim yöneticisi bu onayla seçilmiş sayılmaz. Bunlar yerel iskelet çalışmasının tekrar ürün onayına açılmasını gerektirmez. İlk sürüm ödeme/reklam içermez. Paket sürümleri, gerçek bölge gecikmesi, rate limit eşikleri ve performans ölçümleri ilgili uygulama adımında doğrulanacak ayrıntılardır.
 
 6 Kasım 2026 ek tercihi: **K37/K38 kabul edildi.** Takma ad 3–24 karakter, Türkçe/ASCII harf–rakam–alt çizgi; Türkçe/ASCII ve harf büyüklüğü benzersizlikte eşdeğer, ad değiştirilebilir. Sıralama 1, 1, 3 ve en fazla 50 kişi; kendi sıra ayrıca gösterilir.
+
+6 Kasım 2026 işletim tercihleri: **K39/K40 kabul edildi.** Antrenman ayrıntıları ve yarım turlar şimdilik korunur; hesaba bağlanmamış misafirler son etkinlikten 30 gün sonra silinir. Normalize gönderimlerin 30 günlük süresi değişmedi.
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 

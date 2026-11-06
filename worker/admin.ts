@@ -1,3 +1,5 @@
+import{parseOperations}from'../shared/operations'
+import{deletionAvailable}from'./deletion'
 import{Hono}from'hono'
 import type{Context}from'hono'
 import{accountIdentity}from'./session'
@@ -22,6 +24,11 @@ function cursor(c:Context<GameEnv>,key:'after'|'before',kind:'key'|'day'|'audit'
   return value
 }
 const admin=new Hono<GameEnv>()
+admin.get('/yonetim/isletim',async c=>{
+  const warning=Number(c.env.DB_SIZE_WARNING_BYTES??400000000)
+  if(!Number.isSafeInteger(warning)||warning<100000000)throw new GameError(503,'Kota uyarısı ayarı geçersiz.')
+  return c.json({...parseOperations(await call(c,'doksana_operations',{})),deletion_available:deletionAvailable(c.env),storage_warning_bytes:warning})
+})
 admin.get('/yonetim/durum',async c=>{await call(c,'doksana_admin_read',{p_view:'status',p_id:null,p_cursor:null});return c.json({admin:true})})
 admin.get('/yonetim/sorular',async c=>c.json(parseVersionPage(await call(c,'doksana_admin_read',{p_view:'list',p_id:null,p_cursor:cursor(c,'after','key')}))))
 admin.get('/yonetim/sorular/:id',async c=>{const id=c.req.param('id');if(!uuidPattern.test(id))throw new GameError(400,'Soru kimliği geçersiz.');return c.json(parseAdminVersion(await call(c,'doksana_admin_read',{p_view:'detail',p_id:id,p_cursor:null})))})

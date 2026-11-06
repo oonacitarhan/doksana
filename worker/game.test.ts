@@ -1,8 +1,10 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import app from './index'
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import actualApp from './index'
 import { parseGameState } from '../shared/game'
 
-const bindings = { DATABASE_RPC_URL: 'https://db.example.test/rpc', DATABASE_SERVICE_KEY: 'test-only-key' }
+const bindings = { DATABASE_RPC_URL: 'https://db.example.test/rpc', DATABASE_SERVICE_KEY: 'test-only-key', RATE_LIMIT_SECRET: 'r'.repeat(43) }
+const app = { request: (url: string, init: RequestInit = {}, env: Record<string, string> = bindings) => actualApp.request(url, { ...init, headers: { 'CF-Connecting-IP': '203.0.113.7', ...init.headers } }, env) }
+function stubUpstream(upstream: typeof fetch) { vi.stubGlobal('fetch', (url: string, options: RequestInit) => /doksana_(rate_check|actor_check)$/.test(url) ? Promise.resolve(Response.json({allowed:true,retry_after:0})) : upstream(url, options)) }
 const state = { id: '00000000-0000-4000-8000-000000000001', mode: 'official', is_demo: true,
   publication_id: '93000000-0000-4000-8000-000000000001', publication_revision: 1, scoring_version: 'v1',
   play_date: '2026-11-06', status: 'in_progress', opens_at: '2026-11-05T21:00:00Z',
@@ -10,11 +12,12 @@ const state = { id: '00000000-0000-4000-8000-000000000001', mode: 'official', is
   completed_at: null, revision: 0, questions: Array.from({ length: 5 }, (_, index) => ({ position: index + 1,
     status: 'ready', prompt: null, scope_note: null, started_at: null, deadline: null,
     points: 0, revision: 0, answer: null, tier: null, side: null })) }
+beforeEach(() => stubUpstream(vi.fn()))
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Oyun HTTP sınırı', () => {
   it('yazma isteğinde farklı veya eksik Origin değerini reddeder', async () => {
-    const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
+    const fetcher = vi.fn(); stubUpstream( fetcher)
     for (const origin of [undefined, 'https://baska.example']) {
       const response = await app.request('https://doksana.example/api/turlar', {
         method: 'POST', headers: origin ? { Origin: origin } : {},
@@ -26,7 +29,7 @@ describe('Oyun HTTP sınırı', () => {
 
   it('misafir tokenını HttpOnly/Secure çerezde tutar; DB’ye yalnız özetini gönderir', async () => {
     const fetcher = vi.fn().mockResolvedValue(Response.json({ ...state, answer_key: ['sızmamalı'] }))
-    vi.stubGlobal('fetch', fetcher)
+    stubUpstream( fetcher)
     const response = await app.request('https://doksana.example/api/turlar', {
       method: 'POST', headers: { Origin: 'https://doksana.example', 'Content-Type': 'application/json' }, body: '{}',
     }, bindings)
@@ -52,7 +55,7 @@ describe('Oyun HTTP sınırı', () => {
   })
 
   it('DB hatasını, SQL veya ayrıcalıklı anahtarı istemciye taşımaz', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ message: 'SQL private secret' }, { status: 500 })))
+    stubUpstream( vi.fn().mockResolvedValue(Response.json({ message: 'SQL private secret' }, { status: 500 })))
     const response = await app.request('https://doksana.example/api/turlar', {
       method: 'POST', headers: { Origin: 'https://doksana.example' },
     }, bindings)
@@ -61,7 +64,7 @@ describe('Oyun HTTP sınırı', () => {
   })
 
   it('büyük gövdeyi RPC çağırmadan reddeder', async () => {
-    const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
+    const fetcher = vi.fn(); stubUpstream( fetcher)
     const response = await app.request('https://doksana.example/api/turlar', {
       method: 'POST', headers: { Origin: 'https://doksana.example', 'Content-Type': 'application/json' },
       body: JSON.stringify({ oversized: 'x'.repeat(3000) }),
@@ -71,7 +74,7 @@ describe('Oyun HTTP sınırı', () => {
   })
 
   it('başlamamış sorunun metnini hatalı RPC yanıtından bile yayımlamaz', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ...state, questions: state.questions.map((q) => q.position === 5 ? { ...q, prompt: 'Gelecek soru' } : q) })))
+    stubUpstream( vi.fn().mockResolvedValue(Response.json({ ...state, questions: state.questions.map((q) => q.position === 5 ? { ...q, prompt: 'Gelecek soru' } : q) })))
     const response = await app.request('https://doksana.example/api/turlar', {
       method: 'POST', headers: { Origin: 'https://doksana.example' },
     }, bindings)
@@ -80,7 +83,7 @@ describe('Oyun HTTP sınırı', () => {
   })
 
   it('istemciden gün veya yayın sürümü seçmez; soru konumunu 1–5 ile sınırlar', async () => {
-    const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
+    const fetcher = vi.fn(); stubUpstream( fetcher)
     const headers = { Origin: 'https://doksana.example', Cookie: `__Host-doksana_guest=${'a'.repeat(43)}`, 'Content-Type': 'application/json' }
     expect((await app.request('https://doksana.example/api/turlar', { method: 'POST', headers,
       body: JSON.stringify({ play_date: '2026-11-07', publication_id: state.publication_id }) }, bindings)).status).toBe(400)
@@ -93,7 +96,7 @@ describe('Oyun HTTP sınırı', () => {
 
   it('günün görünümünde yalnız bugünün yayın bilgilerini seçer', async () => {
     const today = { available: true, question_count: 5, ...state, questions: ['gizli'], answer_key: ['gizli'] }
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(today)))
+    stubUpstream( vi.fn().mockResolvedValue(Response.json(today)))
     const response = await app.request('https://doksana.example/api/gun/bugun', {}, bindings)
     expect(response.status).toBe(200)
     const value = await response.json()

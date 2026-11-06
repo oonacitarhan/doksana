@@ -58,6 +58,10 @@ Google ile giriş yaptıktan sonra `/arsiv` bitmiş yayınları ve kendi sonuçl
 
 `/hesap` üzerinden `/yonetim` sayfasına geçilir. Google hesabı tek başına yetmez; ilk yönetici DB sahibi tarafından açıkça yetkilendirilir. Yerel denemede mevcut hesap kullanıcı onayıyla yetkilendirildi; üretim rolü ayrı kurulmalıdır. Taslak düzenleme, kaynak/alias/puan denetimi, yeni revizyon, eşleşme önizlemesi, beşli takvimi ve gerekçeli işlem günlüğü [yönetim paneli rehberinde](docs/YONETIM_PANELI.md) açıklanır. Araştırmadaki 35 soru hâlâ puansız ve yayıma kapalı inceleme verisidir.
 
+## İşletim ve güvenlik
+
+`/yonetim` → **İşletim** bakım gecikmesini, eksik yayınları, DB boyutunu ve temizleme kuyruklarını gösterir. 10 dakikalık cron ile resmî gün kapanışı, 30/14 günlük saklama ve hareketsiz misafir temizliği; ortak ağ/oyuncu istek sınırları hazırdır. Antrenman ayrıntıları şimdilik korunur. Hesap silme yalnız uygun sağlayıcı ayarında açık onayla çalışır; gerçek Auth + geçici yerel oyun birleşiminde kapalıdır. Anahtar yenileme ve yedek/restore işlemleri [işletim rehberinde](docs/ISLETIM_VE_GUVENLIK.md), kararlar [ADR 0007](docs/decisions/0007-isletim-ve-veri-yasam-dongusu.md) içindedir. Hosted cron/yedek/fatura bildirimleri henüz kurulmuş sayılmaz.
+
 ## Kaynaklı içeriği yerelde inceleme
 
 Çalışan Docker ile `npm run test:db` gerçek PostgreSQL testlerini çalıştırır. `npm run content:preview` geçici DB’de 35 soruyu içe aktarır ve `http://127.0.0.1:4174/` adresinde tam cevap/kaynak önizlemesini açar. Yalnız rapor dosyaları için `npm run content:review` kullanılır. Ayrıntılar [içerik şeması ve test rehberinde](docs/ICERIK_SEMASI.md).
@@ -81,4 +85,4 @@ Araştırma tarihi: **5 Kasım 2026**. Referansın tasarımı ve varlıkları Do
 
 ## Çalışma biçimi
 
-Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 6. adım tamamlandı. Sıradaki dilim 7. adım: Google ve senkronizasyon; güncel sınırlar geliştirme devrinde kayıtlı.
+Her tamamlanan adım doğrulanır, odaklı bir commit oluşturulur ve [GitHub deposuna](https://github.com/oonacitarhan/doksana) gönderilir. Planın değiştirilmemiş önerileri kabul edildi. Kullanıcının devam talimatıyla 11. adım uygulandı. Sıradaki dilim 12. adım: üç kişilik kapalı deneme; hosted sağlayıcı kurulumu, içerik ve fiziksel cihaz kontrolleri henüz tamamlanmadı. Güncel sınırlar geliştirme devrinde kayıtlı.

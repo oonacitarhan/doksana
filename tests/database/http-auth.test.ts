@@ -2,6 +2,7 @@ import { beforeAll, afterAll, beforeEach, afterEach, it, expect, vi } from 'vite
 import { createLocalGame } from '../../scripts/local-game'
 import { authProvider } from '../helpers/auth-provider'
 import app from '../../worker/index'
+import { runDeletions } from '../../worker/deletion'
 import { randomToken, tokenHash } from '../../worker/credentials'
 
 let game: Awaited<ReturnType<typeof createLocalGame>>
@@ -156,4 +157,40 @@ it('antrenman açıldıktan sonra yanıt kaybolursa aynı istekle tek tur dönd�
   const retry=await a.request(`/api/arsiv/${day}/turlar`,'POST',body)
   expect(retry.status).toBe(200);expect((await retry.json()).id).toBe(saved)
   expect(game.db.sql("select count(*) from doksana_game.rounds where mode='practice';")).toBe('1')
+})
+
+it('silme onayı CSRF/oturumla korunur; Auth kesintisinde kuyruk kalır ve sonra tüm hesap verisi silinir', async()=>{
+  const a=device();await login(a)
+  const deletionEnv={...env,AUTH_ADMIN_KEY:'test-admin'}
+  const headers={Origin:origin,Cookie:Array.from(a.cookies,([k,v])=>`${k}=${v}`).join('; '),'Content-Type':'application/json'}
+  expect((await app.request(`${origin}/api/hesap/silme`,{method:'POST',headers:{...headers,Origin:'https://other.example'},body:JSON.stringify({confirmation:'HESABIMI SİL'})},deletionEnv)).status).toBe(403)
+  expect((await app.request(`${origin}/api/hesap/silme`,{method:'POST',headers,body:'{}'},deletionEnv)).status).toBe(400)
+  expect((await app.request(`${origin}/api/hesap/silme`,{method:'POST',headers,body:JSON.stringify({confirmation:'HESABIMI SİL'})},deletionEnv)).status).toBe(202)
+  expect(game.db.sql('select count(*) from doksana_auth.sessions;')).toBe('0')
+  provider.unavailable(true);expect((await runDeletions(deletionEnv)).ok).toBe(false)
+  expect(game.db.sql('select count(*) from doksana_auth.accounts;')).toBe('1')
+  provider.unavailable(false);game.db.sql("update doksana_auth.deletions set lease_until=clock_timestamp()-interval '1 second';")
+  expect((await runDeletions(deletionEnv)).processed).toBe(1)
+  expect(game.db.sql('select count(*) from doksana_auth.accounts;')).toBe('0')
+  expect(game.db.sql('select count(*) from doksana_auth.deletions;')).toBe('0')
+})
+it('anahtar yenileme prosedürü eski cihazları ve yarım OAuth’u iptal eder; yeni anahtarla giriş sonucu korur',async()=>{
+  const a=device();await login(a);const round=await open(a)
+  await begin(device())
+  game.db.sql('begin;delete from doksana_auth.sessions;delete from doksana_auth.oauth_attempts;commit;')
+  env.SESSION_ENCRYPTION_KEY=randomToken()
+  expect((await a.request('/api/hesap')).status).toBe(401)
+  expect(game.db.sql('select count(*) from doksana_auth.oauth_attempts;')).toBe('0')
+  await login(a)
+  expect((await open(a)).id).toBe(round.id)
+})
+it('aynı ağdan 100 ayrı Google oyuncusunun normal girişini eski 20 deneme sınırı kesmez',async()=>{
+  Object.assign(env,{RATE_LIMIT_SECRET:randomToken()})
+  try {
+    for(let batch=0;batch<10;batch++)await Promise.all(Array.from({length:10},async()=>{
+      const d=device();const result=await callback(d,await begin(d),crypto.randomUUID())
+      expect(result.headers.get('location')).toContain('giris=basarili')
+    }))
+    expect(game.db.sql('select count(*) from doksana_auth.accounts;')).toBe('100')
+  } finally {delete (env as {RATE_LIMIT_SECRET?:string}).RATE_LIMIT_SECRET}
 })

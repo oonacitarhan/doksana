@@ -7,5 +7,12 @@ DATABASE_RPC_URL=https://PROJE_KIMLIGI.supabase.co/rest/v1/rpc
 DATABASE_SERVICE_KEY=sb_secret_BURAYA
 # 32 rastgele baytın base64url karşılığı; değeri yalnız yerel dosyada tut.
 SESSION_ENCRYPTION_KEY=BURAYA_43_KARAKTERLIK_RASTGELE_ANAHTAR
+# Oturum anahtarından farklı, en az 32 rastgele baytın base64url karşılığı.
+RATE_LIMIT_SECRET=BURAYA_43_KARAKTERLIK_BAGIMSIZ_ANAHTAR
+# Yalnız aynı Auth/oyun projesinde hesap silmeyi açmak için sunucu anahtarı.
+# Gerçek Auth + geçici yerel oyun DB birleşiminde silme kapalı kalır.
+# AUTH_ADMIN_KEY=sb_secret_BURAYA
+# DB boyutu uyarısı; mevcut sağlayıcı kotasına göre ayarla (bayt).
+DB_SIZE_WARNING_BYTES=400000000
 # Yalnız yerel HTTP uygulamasında true. Genel ortamda kaldır.
 LOCAL_PROTOTYPE=true
