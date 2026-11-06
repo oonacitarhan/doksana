@@ -1,7 +1,8 @@
 import { Hono } from 'hono'
 import { GameError, rpc, input, type GameEnv } from './http'
 import { accountIdentity } from './session'
-import { parseArchive, validDay } from '../shared/archive'
+import { parseArchive } from '../shared/archive'
+import { validDay } from '../shared/day'
 import { parseGameState, uuidPattern } from '../shared/game'
 import type { Context } from 'hono'
 async function account(c: Context<GameEnv>) {
