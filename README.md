@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 2–11. adımları uygulandı; dağıtım ve kabul kontrolleri sürüyor.** K43 ile beta/davet kapısı kaldırıldı. Hedef ayrı `doksana` Worker ve satın alınan `https://doksana.app`; mevcut Supabase projesinde oyun şeması kuruldu. Gerçek içerik yayını, hosted Google/cihaz kabulü ve ücretli genel yayın geçişi henüz tamamlanmadı.
+**Planın 2–11. adımları uygulandı; dağıtım ve kabul kontrolleri sürüyor.** K43 ile beta/davet kapısı kaldırıldı. Ayrı `doksana` Worker, satın alınan [doksana.app](https://doksana.app/) alan adına dağıtıldı; mevcut Supabase projesinde oyun şeması kuruldu. Gerçek içerik yayını, hosted Google/cihaz kabulü ve ücretli genel yayın geçişi henüz tamamlanmadı.
 
 ## Yerel çalışma
 

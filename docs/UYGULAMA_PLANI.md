@@ -71,7 +71,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K29 | İçerik düzeltmesinde süre içinde kaydedilmiş gönderimler kronolojik değerlendirilir; düzeltilmiş kümeye göre ilk geçerli tarihsel cevap sayılır. |
 | K30 | Kullanıcının değiştirmediği plan önerileri kabul edildi; sonraki 5 Kasım 2026 talimatıyla 2. adımdan uygulamaya başlandı. |
 | K31 | React + TypeScript + Vite, Hono/Cloudflare Workers ve Supabase PostgreSQL/Auth mimarisi kullanılacak. |
-| K32 | 3 kişilik kapalı beta Workers Free + Supabase Free ile; genel yayın Workers Paid + Supabase Pro’ya yükseltildikten sonra yapılacak. |
+| K32 | **Kapalı beta kısmı K43 ile kaldırıldı.** Önceki plan: 3 kişilik kapalı beta Workers Free + Supabase Free ile; genel yayın Workers Paid + Supabase Pro’ya yükseltildikten sonra yapılacak. |
 | K33 | Her soruda beş kademeyi doldurmak zorunlu değil; birden çok 100 puanlık cevap olabilir ve her yayımlanan soruda en az bir 100 puanlık cevap bulunur. Sağ/sol yönü cevap sürümünde sabittir. |
 | K34 | Cevap için ek ağ toleransı yok. Atomik DB işleminde güncel sunucu saati kayıtlı son zamandan küçük olmalı; istemci saati belirleyici değil. |
 | K35 | Resmî sonuçlar ve arşivin en iyi/son özetleri hesap ömrünce; normalize gönderimler 30 gün, operasyon logları 14 gün saklanır. Ham istek gövdeleri loglanmaz. |
