@@ -11,7 +11,7 @@ const configPath = `${directory}/wrangler.json`
 const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'))
 config.main = resolve('worker/index.ts')
 const authVars = existsSync('.dev.vars') ? parseEnv(readFileSync('.dev.vars', 'utf8')) : {}
-const allowed = ['SUPABASE_URL', 'AUTH_PUBLISHABLE_KEY', 'SESSION_ENCRYPTION_KEY', 'APP_ORIGIN']
+const allowed = ['SUPABASE_URL', 'AUTH_PUBLISHABLE_KEY', 'SESSION_ENCRYPTION_KEY', 'APP_ORIGIN', 'RATE_LIMIT_SECRET']
 config.vars = { ...Object.fromEntries(allowed.filter((key) => authVars[key]).map((key) => [key, authVars[key]])), DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true' }
 delete config.$schema
 writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 })

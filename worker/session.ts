@@ -1,3 +1,4 @@
+import { actorRate } from './rate-limit'
 import type { Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { isRecord, uuidPattern } from '../shared/game'
@@ -57,8 +58,13 @@ export async function accountIdentity(c: Context<GameEnv>) {
     if (error instanceof ProviderError && error.invalid) throw ended()
     throw new GameError(503, 'Hesap doğrulanamadı. Yeniden deneyin.')
   }
+  await actorRate(c, session.owner_hash)
   return session.owner_hash
 }
 export async function identity(c: Context<GameEnv>, create = false) {
-  return await accountIdentity(c) ?? requiredGuest(c, create)
+  const account = await accountIdentity(c)
+  if (account) return account
+  const guest = await requiredGuest(c, create)
+  await actorRate(c, guest)
+  return guest
 }

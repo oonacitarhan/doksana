@@ -78,6 +78,8 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K36 | Sıralamanın ilk görünümü üst 50 ve oyuncunun kendi sırası; yeni eksik cevap düzeltmesinin kademesi aynı düzeltme sürümünde gerekçesiyle sabitlenir. |
 | K37 | Takma ad 3–24 karakter; Türkçe/ASCII harf, rakam ve alt çizgi. Büyük/küçük harf ve Türkçe/ASCII farkı benzersizlikte yok sayılır. Sonradan değiştirilebilir; e-posta varsayılan ad olmaz. |
 | K38 | Eşitlikte 1, 1, 3 sıralaması; ilk listede en fazla 50 kişi. Eşit puandaki alfabetik görünüm sıralamayı değiştirmez; oyuncunun kendi satırı ayrıca gösterilir. |
+| K39 | Antrenman tur ayrıntıları ve yarım turlar şimdilik korunur; normalize gönderimlerin 30 günlük temizliği sürer. |
+| K40 | Google hesabına bağlanmamış misafirlerin tur ve sonuçları son etkinlikten 30 gün sonra silinir. Girişli hesapların resmî sonuçları hesap ömrünce korunur. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -671,7 +673,7 @@ Her kod adımının incelemesinde ilgili test sonucu ve geri alma etkisi yazıl�
 | Ö05 | Ağ gecikmesi sınırı | **Kabul edildi: K34.** Ek tolerans yok; atomik DB işlemindeki güncel sunucu saati son zamandan küçük olmalı. Prototip gecikme ölçer, kuralı otomatik uzatmaz. |
 | Ö06 | İçerik hatası | **Kabul edildi: K26/K29/K36.** Herkes için yeniden hesaplama; ilk geçerli tarihsel gönderim sayılır. Yeni eklenen cevabın kademesi aynı düzeltme sürümünde gerekçesiyle sabitlenir. |
 | Ö07 | Misafir / mevcut hesap turu | **Kabul edildi: K28.** Hesaptaki mevcut resmî tur korunur; yüksek olanı seçme veya puan birleştirme yok. |
-| Ö08 | Saklama / silme | **Kabul edildi: K35.** Resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce; normalize gönderimler 30 gün; operasyon logları 14 gün. Ham istek gövdeleri loglanmaz. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; bu sınır kullanıcıya açıklanır. |
+| Ö08 | Saklama / silme | **Kabul edildi: K35/K39/K40.** Antrenman ayrıntıları ve yarım turlar şimdilik korunur; hesaba bağlanmamış misafirler 30 gün etkinlik görmezse silinir. Resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce; normalize gönderimler 30 gün; operasyon logları 14 gün. Ham istek gövdeleri loglanmaz. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; bu sınır kullanıcıya açıklanır. |
 
 Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici hesapları ve veri sorumlusu/iletişim bilgileri dağıtımda gerekecek; kurulmuş varsayılmıyor. Kullanıcı Supabase/Google Auth ayarlarını yerelde hazırladı; 6 Kasım 2026’da mevcut Google hesabının yalnız geçici yerel oyun DB’sinde yönetici yapılmasını onayladı. Üretim yöneticisi bu onayla seçilmiş sayılmaz. Bunlar yerel iskelet çalışmasının tekrar ürün onayına açılmasını gerektirmez. İlk sürüm ödeme/reklam içermez. Paket sürümleri, gerçek bölge gecikmesi, rate limit eşikleri ve performans ölçümleri ilgili uygulama adımında doğrulanacak ayrıntılardır.
 
@@ -698,3 +700,5 @@ Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementa
 Bu dosya kabul edilmiş uygulama planıdır; uygulanmış sistem veya yük testi raporu değildir. Kullanıcının 5 Kasım 2026 başlangıç talimatıyla 2. adım olan yerel iskelet ve 3. adım olan içerik şeması/önizleme tamamlandı; gerçekleşen doğrulamalar geliştirme devrinde kaydedilir. Kararların kabulü ile ölçüm, içerik puanlama ve sağlayıcı kurulumu birbirinden ayrıdır.
 
 10. aşama uygulama kaydı: [yönetim paneli](YONETIM_PANELI.md), [ADR 0006](decisions/0006-yonetici-yetkisi-ve-icerik-komutlari.md). K26/K29 toplu geçmiş sonuç düzeltmesi normal sürüm düzenlemesinden ayrıdır ve genel yayın öncesi tamamlanması gereken zorunlu bir dilim olarak sürer.
+
+6 Kasım 2026 işletim tercihleri: **K39/K40 kabul edildi.** Kullanıcı antrenman ayrıntılarının şimdilik korunmasını ve hesaba bağlanmamış misafirlerin son etkinlikten 30 gün sonra silinmesini seçti. Normalize gönderimlerin 30 günlük süresi değişmedi.

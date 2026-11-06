@@ -8,7 +8,7 @@ it('zamanlanmış görev yalnız sınırlı özel RPC’leri çağırır; gizli 
     return Response.json({task,processed:1,remaining:false,counts:{},busy:false,token:'SECRET'})
   });vi.stubGlobal('fetch',upstream)
   const report=await runMaintenance(env)
-  expect(upstream.mock.calls.map(v=>JSON.parse(v[1].body).p_task)).toEqual(['close_official','retention'])
+  expect(upstream.mock.calls.map(v=>JSON.parse(v[1].body).p_task)).toEqual(['close_official','retention','rates','guests'])
   expect(JSON.stringify(report)).not.toContain('SECRET')
   expect(upstream.mock.calls[0][1].headers.Authorization).toBeUndefined()
 })
