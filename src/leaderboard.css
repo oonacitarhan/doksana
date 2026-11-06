@@ -1,0 +1,22 @@
+.leaderboard { max-width:50rem; margin:2rem auto 4rem; text-align:center; }
+.leaderboard h1 { margin-bottom:1.5rem; }
+.leaderboard p { line-height:1.7; }
+.leaderboard a { color:inherit; text-underline-offset:.25rem; }
+.rank-date { display:flex; justify-content:center; align-items:center; gap:.7rem; flex-wrap:wrap; margin:2rem 0; }
+.rank-date input, .profile input { min-height:44px; background:#0b1420; color:#f3f4f6; border:1px solid #718598; border-radius:8px; padding:.65rem; font:inherit; color-scheme:dark; min-width:0; }
+.leaderboard button, .profile button[type=submit] { background:#ffd166; color:#0b1420; border:0; border-radius:8px; padding:.75rem 1rem; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
+.leaderboard button:disabled, .profile button:disabled { opacity:.5; }
+.rank-scroll { overflow-x:auto; margin:1.5rem 0; }
+.rank-table { border-collapse:collapse; width:100%; text-align:left; font-variant-numeric:tabular-nums; }
+.rank-table caption { text-align:left; color:#b0c1ce; font-size:.8rem; padding:.8rem 0; }
+.rank-table th, .rank-table td { border-bottom:1px solid #536577; padding:.9rem .6rem; }
+.rank-table thead { color:#ffd166; font-size:.85rem; }
+.rank-table tbody th { font-weight:500; overflow-wrap:anywhere; }
+.rank-table td:last-child { white-space:nowrap; text-align:right; }
+.my-rank { border:1px solid #ffd166; border-radius:12px; margin:2rem 0; padding:1rem; }
+.my-rank h2 { font-size:1rem; }
+.rank-note { color:#b0c1ce; font-size:.8rem; margin-top:2rem; }
+.profile { margin:2rem auto; padding:1.2rem 0; border-top:1px solid #536577; max-width:34rem; }
+.profile h2 { font-size:1.2rem; }
+.profile p { font-size:.8rem; line-height:1.6; color:#b0c1ce; }
+.profile form { display:grid; gap:.7rem; text-align:left; }

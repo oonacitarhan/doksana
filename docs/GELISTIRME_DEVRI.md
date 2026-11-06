@@ -1,6 +1,6 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–8. adımları tamamlandı; sıradaki adım sıralama ve paylaşım. 8. adımın PR inceleme/merge işlemi kullanıcıya bırakılır.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–9. adımları tamamlandı; sıradaki iş 10. adım olan yönetim paneli.
 
 ## Mevcut durum
 
@@ -8,7 +8,7 @@
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
 - React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. 6. adımda özgün SVG/CSS penaltı sahnesi, beş görsel hedef, sonuç haritası, mobil form ve azaltılmış hareket eklendi. 7. adımda kullanıcı Supabase projesi ve Google istemcisi hazırladı; gerçek Auth yerel sentetik oyunla doğrulandı. Hosted oyun migration/dağıtımı yapılmadı; ajan ücretli plan etkinleştirmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adım [PR #6](https://github.com/oonacitarhan/doksana/pull/6) kullanıcı tarafından merge edildi (`e3499e5`); 8. adımın dalı `codex/arsiv-antrenmanlari`.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adım [PR #6](https://github.com/oonacitarhan/doksana/pull/6) kullanıcı tarafından merge edildi (`e3499e5`); 8. adım [PR #7](https://github.com/oonacitarhan/doksana/pull/7) kullanıcı tarafından merge edildi (`961e654`); 9. adımın dalı `codex/siralama-paylasim`.
 
 ## Okuma sırası
 
@@ -100,9 +100,19 @@
 - Gerçek Google oturumuyla tarayıcıda 500 ve ardından 420 puanlık sentetik antrenman; son 420/en iyi 500. Günlük maçın 0 puanı ve bekleyen ikinci sorusu korundu. Yenileme ve listeden yarım tura dönüş yeni süre vermedi; süre bitince sonraki soru bekledi. 360 pikselde yatay taşma ve konsol hatası görülmedi. İki fiziksel cihaz hâlâ beta öncesi kontrol edilecek.
 - Yerel mevcut test DB'sine `202611060009` uygulandı; Google oturumu korunup PostgREST şeması yenilendi. Hosted DB veya araştırma soruları değiştirilmedi; yeni hizmet/bağımlılık/ücretli plan yok. Ayrıntılı antrenmanların sıkıştırılması, yarım tur yaşam döngüsü ve düzenli silme 11. aşamada genel yayından önce tamamlanmalıdır. [Rehber](ARSIV.md), [ADR 0004](decisions/0004-arsiv-ve-antrenman-sonuclari.md).
 
+## Tamamlanan 9. adım: Sıralama ve paylaşım
+
+- K37/K38 kullanıcı tarafından seçildi: 3–24 karakter Türkçe/ASCII harf, rakam, alt çizgi; benzersizlikte Türkçe/ASCII ve harf büyüklüğü eşdeğer. Ad değiştirilebilir; e-posta varsayılan ad yapılmaz. Sıralama 1,1,3; en fazla 50 kişi ve dışarıdaki oyuncunun ayrı kendi sırası.
+- Profil RLS ve benzersiz üretilmiş anahtarla korunur. Kamu yanıtı yalnız takma ad, sıra ve puan içerir; kendi sıra ayrı oturum denetimli yoldadır. Antrenman, misafir, adsız hesap ve demo sonuçları dışlanır. Tekil resmî sonuçtan doğrudan okuma ikinci puan güncellemesini önler.
+- Biten günün yarım hesap turları en fazla 100'lük gruplarla mevcut motorda kesinleşir; eksik varsa kısmi sıra gösterilmez. Düzenli kapanış ve rate limit 11. aşamada bağlanmalıdır. 100 günlük oyuncu hedefiyle yük/gecikme ölçülmeden kapasite garantisi verilmez.
+- Tamamlanan turlarda istemcide 1080×1920 PNG, dosya/metin paylaşımı, indirme ve kopyalama yedekleri var. Cevap, e-posta ve hesap/tur kimliği paylaşım modeline girmez; demo/antrenman etiketleri korunur. Yeni bağımlılık, hizmet veya sürekli maliyet yok.
+- Doğrulama: 87 DB/HTTP/migration ve 40 hızlı test; lint/tür/build. Ad çakışma yarışı, yetki/CSRF, üst 50 dışındaki sıra, 101 turun iki grupta kapanışı ve paylaşım mahremiyeti sınandı. `dense_rank()` mutasyonu 1,1,3 testinde yakalandı; geri yükleme sonrası 9 sıralama DB testi yeniden geçti. Beş eksenli kod/diff ve gizli bilgi incelemesi yapıldı.
+- Önceki geçici ortam kapanmıştı; yeni sentetik ortam ve mevcut izinlerle gerçek Google girişi çalıştı. Yerel `Deneme_9` profili kaydedildi; 500 puanlık maç, PNG indirme/görsel inceleme ve metin kopyalama doğrulandı. Demo kamu listesine girmedi. 360×800 görünümünde taşma/konsol hatası görülmedi. Fiziksel iPhone/Android native paylaşımı beta öncesi sınanmalı.
+- Hosted DB/üretim dağıtımı ve araştırma havuzu değiştirilmedi. [Rehber](SIRALAMA_VE_PAYLASIM.md), [ADR 0005](decisions/0005-kamu-siralamasi-ve-istemci-paylasimi.md).
+
 ## Sıradaki uygulama işi
 
-Planın **0–8. adımları tamamlandı**. **9. adım: Sıralama ve paylaşım** sırada: Google hesabı ve seçilmiş takma ad, günlük üst 50 + kendi sıra, eşit puana eşit sıra, Türkçe PNG/metin paylaşımı. Yalnız uygun resmî sonuçlar dahil edilmeli; antrenmanlar ve sentetik yayınlar kamu sıralamasına karışmamalı. Kullanıcı mevcut PR'ı merge edip devam talimatı verdiğinde başla. Önce Git durumunu ve güncel talimatları kontrol et; `.dev.vars` içeriğini göstermeden varlığını doğrula, kullanıcı değişikliklerini koru. Üretim hostu, hosted oyun şeması ve fiziksel cihaz kontrolleri henüz tamamlanmış sayılmaz.
+Planın **0–9. adımları tamamlandı**. **10. adım: Yönetim paneli** sırada: kaynak, alias ve kademe editörü; önizleme, yayın takvimi ve audit. Yetki denetimi, eksik içerikle yayın engeli ve yayımlanmış sürüm kilidi korunmalı. Yönetici hesabı/yetkisi kurulmuş varsayılmamalı; yetkilendirme gerektiren ürün kararı sorulurken bağımsız kod/test işi sürdürülmeli. Kullanıcı mevcut PR'ı merge edip devam talimatı verdiğinde başla. Önce Git durumunu ve güncel talimatları kontrol et; `.dev.vars` içeriğini göstermeden varlığını doğrula, kullanıcı değişikliklerini koru. Üretim hostu, hosted oyun şeması ve fiziksel cihaz kontrolleri henüz tamamlanmış sayılmaz.
 
 Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
@@ -116,4 +126,4 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 8. adımı tamamlandı; PR merge edildiyse 9. adım olan sıralama ve paylaşımdan küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 9. adımı tamamlandı; PR merge edildiyse 10. adım olan yönetim panelinden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.

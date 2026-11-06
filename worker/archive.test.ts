@@ -1,5 +1,6 @@
 import { it, expect } from 'vitest'
-import { parseArchive, validDay } from '../shared/archive'
+import { parseArchive } from '../shared/archive'
+import { validDay } from '../shared/day'
 it('arşiv yanıtından yalnız izinli alanları seçer; sıralama/imleç ve puan bozukluğunu reddeder', () => {
   const day={play_date:'2026-11-05',is_demo:true,active_round_id:null,official_result:null,last_practice:{total_points:100,completed_at:'2026-11-06T00:00:00Z',secret:'saklı'},best_practice:null,answer_key:['saklı']}
   const page={days:[day],next_before:null,server_now:'2026-11-06T00:00:00Z'}

@@ -76,6 +76,8 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K34 | Cevap için ek ağ toleransı yok. Atomik DB işleminde güncel sunucu saati kayıtlı son zamandan küçük olmalı; istemci saati belirleyici değil. |
 | K35 | Resmî sonuçlar ve arşivin en iyi/son özetleri hesap ömrünce; normalize gönderimler 30 gün, operasyon logları 14 gün saklanır. Ham istek gövdeleri loglanmaz. |
 | K36 | Sıralamanın ilk görünümü üst 50 ve oyuncunun kendi sırası; yeni eksik cevap düzeltmesinin kademesi aynı düzeltme sürümünde gerekçesiyle sabitlenir. |
+| K37 | Takma ad 3–24 karakter; Türkçe/ASCII harf, rakam ve alt çizgi. Büyük/küçük harf ve Türkçe/ASCII farkı benzersizlikte yok sayılır. Sonradan değiştirilebilir; e-posta varsayılan ad olmaz. |
+| K38 | Eşitlikte 1, 1, 3 sıralaması; ilk listede en fazla 50 kişi. Eşit puandaki alfabetik görünüm sıralamayı değiştirmez; oyuncunun kendi satırı ayrıca gösterilir. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -496,7 +498,7 @@ Sunucu sıralamaya istemcinin gönderdiği toplamı eklemez. Tamamlanmış resm�
 
 Özetin güncellenmesi turu tamamlama işlemiyle tutarlı olacak; aynı turun ikinci tamamlanma çağrısı sayacı ikinci kez artırmayacak. Bu küçük tablo yoğun trafikte sıcak yazma noktası olursa ölçüm sonrası bölünmüş sayaç veya kuyruklu toplulaştırma eklenebilir. İlk günden dağıtık sayaç altyapısı zorunlu değil.
 
-Önerilen ilk liste üst 50 sonuç ve kullanıcının kendi sırasıdır. Kamu listesi kısa süreli önbelleklenebilir; oyuncunun kendi kayıtları özel ve önbellek dışı kalır.
+K36/K38 uyarınca ilk liste en fazla 50 sonuç ve kullanıcının kendi sırasıdır. Eşit puana aynı sıra verilir (1, 1, 3); eşit puanlı satırlar yalnız görünüm için takma ad anahtarına göre alfabetik dizilir. Kamu listesi kısa süreli önbelleklenebilir; oyuncunun kendi kayıtları özel ve önbellek dışı kalır.
 
 ### Paylaşım
 
@@ -629,7 +631,7 @@ Bu plan kabul edilmiştir; kullanıcı 5 Kasım 2026’da 2. adımdan uygulamaya
 | 6 — Penaltı deneyimi | Beş görsel bölge, doğru/yanlış/süre bitti durumları, mobil giriş | Tamamlandı; sunucu sonucuna bağlı beş hedef ve maç sonu haritası, yanlış/süre doldu görünümleri, mobil form ve azaltılmış hareket doğrulandı. Gerçek telefon klavye kontrolü beta öncesinde yapılmalı |
 | 7 — Google ve senkronizasyon | OAuth, sunucu çerezleri, guest claim, hesap sayfası | Tamamlandı; hesap üstünlüğü ve iki cihazda aynı tur/son zaman kontrollü HTTP sağlayıcısıyla doğrulandı. Gerçek Google giriş/yenileme/çıkış yerel sentetik oyunla geçti; iki fiziksel cihaz ve üretim hostu beta öncesi sınanmalı |
 | 8 — Arşiv | Hesapla erişim, sınırsız ayrı antrenman turları | Tamamlandı; yalnız biten yayınlar, ayrı antrenman sonuçları ve son/en iyi özetler. İki cihaz/son zaman, açma yanıtı kaybı ve resmî sonuç ayrımı sınandı; gerçek Google oturumunda yerel 500/420 denemeleri doğrulandı |
-| 9 — Sıralama ve paylaşım | Günlük liste, eşitlik kuralı, Türkçe PNG/metin | Resmî sonuçtan tek güncelleme; e-posta/cevap sızıntısı yok |
+| 9 — Sıralama ve paylaşım | Günlük liste, eşitlik kuralı, Türkçe PNG/metin | Tamamlandı; benzersiz takma ad, 1,1,3 ve en fazla 50 kişi + kendi sıra. Yalnız uygun tekil resmî sonuçtan okuma; cevap/kimlik içermeyen PNG/metin. Yerel tarayıcı ve DB/HTTP testleri geçti; fiziksel cihaz paylaşımı beta öncesi sınanmalı |
 | 10 — Yönetim paneli | Kaynak, alias, kademe editörü; önizleme, yayın takvimi, audit | Yetki kontrolü, eksik içerik engeli, yayımlanmış sürüm kilidi |
 | 11 — İşletim ve güvenlik | Harcama uyarıları, rate limit, silme/saklama, yedek prosedürü | Yetki/ağ/kesinti senaryoları ve geri yükleme tatbikatı |
 | 12 — Kapalı deneme | Ücretsiz planlarda 3 kişilik beta; genel yayına hazırlıkta 100 günlük oyuncu hedefi için yük/kullanılabilirlik incelemesi | Kritik hata yok; ölçülen maliyet/gecikme; içerik ve Türkçe son kontrol |
@@ -672,6 +674,8 @@ Her kod adımının incelemesinde ilgili test sonucu ve geri alma etkisi yazıl�
 | Ö08 | Saklama / silme | **Kabul edildi: K35.** Resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce; normalize gönderimler 30 gün; operasyon logları 14 gün. Ham istek gövdeleri loglanmaz. 30 günden eski düzeltmelerde tüm yanlış denemeler yeniden değerlendirilemez; bu sınır kullanıcıya açıklanır. |
 
 Alan adı, kullanılacak Google/Cloudflare/Supabase hesaplarının sahipliği, yönetici hesapları ve veri sorumlusu/iletişim bilgileri dağıtımda gerekecek; henüz seçilmiş veya oluşturulmuş sayılmıyor. Bunlar yerel iskelet çalışmasının tekrar ürün onayına açılmasını gerektirmez. İlk sürüm ödeme/reklam içermez. Paket sürümleri, gerçek bölge gecikmesi, rate limit eşikleri ve performans ölçümleri ilgili uygulama adımında doğrulanacak ayrıntılardır.
+
+6 Kasım 2026 ek tercihi: **K37/K38 kabul edildi.** Takma ad 3–24 karakter, Türkçe/ASCII harf–rakam–alt çizgi; Türkçe/ASCII ve harf büyüklüğü benzersizlikte eşdeğer, ad değiştirilebilir. Sıralama 1, 1, 3 ve en fazla 50 kişi; kendi sıra ayrıca gösterilir.
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 

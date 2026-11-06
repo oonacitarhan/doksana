@@ -1,12 +1,14 @@
 import Game from './Game'
 import Account from './Account'
 import Archive from './Archive'
+import Leaderboard from './Leaderboard'
 import { uuidPattern } from '../shared/game'
 import './archive.css'
 
 export default function App() {
   const path = window.location.pathname
   const accountPage = path === '/hesap'
+  const leaderboardPage = path === '/siralama'
   const archivePage = path === '/arsiv'
   const round = path.startsWith('/arsiv/tur/') ? path.slice('/arsiv/tur/'.length) : null
   return (
@@ -19,9 +21,10 @@ export default function App() {
       <nav className="page-nav" aria-label="Ana menü">
         <a href="/" aria-current={path==='/'?'page':undefined}>Günlük maç</a>
         <a href="/arsiv" aria-current={path.startsWith('/arsiv')?'page':undefined}>Arşiv</a>
+        <a href="/siralama" aria-current={leaderboardPage?'page':undefined}>Sıralama</a>
         <a href="/hesap" aria-current={accountPage?'page':undefined}>Hesabım</a>
       </nav>
-      {accountPage ? <Account page /> : archivePage ? <><Account /><Archive /></> : round !== null ? <>
+      {accountPage ? <Account page /> : leaderboardPage ? <><Account /><Leaderboard /></> : archivePage ? <><Account /><Archive /></> : round !== null ? <>
         <Account /><section className="archive-play" aria-label="Arşiv antrenmanı"><p><a href="/arsiv">← Arşive dön</a></p>
           {uuidPattern.test(round)?<Game archiveRound={round}/>:<p>Arşiv turu bulunamadı.</p>}
         </section>

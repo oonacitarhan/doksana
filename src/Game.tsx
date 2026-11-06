@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
 import type { GameState } from '../shared/game'
+import ShareResult from './ShareResult'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
@@ -259,7 +260,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     </>}
     </div>
     </div>
-    {state?.status === 'completed' && <ShotMap questions={state.questions} />}
+    {state?.status === 'completed' && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state}/></>}
     <details className="tier-legend"><summary>Beş gol bölgesi</summary><ol>
       {['Ortaya', 'Açığa', 'Köşeye', 'Direk dibine', 'Doksana'].map((label, index) => <li key={label}><strong>{(index + 1) * 20}</strong> · {label}</li>)}
     </ol></details>

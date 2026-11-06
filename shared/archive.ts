@@ -1,8 +1,5 @@
 import { isRecord, uuidPattern } from './game'
-export const dayPattern = /^\d{4}-\d{2}-\d{2}$/
-export function validDay(value: string) {
-  return dayPattern.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value
-}
+import { validDay } from './day'
 export interface ScoreSummary { total_points: number; completed_at: string }
 export interface ArchiveDay {
   play_date: string
