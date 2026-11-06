@@ -1,8 +1,14 @@
 import Game from './Game'
 import Account from './Account'
+import Archive from './Archive'
+import { uuidPattern } from '../shared/game'
+import './archive.css'
 
 export default function App() {
-  const accountPage = window.location.pathname === '/hesap'
+  const path = window.location.pathname
+  const accountPage = path === '/hesap'
+  const archivePage = path === '/arsiv'
+  const round = path.startsWith('/arsiv/tur/') ? path.slice('/arsiv/tur/'.length) : null
   return (
     <main className="stadium">
       <header className="masthead">
@@ -10,7 +16,16 @@ export default function App() {
         <span className="edition">GÜNLÜK FUTBOL HAFIZASI</span>
       </header>
 
-      {accountPage ? <Account page /> : <>
+      <nav className="page-nav" aria-label="Ana menü">
+        <a href="/" aria-current={path==='/'?'page':undefined}>Günlük maç</a>
+        <a href="/arsiv" aria-current={path.startsWith('/arsiv')?'page':undefined}>Arşiv</a>
+        <a href="/hesap" aria-current={accountPage?'page':undefined}>Hesabım</a>
+      </nav>
+      {accountPage ? <Account page /> : archivePage ? <><Account /><Archive /></> : round !== null ? <>
+        <Account /><section className="archive-play" aria-label="Arşiv antrenmanı"><p><a href="/arsiv">← Arşive dön</a></p>
+          {uuidPattern.test(round)?<Game archiveRound={round}/>:<p>Arşiv turu bulunamadı.</p>}
+        </section>
+      </> : <>
       <Account />
       <section className="hero" aria-labelledby="title">
         <p className="eyebrow">BİLDİĞİN FUTBOL. BEKLENMEDİK CEVAPLAR.</p>

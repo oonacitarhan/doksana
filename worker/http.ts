@@ -1,4 +1,5 @@
 import type { Context } from 'hono'
+import { isRecord } from '../shared/game'
 
 export type GameBindings = {
   DATABASE_RPC_URL?: string
@@ -39,4 +40,15 @@ export async function rpc(c: Context<GameEnv>, method: string, parameters: Recor
     throw new GameError(503, 'Oyun hizmetine ulaşılamadı. Yeniden deneyin.')
   }
   return response.status === 204 ? null : response.json() as Promise<unknown>
+}
+
+export async function input(c: Context<GameEnv>, keys: string[]) {
+  const text = await c.req.text()
+  let value: unknown = {}
+  if (text) {
+    if (c.req.header('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') throw new GameError(400, 'JSON gönderimi gerekli.')
+    try { value = JSON.parse(text) } catch { throw new GameError(400, 'JSON okunamadı.') }
+  }
+  if (!isRecord(value) || Object.keys(value).some((key) => !keys.includes(key))) throw new GameError(400, 'Gönderim alanları geçersiz.')
+  return value
 }

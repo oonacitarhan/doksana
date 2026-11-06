@@ -53,3 +53,7 @@ Tek soruluk HTTP sözleşmesi günlük beşliyle değiştirilmiştir; `/api/prot
 48 gerçek PostgreSQL/HTTP/migration testi ve 13 hızlı test; lint, TypeScript ve istemci/Worker derlemesi geçti. Yayın–düzenleme yarışının iki sırası, aynı misafirle eşzamanlı açma/başlatma, beşinci cevabın iki bağlantıda gönderilmesi, 500 puanlık tek özet, son zaman eşitliği, kilit beklerken süre dolması, UTC 21.00 gün geçişi, yeni gün açılışı, rol/sahiplik, yanıt kaybı ve 30 günlük gönderim silme sınandı. Eski şemada yazılmış 80 puanlık prototip golü migration sonrasında korundu ve günlük sonuca karışmadı.
 
 Son zaman karşılaştırması geçici olarak `>=` yerine `>` yapıldığında sınır testi başarısız oldu; özgün migration geri yüklendi. Gerçek tarayıcıda beş gol → 500 puan, yenileme, iki sekmede aynı tur/süre, eski sekme cevabının yeni soruya taşınmaması ve 360 px görünümde süre sonunda 0 → sonraki sorunun beklemesi kontrol edildi. İstemci çıktısında cevap anahtarı veya ayrıcalıklı DB bilgisi bulunmadı. Bu doğrulama üretim yükü, gerçek oyuncu gecikmesi veya sağlayıcı/Auth doğrulaması değildir.
+
+## 8. aşama ile ortak tur sözleşmesi
+
+Günlük tur yolları artık hesapla açılmış `practice` turlarına da hizmet eder. Resmî tur `closes_at` değerini korur; antrenmanda bu alan `null`, sorunun son zamanı yine en fazla 30 saniyedir. Başlat/cevap/bitir normalleştirme ve zaman kuralları tek motordadır. Ayrı sonuç tabloları ve geçmiş gün kapısı [arşiv rehberinde](ARSIV.md) açıklanır.

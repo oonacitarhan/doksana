@@ -118,3 +118,13 @@ describe('Beşli yanıt sözleşmesi', () => {
     expect(() => parseGameState({ ...state, questions: [{ ...active, deadline: '2026-11-07T12:00:30Z' }, ...state.questions.slice(1)] })).toThrow()
   })
 })
+
+it('arşiv turunda günlük kapanış yoktur; soru yine en fazla 30 saniyedir', () => {
+  const practice = { ...state, mode: 'practice', closes_at: null }
+  expect(parseGameState(practice).mode).toBe('practice')
+  expect(() => parseGameState({ ...practice, mode: 'official' })).toThrow()
+  expect(() => parseGameState({ ...practice, closes_at: state.closes_at })).toThrow()
+  const started = { ...practice, questions: practice.questions.map((q, n) => n ? q : { ...q, status:'active',prompt:'Geçmiş gün sorusu',scope_note:'Sentetik',started_at:'2026-11-07T12:00:00Z',deadline:'2026-11-07T12:00:30Z' }) }
+  expect(parseGameState(started).questions[0].status).toBe('active')
+  expect(() => parseGameState({ ...started, questions: started.questions.map((q,n)=>n?q:{...q,deadline:'2026-11-07T12:00:31Z'}) })).toThrow()
+})

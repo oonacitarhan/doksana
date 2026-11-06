@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, beforeEach, it, expect } from 'vitest'
+import { beforeAll, afterAll, beforeEach, afterEach, it, expect, vi } from 'vitest'
 import { createLocalGame } from '../../scripts/local-game'
 import { authProvider } from '../helpers/auth-provider'
 import app from '../../worker/index'
@@ -15,6 +15,7 @@ beforeAll(async () => {
 })
 afterAll(async () => { game?.close(); await provider?.close() })
 beforeEach(() => { game.db.sql('truncate doksana_game.guests cascade; truncate doksana_auth.oauth_attempts;'); provider.unavailable(false); provider.google(true) })
+afterEach(() => vi.unstubAllGlobals())
 function device() {
   const cookies = new Map<string, string>()
   return {
@@ -112,4 +113,47 @@ it('30 günlük oturum sona erince misafir turu oluşturmaz; yenileme kesintisi 
   expect((await a.request('/api/turlar', 'POST')).status).toBe(401)
   expect(a.cookies.has('doksana_guest')).toBe(false)
   expect(game.db.sql('select count(*) from doksana_game.guests;')).toBe(players)
+})
+it('arşiv yalnız Google hesabına açıktır; yeni deneme ve yenileme resmî turu değiştirmez', async () => {
+  const guest = device(); expect((await guest.request('/api/arsiv')).status).toBe(401)
+  const a = device(); const b = device(); await login(a); await login(b)
+  const daily = await open(a)
+  const page = await (await a.request('/api/arsiv')).json()
+  expect(page.days).toHaveLength(1)
+  const day = page.days[0].play_date; const id = crypto.randomUUID()
+  const start = await a.request(`/api/arsiv/${day}/turlar`, 'POST', JSON.stringify({requestId:id}))
+  expect(start.status).toBe(200); const round = await start.json(); expect(round.mode).toBe('practice')
+  expect((await (await a.request(`/api/arsiv/${day}/turlar`,'POST',JSON.stringify({requestId:id}))).json()).id).toBe(round.id)
+  const active = await (await a.request(`/api/turlar/${round.id}/sorular/1/baslat`,'POST')).json()
+  const resumed = await (await b.request(`/api/turlar/${round.id}`)).json()
+  expect(resumed.questions[0].deadline).toBe(active.questions[0].deadline)
+  expect((await guest.request(`/api/turlar/${round.id}`)).status).toBe(401)
+  expect((await open(a)).id).toBe(daily.id)
+  expect((await (await a.request('/api/arsiv')).json()).days[0].active_round_id).toBe(round.id)
+  expect(JSON.stringify(page)).not.toMatch(/owner_hash|token|question_version|display_name/)
+})
+it('arşivde bozuk tarih, fazla alan, bugün ve gelecek günü reddeder', async () => {
+  const a=device(); await login(a)
+  expect((await a.request('/api/arsiv?before=2026-02-30')).status).toBe(400)
+  expect((await a.request('/api/arsiv?user_id=other')).status).toBe(400)
+  expect((await a.request('/api/arsiv/2099-01-01/turlar','POST',JSON.stringify({requestId:crypto.randomUUID()}))).status).toBe(403)
+  expect((await a.request('/api/arsiv/2026-02-30/turlar','POST',JSON.stringify({requestId:crypto.randomUUID()}))).status).toBe(400)
+  const page=await(await a.request('/api/arsiv')).json()
+  expect((await a.request(`/api/arsiv/${page.days[0].play_date}/turlar`,'POST',JSON.stringify({requestId:crypto.randomUUID(),points:500}))).status).toBe(400)
+})
+it('antrenman açıldıktan sonra yanıt kaybolursa aynı istekle tek tur döndürür', async () => {
+  const a=device(); await login(a)
+  const page=await(await a.request('/api/arsiv')).json(); const day=page.days[0].play_date
+  const realFetch=globalThis.fetch;let lose=true
+  vi.stubGlobal('fetch',async(...args:Parameters<typeof fetch>)=>{
+    const response=await realFetch(...args)
+    if(String(args[0]).endsWith('/doksana_open_practice')&&lose){lose=false;throw new Error('Test: yanıt kayboldu.')}
+    return response
+  })
+  const body=JSON.stringify({requestId:crypto.randomUUID()})
+  expect((await a.request(`/api/arsiv/${day}/turlar`,'POST',body)).status).toBe(503)
+  const saved=game.db.sql("select id from doksana_game.rounds where mode='practice';")
+  const retry=await a.request(`/api/arsiv/${day}/turlar`,'POST',body)
+  expect(retry.status).toBe(200);expect((await retry.json()).id).toBe(saved)
+  expect(game.db.sql("select count(*) from doksana_game.rounds where mode='practice';")).toBe('1')
 })
