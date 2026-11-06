@@ -91,7 +91,7 @@ begin
   when 'audit' then
     if p_cursor is not null and p_cursor!~'^[0-9]{1,18}$' then raise invalid_parameter_value; end if;
     return (with page as(select a.id,a.action,a.target_id,a.before_value,a.after_value,a.reason,a.created_at,
-      coalesce(p.display_name,case when a.actor is null then 'Veritabanı yöneticisi' else 'Yönetici' end) as actor_name
+      coalesce(p.display_name,case when a.action in ('role_grant','role_revoke') then 'Veritabanı yöneticisi' when a.actor is null then 'Silinmiş yönetici' else 'Yönetici' end) as actor_name
       from doksana_admin.audit a left join doksana_auth.profiles p on p.player_id=a.actor
       where p_cursor is null or a.id<p_cursor::bigint order by a.id desc limit 21)
       select jsonb_build_object('items',coalesce((select jsonb_agg(row_to_json(item) order by id desc) from(select * from page order by id desc limit 20)item),'[]'::jsonb),

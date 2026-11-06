@@ -91,3 +91,30 @@ it('taslak sorulu takvim yayımlanmaz; DB önizlemesi Türkçe/ASCII ve belirsiz
   expect(preview('Arda')).toMatchObject({outcome:'ambiguous'})
   expect(preview('Bilinmeyen')).toMatchObject({outcome:'wrong'})
 })
+it('iki yönetici aynı taslağı eşzamanlı kaydederse yalnız güncel revizyonu alan yazma başarılı olur',async()=>{
+  grant();const otherUser=crypto.randomUUID(),other=JSON.parse(db.sql(`select public.doksana_link_account('${otherUser}',null,null);`)).owner_hash
+  db.sql(`select doksana_admin.set_member('${otherUser}',true,'İkinci sentetik editör');`)
+  const copy=clone(),detail=read('detail',copy.id)
+  const writes=await Promise.allSettled([owner,other].map((hash,n)=>db.sqlAsync(`select public.doksana_admin_command('${hash}','${crypto.randomUUID()}','save',${literal({id:copy.id,expected:0,document:{...detail,prompt:`Eşzamanlı sentetik editör ${n}`},reason:'İki editör yarışı'})});`,`edit_${n}`)))
+  expect(writes.filter(v=>v.status==='fulfilled')).toHaveLength(1)
+  expect(read('detail',copy.id).editor_revision).toBe(1)
+})
+it('yeni cevap/kaynak ekleme çalışır; soru ve audit listeleri 20 kayıtla sayfalanır',()=>{
+  grant();const created=command('create',{key:'PANEL_'+crypto.randomUUID(),topic:'Sentetik',pool_group:'prototype',prompt:'Örnek soru',scope_note:'Sentetik kadro',reason:'Yeni içerik testi'})
+  const original=read('detail',version),detail=read('detail',created.id)
+  detail.sources=original.sources;detail.answers=[{...original.answers[0],id:crypto.randomUUID(),tier:5}];detail.checks={scope:true,answers:true,aliases:true,evidence:true}
+  command('save',{id:created.id,expected:0,document:detail,reason:'Cevap ve kanıt ekle'})
+  expect(read('detail',created.id).issues).toEqual([])
+  db.sql("insert into doksana_content.questions(key,topic,pool_group) select 'SAYFA_'||n,'Sentetik','prototype' from generate_series(1,22)n;insert into doksana_content.question_versions(question_key,revision,prompt,scope_note)select key,1,'Sentetik soru','Sentetik kapsam'from doksana_content.questions where key like 'SAYFA_%';")
+  const first=read('list'),second=read('list',null,first.next)
+  expect(first.items).toHaveLength(20);expect(first.next).toBeTypeOf('string')
+  expect(new Set([...first.items,...second.items].map((v:{key:string})=>v.key)).size).toBe(first.items.length+second.items.length)
+  expect(read('audit').items.length).toBeLessThanOrEqual(20)
+})
+it('hesap silinince eski içerik işlemini veritabanı yöneticisine yanlış atfetmez',()=>{
+  grant();clone()
+  const otherUser=crypto.randomUUID(),other=JSON.parse(db.sql(`select public.doksana_link_account('${otherUser}',null,null);`)).owner_hash
+  db.sql(`select doksana_admin.set_member('${otherUser}',true,'Denetim için ikinci yönetici');delete from doksana_game.guests where id=(select player_id from doksana_auth.accounts where user_id='${user}');`)
+  owner=other
+  expect(read('audit').items.find((a:{action:string})=>a.action==='clone').actor_name).toBe('Silinmiş yönetici')
+})
