@@ -47,3 +47,11 @@ Mevcut sonuç: **35 soru, 346 cevap kaydı, 204 varlık ve 37 farklı kaynak**. 
 Önizleme her sorunun tam metnini, kapsamını, editör notunu, bütün cevap/yazımları, DB anahtarlarını, eksik yayın koşullarını ve kayıtlı kaynakları gösterir. HTML çıktısı metinleri escape eder, script çalıştırmaz ve yalnız loopback adresine bağlanır. Kaynaklar bu teknik içe aktarım sırasında yeniden araştırılmış sayılmaz.
 
 Ek testler aynı dosyanın tekrarını, hatalı kaynakta tam rollback’i, eski/yeni revizyonları, SQL/HTML işaretlerinin veri olarak kalmasını ve iki eşzamanlı DB bağlantısında yayın–düzenleme kilidini doğrular. Test izolasyonu varsayılan PostgreSQL `READ COMMITTED` düzeyindedir. Bulutta kullanılacak PostgreSQL sürümü, Supabase Data API/Auth ve gerçek yetkili RPC akışı ilgili kurulum adımında ayrıca doğrulanacaktır.
+
+## 50 soruluk havuzun hosted aktarımı — 6 Kasım 2026
+
+Kullanıcı `research/soru_havuzu_50.json` paketini canlı yönetimde görmek ve sonraki iki günün sorularını kendisi seçmek istedi. Paket tek transaction içinde denendi/geri alındı, ardından 50 taslak sürüm ve 1541 cevap olarak aktarıldı. Mevcut içe aktarım fonksiyonu kullanıldı; dosya kökeni aynı import kaydında 50 soruluk dosyaya düzeltildi. Dosyanın SHA-256 özeti tekrar çağrısında ikinci aktarımı engelledi.
+
+Editoryal kademeler ve gerekçeler korundu; düşük/orta güven low/medium, sol/sağ yön left/right olarak eşlendi. Cevapların dosyada belirtilen kanıt kaynaklarıyla 1541 bağı kuruldu. Gerçek DB normalleştiricisinde soru içi alias çakışma grubu 0. Kapsam/cevap/kaynak/alias inceleme onayları kapalı kaldı; hiçbir sürüm yayımlanmadı ve günlük takvim seçilmedi. Kaynakların içerik doğruluğunun yeniden araştırıldığı iddia edilmez.
+
+Gerçek yönetici oturumunda liste, örnek soru ayrıntısı/puanları/kaynakları ve takvim seçimleri doğrulandı. Liste 20'şer sayfalanır. Takvim seçeneklerine yüklenen sayfalar ve açılan sorular eklenir. İnceleme/kilit işlemleri tamamlandıktan sonra kullanıcı beşli taslağını ve planlamasını yapar; resmî yayın için sentetik deneme kutusu kapalı olmalıdır.
