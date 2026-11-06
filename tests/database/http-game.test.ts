@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createLocalGame } from '../../scripts/local-game'
-import app from '../../worker/index'
+import actualApp from '../../worker/index'
+const app = { request: (url: string, init: RequestInit = {}, env: Parameters<typeof actualApp.request>[2]) => actualApp.request(url, { ...init, headers: { 'CF-Connecting-IP': '203.0.113.7', ...init.headers } }, env) }
 
 let game: Awaited<ReturnType<typeof createLocalGame>>
 beforeAll(async () => { game = await createLocalGame() })
@@ -9,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('Hono → gerçek PostgREST → PostgreSQL', () => {
   it('çerezli yanlış→doğru akışında yenileme ve tekrarı korur; RPC anonim çağrılamaz', async () => {
-    const env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true' }
+    const env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true', RATE_LIMIT_SECRET: 'r'.repeat(43) }
     const origin = 'https://doksana.example'
     const create = await app.request(`${origin}/api/turlar`, {
       method: 'POST', headers: { Origin: origin },
@@ -37,7 +38,7 @@ describe('Hono → gerçek PostgREST → PostgreSQL', () => {
   })
 
   it('DB golü yazdıktan sonra yanıt kaybolursa aynı istekle önceki sonucu döndürür', async () => {
-    const env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true' }
+    const env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true', RATE_LIMIT_SECRET: 'r'.repeat(43) }
     const origin = 'https://doksana.example'
     const create = await app.request(`${origin}/api/turlar`, { method: 'POST', headers: { Origin: origin } }, env)
     const round = await create.json()
@@ -64,7 +65,7 @@ describe('Hono → gerçek PostgREST → PostgreSQL', () => {
   })
 
   it('iki sekme aynı beşliyi sürdürür; eski soruya cevap yeni soruya yazılmaz ve sonuç 500 olur', async () => {
-    const env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true' }
+    const env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true', RATE_LIMIT_SECRET: 'r'.repeat(43) }
     const origin = 'https://doksana.example'
     const create = await app.request(`${origin}/api/turlar`, { method: 'POST', headers: { Origin: origin } }, env)
     const round = await create.json()

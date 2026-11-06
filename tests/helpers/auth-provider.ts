@@ -15,6 +15,13 @@ export async function authProvider() {
     const url = new URL(req.url!, 'http://127.0.0.1')
     const send = (data: unknown, status = 200) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)) }
     if (unavailable) return send({}, 503)
+    if(req.method==='DELETE'&&url.pathname.startsWith('/auth/v1/admin/users/')) {
+      if(req.headers.apikey!=='test-admin')return send({},401)
+      const id=url.pathname.split('/').at(-1)
+      for(const [key,value] of access)if(value===id)access.delete(key)
+      for(const [key,value] of refresh)if(value===id)refresh.delete(key)
+      return send({})
+    }
     if (req.headers.apikey !== 'test-publishable') return send({}, 401)
     if (url.pathname === '/auth/v1/user') {
       const user = access.get(req.headers.authorization?.replace('Bearer ', '') ?? '')

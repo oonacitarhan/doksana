@@ -1,3 +1,4 @@
+import{deletionAvailable,runDeletions}from'./deletion'
 import{databaseRpc,type GameBindings}from'./http'
 import{isRecord}from'../shared/game'
 const tasks=['close_official','retention','rates','guests']as const
@@ -19,6 +20,8 @@ export async function runMaintenance(env:GameBindings){
 }
 export async function scheduled(_event:{cron:string;scheduledTime:number},env:GameBindings){
   const report=await runMaintenance(env)
+  const deletions=deletionAvailable(env)?await runDeletions(env):{ok:true,disabled:true,processed:0}
+  if(!deletions.ok){console.error(JSON.stringify({event:'account_deletion_failed'}));throw new Error('Hesap silme tamamlanamadı.')}
   if(!report.ok){console.error(JSON.stringify({event:'maintenance_failed',tasks:report.tasks.filter(task=>!task.ok).map(task=>task.task)}));throw new Error('Düzenli bakım tamamlanamadı.')}
-  console.log(JSON.stringify({event:'maintenance_completed',tasks:report.tasks}))
+  console.log(JSON.stringify({event:'maintenance_completed',tasks:report.tasks,deletions}))
 }

@@ -8,6 +8,7 @@ export type GameBindings = {
   SUPABASE_URL?: string
   AUTH_PUBLISHABLE_KEY?: string
   SESSION_ENCRYPTION_KEY?: string
+  AUTH_ADMIN_KEY?: string
   RATE_LIMIT_SECRET?: string
   APP_ORIGIN?: string
 }
