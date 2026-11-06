@@ -83,6 +83,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K41 | **K43 ile kaldırıldı.** Önceki karar: üç kişilik kapalı beta geçici, sunucuda doğrulanan davet koduyla korunur; içeride misafir ve Google akışları sürer. Kod yalnız katılımcılara paylaşılır; gerçek kişi sayısını teknik olarak tespit etme iddiası yoktur. |
 | K42 | Hosted ortam mevcut Supabase projesini kullanır; DB bağlantısı Git dışındaki yerel ayarlarda hazırlanır. Yeni ücretli proje/plan açılmaz. |
 | K43 | Kullanıcı beta ortamı/davet kapısını kaldırdı. Cloudflare uygulaması ayrı `doksana` Worker olacak; kalıcı hedef `https://doksana.app`. Alan adını Cloudflare üzerinden satın aldığını bildirdi. Diğer uygulamanın ortak workers.dev alt alanı değiştirilmez. Alan adı alımı ücretli Workers/Supabase planı etkinleştirmez; içerik ve yayın kabul kontrolleri sürer. |
+| K44 | 6 Kasım 2026: Uygulama için 50 soru hazırlanacak; soru başına en az 10–15 geçerli cevap isteniyor. Yalnız kadro soruları kullanılmayacak; takım cevaplı sorular da yer alacak. Bu teslimde alt eşik 15 seçildi. Nadirlikler 20/40/60/80/100 editoryal tahmin olarak atanır; ölçülmüş oyuncu frekansı gibi sunulmaz. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -165,7 +166,9 @@ Gerçekten doğru bir cevabın unutulması ile editörün nadirlik fikrini deği
 
 [35 soruluk inceleme havuzu](../research/SORU_HAVUZU_35.md), her soru için oyuncuya gösterilecek metni, geçerli cevapların tam kümesini, sınır koşullarını ve kaynakları içerir. [Yapılandırılmış karşılığı](../research/soru_havuzu_35.json) sonraki içerik aktarımının başlangıcıdır.
 
-Bu havuz **yayınlanmış içerik değildir**. Kaynaklardan doğrulanan cevaplar ile henüz ölçülmemiş nadirlikler ayrıdır. JSON içindeki puan/kademe alanları editör onayı öncesinde boş kalacaktır; kanıtlı futbol bilgisinden ölçülmüş popülerlik sonucu uydurulmayacaktır.
+İlk 35 soruluk havuz **yayınlanmış içerik değildir**; tarihsel inceleme kaydı olarak korunur ve boş puanları değiştirilmez. 6 Kasım 2026 K44 talebiyle hazırlanan [50 soruluk havuz](../research/SORU_HAVUZU_50.md) ve [JSON karşılığı](../research/soru_havuzu_50.json), her soruda 16–75 cevap ve her cevaba editoryal nadirlik/puan içerir. 35 soru takım, 15 soru futbolcu cevaplıdır; yalnız 8 soru kadro üzerinedir. Altı eski soru yeniden kullanıldı; küçük cevaplı diğer eski sorular bu teslimin parçası değildir.
+
+Bu yeni puanlar ölçülmüş popülerlik değildir. Her cevapta editoryal gerekçe ve güven belirtilir; araştırma paketi uygulamaya/yayın takvimine aktarılmış sayılmaz. Yakın dönem ve eşik varyantları aynı günlük beşliye konmaz. Kaynak erişimi ve veri tutarlılığı kontrol edildi; gerçek içerik eşleştiricisiyle aktarım/yayın kontrolü ayrıca uygulanır.
 
 ### Soru yazma standardı
 
@@ -685,6 +688,8 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 6 Kasım 2026 işletim tercihleri: **K39/K40 kabul edildi.** Antrenman ayrıntıları ve yarım turlar şimdilik korunur; hesaba bağlanmamış misafirler son etkinlikten 30 gün sonra silinir. Normalize gönderimlerin 30 günlük süresi değişmedi.
 
 6 Kasım 2026: Başlangıçta K41/K42 seçildi. Sonraki açık talimat **K43**, beta/davet kapısını ve üç kişilik kapalı ortam yaklaşımını kaldırdı; `doksana` Worker ve satın alınan `doksana.app` seçildi. K42 mevcut proje kararı korunur. Ücretli planlar açılmadı; eski beta ifadeleri bu son kararla birlikte okunmalıdır.
+
+6 Kasım 2026 içerik tercihi: **K44 kabul edildi.** 50 soruluk yeni paket, her soruda en az 15 cevap hedefi ve takım cevaplı içerik ağırlığıyla hazırlanır. Editoryal nadirlik atanması yetkilendirildi; bu, ölçülmüş frekans veya otomatik yayın onayı değildir. Teslim: [50 soru](../research/SORU_HAVUZU_50.md), [JSON](../research/soru_havuzu_50.json).
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 
