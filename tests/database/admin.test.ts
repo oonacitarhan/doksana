@@ -26,3 +26,49 @@ it('yetkili soru ayrıntısı kaynak, alias, puan ve yayın sorunlarını verir;
   for(const role of ['anon','authenticated'])expect(()=>db.sql(`set role ${role};select public.doksana_admin_read('${owner}','list',null,null);`)).toThrow(/permission denied/)
   expect(()=>db.sql(`set role service_role;select doksana_admin.set_member('${user}',true,'Kaçak');`)).toThrow(/permission denied/)
 })
+const literal=(v:unknown)=>`'${JSON.stringify(v).replaceAll("'","''")}'::jsonb`
+const command=(action:string,payload:unknown,request=crypto.randomUUID())=>JSON.parse(db.sql(`select public.doksana_admin_command('${owner}','${request}','${action}',${literal(payload)});`))
+const clone=()=>command('clone',{id:version,reason:'Yeni sentetik sürüm'})
+it('klon ayrı taslaktır; eski sürüm kilitli kalır, eşzamanlı editör eski verinin üstüne yazamaz',()=>{
+  grant();const next=Number(db.sql("select max(revision)+1 from doksana_content.question_versions where question_key='DEMO-01';"))
+  const copy=clone(),detail=read('detail',copy.id)
+  expect(detail).toMatchObject({status:'draft',revision:next,editor_revision:0})
+  expect(detail.answers.map((a:{id:string})=>a.id)).not.toContain(read('detail',version).answers[0].id)
+  const changed={...detail,prompt:'Yeni sentetik soru'}
+  expect(command('save',{id:copy.id,expected:0,document:changed,reason:'Metin düzeltme'}).editor_revision).toBe(1)
+  expect(()=>command('save',{id:copy.id,expected:0,document:detail,reason:'Eski sekme'})).toThrow(/güncel|çatış|sürüm/i)
+  expect(read('detail',version).prompt).not.toBe(changed.prompt)
+  expect(()=>command('save',{id:version,expected:0,document:detail,reason:'Yayımlanmışı değiştirme'})).toThrow(/Yayımlanmış/)
+})
+it('eksik içerik yayımlanmaz; alias/kaynak/puan değişikliği kaydolur ve eski/yeni değer audit edilir',()=>{
+  grant();const copy=clone(),detail=read('detail',copy.id)
+  detail.answers[0].tier=null;detail.checks.answers=false
+  command('save',{id:copy.id,expected:0,document:detail,reason:'Editoryal inceleme'})
+  expect(()=>command('publish',{id:copy.id,expected:1,reason:'Eksik yayın'})).toThrow(/Yayın/)
+  expect(read('detail',copy.id).issues.length).toBeGreaterThan(0)
+  expect(read('audit').items.some((v:{action:string;before_value:unknown;after_value:unknown})=>v.action==='save'&&v.before_value&&v.after_value)).toBe(true)
+  const valid=read('detail',copy.id);valid.answers[0].tier=5;valid.checks={scope:true,answers:true,aliases:true,evidence:true}
+  command('save',{id:copy.id,expected:1,document:valid,reason:'İnceleme tamamlandı'})
+  command('publish',{id:copy.id,expected:2,reason:'Teknik koşullar tamam'})
+  expect(read('detail',copy.id).status).toBe('published')
+})
+it('aynı komut/yanıt kaybı tek revizyon üretir; aynı istek farklı gövdeyle kullanılamaz',async()=>{
+  grant();const before=Number(db.sql("select count(*) from doksana_content.question_versions;"));const request=crypto.randomUUID(),body={id:version,reason:'İdempotent klon'}
+  const sql=`select public.doksana_admin_command('${owner}','${request}','clone',${literal(body)});`
+  const values=await Promise.all([db.sqlAsync(sql,'admin_a'),db.sqlAsync(sql,'admin_b')])
+  expect(values[0]).toBe(values[1]);expect(Number(db.sql('select count(*) from doksana_content.question_versions;'))).toBe(before+1)
+  expect(()=>command('clone',{...body,reason:'Değişen gövde'},request)).toThrow(/İstek kimliği/)
+})
+it('günlük taslak tam beşliyle planlanır; geçmiş gün, tekrar soru ve sentetik içeriği gerçek yayın yapma reddedilir',()=>{
+  grant();const day=db.sql("select ((clock_timestamp() at time zone 'Europe/Istanbul')::date+2)::text;")
+  const ids=Array.from({length:5},(_,n)=>`90000000-0000-4000-8000-00000000000${n+1}`)
+  const payload={id:null,expected:null,day,version_ids:ids,is_demo:true,scoring_version:'admin-test-v1',reason:'Sentetik yayın planı'}
+  expect(()=>command('schedule',{...payload,day:'2000-01-01'})).toThrow(/Geçmiş/)
+  expect(()=>command('schedule',{...payload,is_demo:false})).toThrow(/Sentetik/)
+  expect(()=>command('schedule',{...payload,version_ids:[...ids.slice(0,4),ids[0]]})).toThrow()
+  const publication=command('schedule',payload)
+  expect(read('calendar').items.find((p:{id:string})=>p.id===publication.id).phase).toBe('draft')
+  command('plan',{id:publication.id,expected:publication.editor_revision,reason:'Beşliyi takvime al'})
+  expect(read('calendar').items.find((p:{id:string})=>p.id===publication.id).phase).toBe('scheduled')
+  expect(()=>command('schedule',{...payload,id:publication.id,expected:1})).toThrow(/Yayımlanmış/)
+})
