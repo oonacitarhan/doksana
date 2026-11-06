@@ -62,6 +62,10 @@ Google ile giriş yaptıktan sonra `/arsiv` bitmiş yayınları ve kendi sonuçl
 
 `/yonetim` → **İşletim** bakım gecikmesini, eksik yayınları, DB boyutunu ve temizleme kuyruklarını gösterir. 10 dakikalık cron ile resmî gün kapanışı, 30/14 günlük saklama ve hareketsiz misafir temizliği; ortak ağ/oyuncu istek sınırları hazırdır. Antrenman ayrıntıları şimdilik korunur. Hesap silme yalnız uygun sağlayıcı ayarında açık onayla çalışır; gerçek Auth + geçici yerel oyun birleşiminde kapalıdır. Anahtar yenileme ve yedek/restore işlemleri [işletim rehberinde](docs/ISLETIM_VE_GUVENLIK.md), kararlar [ADR 0007](docs/decisions/0007-isletim-ve-veri-yasam-dongusu.md) içindedir. Hosted cron/yedek/fatura bildirimleri henüz kurulmuş sayılmaz.
 
+## Kapalı beta hazırlığı
+
+`npm run beta:check` Git dışındaki `.dev.vars` bağlantı ayarlarını sırları göstermeden denetler. `npm run beta:load` yalıtılmış geçici DB üzerinde 100 oyuncunun tam maçını ölçer; gerçek projeye yük göndermez. Sonuçlar ve henüz yapılmamış katılımcı/cihaz kontrolleri [kapalı beta rehberinde](docs/KAPALI_BETA.md).
+
 ## Kaynaklı içeriği yerelde inceleme
 
 Çalışan Docker ile `npm run test:db` gerçek PostgreSQL testlerini çalıştırır. `npm run content:preview` geçici DB’de 35 soruyu içe aktarır ve `http://127.0.0.1:4174/` adresinde tam cevap/kaynak önizlemesini açar. Yalnız rapor dosyaları için `npm run content:review` kullanılır. Ayrıntılar [içerik şeması ve test rehberinde](docs/ICERIK_SEMASI.md).

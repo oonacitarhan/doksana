@@ -80,6 +80,8 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K38 | Eşitlikte 1, 1, 3 sıralaması; ilk listede en fazla 50 kişi. Eşit puandaki alfabetik görünüm sıralamayı değiştirmez; oyuncunun kendi satırı ayrıca gösterilir. |
 | K39 | Antrenman tur ayrıntıları ve yarım turlar şimdilik korunur; normalize gönderimlerin 30 günlük temizliği sürer. |
 | K40 | Google hesabına bağlanmamış misafirlerin tur ve sonuçları son etkinlikten 30 gün sonra silinir. Girişli hesapların resmî sonuçları hesap ömrünce korunur. |
+| K41 | Üç kişilik kapalı beta geçici, sunucuda doğrulanan davet koduyla korunur; içeride misafir ve Google akışları sürer. Kod yalnız katılımcılara paylaşılır; gerçek kişi sayısını teknik olarak tespit etme iddiası yoktur. |
+| K42 | Kapalı beta mevcut Supabase projesini kullanır; DB bağlantısı Git dışındaki yerel ayarlarda hazırlanır. Yeni ücretli proje/plan açılmaz. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -680,6 +682,8 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 6 Kasım 2026 ek tercihi: **K37/K38 kabul edildi.** Takma ad 3–24 karakter, Türkçe/ASCII harf–rakam–alt çizgi; Türkçe/ASCII ve harf büyüklüğü benzersizlikte eşdeğer, ad değiştirilebilir. Sıralama 1, 1, 3 ve en fazla 50 kişi; kendi sıra ayrıca gösterilir.
 
 6 Kasım 2026 işletim tercihleri: **K39/K40 kabul edildi.** Antrenman ayrıntıları ve yarım turlar şimdilik korunur; hesaba bağlanmamış misafirler son etkinlikten 30 gün sonra silinir. Normalize gönderimlerin 30 günlük süresi değişmedi.
+
+6 Kasım 2026 kapalı beta tercihleri: **K41/K42 kabul edildi.** Kullanıcı geçici beta davet kodunu ve mevcut Supabase projesini seçti.
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 

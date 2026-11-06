@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "types": ["node"], "allowImportingTsExtensions": true },
-  "include": ["vite.config.ts", "vitest*.config.ts", "scripts", "tests/database"]
+  "include": ["vite.config.ts", "vitest*.config.ts", "scripts", "tests/database", "tests/beta"]
 }
