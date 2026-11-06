@@ -63,3 +63,7 @@ Doğruluk, okunabilirlik/sadelik, mimari, güvenlik ve performans diff incelemes
 Hosted oyun migration'ı/üretim dağıtımı yapılmadı. K26/K29 toplu içerik hatası düzeltmesi bu editörün sıradan revizyon işlemi değildir; geçmiş sonuçları yeniden puanlayan gerekçeli kontrol raporu ve düzeltme sürümü genel yayından önce ayrı bir zorunlu dilim olarak tamamlanmalıdır. Bu panelden canlı soru veya puan yerinde değiştirilerek düzeltme yapılmaz. İşletim rate limit'i, 14 günlük audit/log temizliği, hesap silme ve diğer saklama işleri 11. aşamadadır.
 
 Yerel deneyde rol ve 11/12 migration'ları yalnız geçici DB'ye uygulandı; Google oturumu korundu. Kalıcı ortamda geri alma için rol iptali/özelliği kapatma ve kayıtları koruyan ileri migration kullanılır; içerik veya audit tabloları drop edilmez. Önceki migration'ları geri almak yeni tablo verilerini kendiliğinden güvenle taşımaz.
+
+## Hosted erişim ve bulunamayan sayfa
+
+Kullanıcı, açıkça belirttiği doğrulanmış Google hesabının hosted ortamda yönetici yapılmasını istedi. Yetki DB sahibinin mevcut `doksana_admin.set_member` fonksiyonuyla ve audit kaydıyla verilir; e-posta/UUID Git'e yazılmaz. `/yonetim` ve alt yolları statik SPA'dan önce Worker'a gider. Misafir, bitmiş oturum ve yönetici olmayan hesap gerçek HTTP 404 alır; sağlayıcı/DB arızası 503 olarak kalır. Yetkili yanıt `no-store`; her yönetim API'si ayrıca DB rolünü yeniden doğrulamayı sürdürür.
