@@ -37,7 +37,7 @@ export async function runDeletions(env: GameBindings) {
         // Yanıt kaybından sonraki tekrar: yalnız Auth'un açık user_not_found yanıtı yokluk sayılır.
         if (!response.ok) {
           const body: unknown = response.status === 404 ? await response.json() : null
-          if (!isRecord(body) || body.code !== 'user_not_found') throw new Error('Auth silmesi tamamlanamadı.')
+          if (!isRecord(body) || (typeof body.code === 'string' ? body.code : body.error_code) !== 'user_not_found') throw new Error('Auth silmesi tamamlanamadı.')
         }
         await databaseRpc(env, 'doksana_finish_deletion', { p_job: item.job, p_lease: lease })
         processed++

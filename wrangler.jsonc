@@ -13,7 +13,8 @@
     "run_worker_first": [
       "/api",
       "/api/*"
-    ]
+    ],
+    "binding": "ASSETS"
   },
   "observability": {
     "enabled": true,
@@ -25,5 +26,16 @@
     "traces": {
       "enabled": false
     }
-  }
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "DB_SIZE_WARNING_BYTES": "400000000"
+  },
+  "routes": [
+    {
+      "pattern": "doksana.app",
+      "custom_domain": true
+    }
+  ]
 }

@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 10. adımı tamamlandı: yönetim paneli hazır.** Google oturumuna ek DB yönetici rolüyle soru, cevap, kaynak, alias ve kademe düzenlenir; aynı DB kuralıyla eşleşme önizlemesi, yayın kapısı ve beşli takvimi kullanılır. Eski sürüm/puan korunur; iki editörün yazma yarışı ve yinelenen istekte tek etki denetlenir. Gerçek Google hesabı yalnız geçici yerel DB'de kullanıcı onayıyla yetkilendirildi. Hosted oyun şeması, gerçek içerik yayını ve üretim dağıtımı yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda; genel yayın Workers Paid + Supabase Pro sonrasında yapılacak.
+**Planın 2–11. adımları uygulandı; dağıtım ve kabul kontrolleri sürüyor.** K43 ile beta/davet kapısı kaldırıldı. Hedef ayrı `doksana` Worker ve satın alınan `https://doksana.app`; mevcut Supabase projesinde oyun şeması kuruldu. Gerçek içerik yayını, hosted Google/cihaz kabulü ve ücretli genel yayın geçişi henüz tamamlanmadı.
 
 ## Yerel çalışma
 
@@ -61,6 +61,10 @@ Google ile giriş yaptıktan sonra `/arsiv` bitmiş yayınları ve kendi sonuçl
 ## İşletim ve güvenlik
 
 `/yonetim` → **İşletim** bakım gecikmesini, eksik yayınları, DB boyutunu ve temizleme kuyruklarını gösterir. 10 dakikalık cron ile resmî gün kapanışı, 30/14 günlük saklama ve hareketsiz misafir temizliği; ortak ağ/oyuncu istek sınırları hazırdır. Antrenman ayrıntıları şimdilik korunur. Hesap silme yalnız uygun sağlayıcı ayarında açık onayla çalışır; gerçek Auth + geçici yerel oyun birleşiminde kapalıdır. Anahtar yenileme ve yedek/restore işlemleri [işletim rehberinde](docs/ISLETIM_VE_GUVENLIK.md), kararlar [ADR 0007](docs/decisions/0007-isletim-ve-veri-yasam-dongusu.md) içindedir. Hosted cron/yedek/fatura bildirimleri henüz kurulmuş sayılmaz.
+
+## Dağıtım ve yük denemesi
+
+`npm run deploy:check` Git dışındaki `.dev.vars` bağlantı ayarlarını sırları göstermeden denetler. `npm run test:load` yalıtılmış geçici DB üzerinde 100 oyuncunun tam maçını ölçer; gerçek projeye yük göndermez. Sonuçlar ve henüz yapılmamış katılımcı/cihaz kontrolleri [dağıtım rehberinde](docs/DAGITIM.md).
 
 ## Kaynaklı içeriği yerelde inceleme
 

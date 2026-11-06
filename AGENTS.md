@@ -5,7 +5,7 @@
 - Ürün Doksana; depo `oonacitarhan/doksana`.
 - Arayüz, yeni belgeler, commit açıklamaları ve kullanıcı iletişimi Türkçe olmalı. Teknik adları, kanonik yabancı isimleri ve mevcut referans araştırmasının dilini koru.
 - Kabul edilmiş ürün kararlarının ana kaydı [uygulama planının 1. bölümü](docs/UYGULAMA_PLANI.md); inceleme sonrası tercihlerin son durumu 18. bölümde. Yeni kullanıcı yanıtı bu kayıtları ve etkilediği açıklamaları günceller. Kullanıcının en yeni açık talimatı eski belgeye üstün gelir.
-- [ADR 0001](docs/decisions/0001-tam-yigin-onerisi.md) kabul edildi: React/TypeScript/Vite, Hono/Workers ve Supabase PostgreSQL/Auth. Kullanıcı üç kişilik kapalı beta için Free + Free, genel yayından önce Paid + Pro seçti. Değiştirmediği diğer öneriler de kabul edildi; aynı kararları yeniden onaya sunma.
+- [ADR 0001](docs/decisions/0001-tam-yigin-onerisi.md) kabul edildi: React/TypeScript/Vite, Hono/Workers ve Supabase PostgreSQL/Auth. Başlangıçtaki üç kişilik kapalı beta kararı K43 ile kaldırıldı: beta/davet kapısı kullanma; ayrı `doksana` Worker ve satın alınan `doksana.app` hedefiyle ilerle. Mevcut Free + Free kaynaklarını ücretli plana otomatik yükseltme; genel yayın için Paid + Pro maliyet/geçiş kararı korunur. Değiştirmediği diğer öneriler de kabul edildi; aynı kararları yeniden onaya sunma.
 - Kullanıcı planı inceledi ve kabul etti; **5 Kasım 2026’da planın 2. adımından uygulamaya başlama talimatı verdi**. Küçük, doğrulanabilir dilimlerle ilerle; önceki bekleme kaydı kaldırılmıştır. Sağlayıcı hesabı veya ücretli plan kurulmuş sayılmaz. Devam bağlamı [geliştirme devrinde](docs/GELISTIRME_DEVRI.md).
 - Belirsiz ürün davranışını veya bütçe/servis tercihini varsayma. Kararı gerektiren noktayı sor; yanıttan bağımsız yetkili işi sürdür. Daha önce verilmiş kararı yeniden onaya sunma.
 
@@ -20,7 +20,7 @@
 - İçerik hatasında herkes için aynı düzeltme uygulanır: süre içinde kaydedilmiş gönderimlerden düzeltilmiş kümeye göre ilk geçerli cevap sayılır. Eski sonuç ve düzeltme gerekçesi korunur. Normalize gönderimler 30 gün, operasyon logları 14 gün; resmî sonuçlar ve en iyi/son arşiv özetleri hesap ömrünce saklanır. 30 gün sonrası yeniden değerlendirme sınırı açıklanır.
 - Antrenman tur ayrıntıları ve yarım turlar şimdilik korunur; normalize gönderimlerin 30 günlük süresi değişmez. Hesaba bağlanmamış misafir tur/sonuçları son etkinlikten 30 gün sonra silinir (K39/K40).
 - İlk sürümde Google dışında giriş, reklam ve ödeme ekleme. Günlük sıralama, paylaşılabilir sonuç görseli ve içerik yönetimi kabul edilmiş kapsamdadır.
-- İlk aşama ücretsiz planlarda üç kişilik kapalı beta; genel yayından önce Workers Paid + Supabase Pro’ya geç. Genel yayın hedefi 100 günlük aktif oyuncu; ilk ay altyapı bütçesi alan adı hariç 1.000–2.000 TL. Yeni sürekli servis veya plan artışında güncel toplam maliyeti görünür tut; ücretsiz kotayı sınırsız kapasite olarak sunma.
+- K43: beta/davet kapısı yok; Cloudflare uygulaması ayrı `doksana` Worker ve alan adı `doksana.app`. Diğer uygulamanın ortak workers.dev alt alanını değiştirme. Mevcut ücretsiz planlar ücretli sayılmaz; genel yayın için Workers Paid + Supabase Pro geçişi ve bütçesini ayrıca doğrula. Genel yayın hedefi 100 günlük aktif oyuncu; ilk ay altyapı bütçesi alan adı hariç 1.000–2.000 TL. Yeni sürekli servis veya plan artışında güncel toplam maliyeti görünür tut; ücretsiz kotayı sınırsız kapasite olarak sunma.
 
 ## Kanıt ve güvenlik
 

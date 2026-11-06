@@ -16,3 +16,7 @@ RATE_LIMIT_SECRET=BURAYA_43_KARAKTERLIK_BAGIMSIZ_ANAHTAR
 DB_SIZE_WARNING_BYTES=400000000
 # Yalnız yerel HTTP uygulamasında true. Genel ortamda kaldır.
 LOCAL_PROTOTYPE=true
+
+# Hosted dağıtım ayrı .dev.vars.production dosyası kullanır; bu dosyadaki yerel ayarları değiştirme.
+# DATABASE_URL yalnız migration/yedek aracınındır; Worker sırlarına yüklenmez.
+# DATABASE_URL=postgresql://postgres.PROJE_KIMLIGI:URL_KODLU_PAROLA@aws-0-AVRUPA_BOLGESI.pooler.supabase.com:5432/postgres?sslmode=require

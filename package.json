@@ -18,7 +18,11 @@
     "test:db": "vitest run --config vitest.db.config.ts",
     "content:review": "node scripts/review.ts",
     "content:preview": "node scripts/review.ts --serve",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test:load": "vitest run --config vitest.load.config.ts",
+    "deploy:check": "node scripts/deployment-check.ts",
+    "db:hosted": "node scripts/hosted-database.ts",
+    "deploy": "node scripts/deploy.ts"
   },
   "dependencies": {
     "hono": "4.13.16",
