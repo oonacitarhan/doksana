@@ -23,9 +23,8 @@ export default function Calendar({disabled,revision,options,command}:{disabled:b
     <form onSubmit={e=>{e.preventDefault();void command('schedule',{id:editing?.id??null,expected:editing?.revision??null,day,version_ids:slots,is_demo:demo,scoring_version:scoring})}}>
       <fieldset disabled={disabled||optionsRevision!==revision}><legend>{editing?`${editing.play_date} taslağını düzenle`:'Yeni gün'}</legend>
         <label>İstanbul günü<input type="date" required value={day} onChange={e=>setDay(e.target.value)}/></label>
-        <label>Puan sürümü adı<input required maxLength={80} value={scoring} onChange={e=>setScoring(e.target.value)}/></label>
         <label className="check"><input type="checkbox" checked={demo} onChange={e=>setDemo(e.target.checked)}/>Sentetik deneme · kamu sıralamasına dahil değil</label>
-        {slots.map((slot,n)=><label key={n}>{n+1}. soru<select required value={slot} onChange={e=>setSlots(slots.map((old,i)=>i===n?e.target.value:old))}><option value="">Sürüm seç</option>{Array.from(choices.values()).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label>)}
+        {slots.map((slot,n)=><label key={n}>{n+1}. soru<select required value={slot} onChange={e=>setSlots(slots.map((old,i)=>i===n?e.target.value:old))}><option value="">Soru seç</option>{Array.from(choices.values()).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label>)}
         <button type="submit">Beşliyi kaydet</button>{editing&&<button type="button" onClick={()=>{setEditing(null);setDay('');setSlots(['','','','',''])}}>Yeni taslağa geç</button>}
       </fieldset>
     </form>

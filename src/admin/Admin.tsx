@@ -50,7 +50,7 @@ export default function Admin(){
     catch(e){setError(e instanceof Error?e.message:'Alanları kontrol edin.')}
   }
   return<section className="admin" aria-labelledby="admin-title"><p className="eyebrow">İÇERİK YÖNETİMİ</p><h1 id="admin-title">Editör masası.</h1>
-    <p>Yalnız yetkilendirilmiş Google hesapları. İçerik, kaynak ve puan doğruluğu editör incelemesi gerektirir.</p>
+    <p>Soru ve cevapları yönet, günlük beşlileri seç.</p>
     {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
     {pending&&<div className="pending-command"><p>Yanıt kesinleşene kadar içerik değiştirilmez. Aynı işlem kimliğiyle yeniden denemek ikinci kayıt oluşturmaz.</p><button disabled={busy} onClick={()=>void send(pending)}>Aynı işlemi yeniden dene</button></div>}
     <button disabled={disabled||hasChanges} onClick={()=>{setError('');setRevision(n=>n+1)}}>Yönetimi yeniden yükle</button>
