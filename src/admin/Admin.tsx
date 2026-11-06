@@ -5,11 +5,12 @@ import{request,ApiError}from'../api'
 import VersionEditor from'./VersionEditor'
 import Calendar from'./Calendar'
 import Audit from'./Audit'
+import OperationsPanel from'./Operations'
 import'./admin.css'
 export default function Admin(){
   const[list,setList]=useState<Page<VersionRow>|null>(null),[cursor,setCursor]=useState<string|null>(null)
   const[current,setCurrent]=useState<AdminVersion|null>(null),[options,setOptions]=useState<VersionRow[]>([])
-  const[revision,setRevision]=useState(0),[tab,setTab]=useState<'questions'|'calendar'|'audit'>('questions')
+  const[revision,setRevision]=useState(0),[tab,setTab]=useState<'questions'|'calendar'|'audit'|'operations'>('questions')
   const[busy,setBusy]=useState(false),[pending,setPending]=useState<AdminCommand|null>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[reason,setReason]=useState('')
   const[newQuestion,setNewQuestion]=useState({key:'',topic:'',pool_group:'primary',prompt:'',scope_note:''})
   const[hasChanges,setHasChanges]=useState(false),[editorMount,setEditorMount]=useState(0)
@@ -54,8 +55,8 @@ export default function Admin(){
     {pending&&<div className="pending-command"><p>Yanıt kesinleşene kadar içerik değiştirilmez. Aynı işlem kimliğiyle yeniden denemek ikinci kayıt oluşturmaz.</p><button disabled={busy} onClick={()=>void send(pending)}>Aynı işlemi yeniden dene</button></div>}
     <button disabled={disabled||hasChanges} onClick={()=>{setError('');setRevision(n=>n+1)}}>Yönetimi yeniden yükle</button>
     {!list?<p role="status">{error?'Erişim için hesabını ve yönetici yetkini kontrol et.':'Yetki ve içerik kontrol ediliyor…'}</p>:<>
-      <nav aria-label="Yönetim bölümleri">{(['questions','calendar','audit']as const).map((name,n)=><button key={name} disabled={disabled||hasChanges} aria-current={tab===name?'page':undefined} onClick={()=>setTab(name)}>{['Sorular','Yayın takvimi','İşlem günlüğü'][n]}</button>)}</nav>
-      <label>İşlem gerekçesi<input required minLength={3} maxLength={500} disabled={disabled} value={reason} onChange={e=>setReason(e.target.value)}/></label><p>Kaydetme, sürüm oluşturma ve yayın için en az 3 karakterlik gerekçe gir.</p>
+      <nav aria-label="Yönetim bölümleri">{(['questions','calendar','audit','operations']as const).map((name,n)=><button key={name} disabled={disabled||hasChanges} aria-current={tab===name?'page':undefined} onClick={()=>setTab(name)}>{['Sorular','Yayın takvimi','İşlem günlüğü','İşletim'][n]}</button>)}</nav>
+      {tab!=='operations'&&<><label>İşlem gerekçesi<input required minLength={3} maxLength={500} disabled={disabled} value={reason} onChange={e=>setReason(e.target.value)}/></label><p>Kaydetme, sürüm oluşturma ve yayın için en az 3 karakterlik gerekçe gir.</p></>}
       {tab==='questions'?<>
         <details className="question-picker" open={!current}><summary>Soru listesi</summary><ul className="question-list">{list.items.map(v=><li key={v.id}><button disabled={disabled||hasChanges} onClick={()=>void open(v.id)}>{v.key} · Sürüm {v.revision} · {v.status==='published'?'Kilitli':'Taslak'}<span>{v.prompt}</span></button></li>)}</ul>
           {list.next&&<button disabled={disabled} onClick={()=>setCursor(list.next)}>Sonraki 20 soru</button>}{cursor&&<button disabled={disabled} onClick={()=>setCursor(null)}>İlk sayfa</button>}
@@ -69,7 +70,7 @@ export default function Admin(){
           <label>Soru metni<textarea required maxLength={2000} value={newQuestion.prompt} onChange={e=>setNewQuestion({...newQuestion,prompt:e.target.value})}/></label>
           <label>Tarih / sezon ve kapsam sınırı<textarea required maxLength={4000} value={newQuestion.scope_note} onChange={e=>setNewQuestion({...newQuestion,scope_note:e.target.value})}/></label><button type="submit">Yeni soruyu kaydet</button>
         </fieldset></form></details>
-      </>:tab==='calendar'?<Calendar disabled={disabled} revision={revision} options={options} command={command}/>:<Audit revision={revision}/>}
+      </>:tab==='calendar'?<Calendar disabled={disabled} revision={revision} options={options} command={command}/>:tab==='audit'?<Audit revision={revision}/>:<OperationsPanel revision={revision}/>}
     </>}
   </section>
 }

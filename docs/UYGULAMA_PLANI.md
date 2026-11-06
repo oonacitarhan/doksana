@@ -490,7 +490,7 @@ Yeniden hesaplama iki kez çalıştırıldığında ikinci puan artışı üretm
 
 Her yeniden oyun ayrı bir antrenman turudur. Tarihsel soru ve puan sürümü korunur. “Son deneme”, “en iyi antrenman” ve varsa o günün resmî sonucu birbirine karıştırılmaz. Arşiv, biten günlerden oluşur; henüz açılmamış günlük yayınlara hesap sahibi de erişemez.
 
-Sınırsız tekrar, sonsuz veri saklama zorunluluğu değildir. Kullanıcıya gösterilecek en iyi/son özetler hesap ömrünce korunur; ayrıntılı normalize gönderimler K35 uyarınca 30 gün saklanır.
+K39 uyarınca antrenman tur ayrıntıları ve yarım turlar şimdilik korunur. Kullanıcıya gösterilecek en iyi/son özetler hesap ömrünce kalır; normalize gönderimler K35 uyarınca 30 gün saklanır. K40 uyarınca hesaba bağlanmamış misafir verisi son etkinlikten 30 gün sonra temizlenir.
 
 ### Sıralama ve karşılaştırma
 
@@ -635,7 +635,7 @@ Bu plan kabul edilmiştir; kullanıcı 5 Kasım 2026’da 2. adımdan uygulamaya
 | 8 — Arşiv | Hesapla erişim, sınırsız ayrı antrenman turları | Tamamlandı; yalnız biten yayınlar, ayrı antrenman sonuçları ve son/en iyi özetler. İki cihaz/son zaman, açma yanıtı kaybı ve resmî sonuç ayrımı sınandı; gerçek Google oturumunda yerel 500/420 denemeleri doğrulandı |
 | 9 — Sıralama ve paylaşım | Günlük liste, eşitlik kuralı, Türkçe PNG/metin | Tamamlandı; benzersiz takma ad, 1,1,3 ve en fazla 50 kişi + kendi sıra. Yalnız uygun tekil resmî sonuçtan okuma; cevap/kimlik içermeyen PNG/metin. Yerel tarayıcı ve DB/HTTP testleri geçti; fiziksel cihaz paylaşımı beta öncesi sınanmalı |
 | 10 — Yönetim paneli | Kaynak, alias, kademe editörü; önizleme, yayın takvimi, audit | Tamamlandı; DB yönetici rolü, kaynak/cevap/alias/kademe editörü, ortak DB önizlemesi, 20 kayıt sayfalama, atomik/idempotent komutlar ve kilitli beşli takvimi. Gerçek yerel Google oturumunda sınandı; üretim rolü ve K26/K29 geçmiş sonuç düzeltmesi ayrıca tamamlanmalı |
-| 11 — İşletim ve güvenlik | Harcama uyarıları, rate limit, silme/saklama, yedek prosedürü | Yetki/ağ/kesinti senaryoları ve geri yükleme tatbikatı |
+| 11 — İşletim ve güvenlik | Harcama uyarıları, rate limit, silme/saklama, yedek prosedürü | Uygulandı: düzenli gün kapanışı/saklama, atomik ağ/oyuncu sınırları, yönetici işletim uyarıları, hesap silme kuyruğu, anahtar yenileme ve şifreli restore tatbikatı. Hosted görev/yedek/fatura bildirimleri dağıtımda kurulup doğrulanacak; [işletim rehberi](ISLETIM_VE_GUVENLIK.md) |
 | 12 — Kapalı deneme | Ücretsiz planlarda 3 kişilik beta; genel yayına hazırlıkta 100 günlük oyuncu hedefi için yük/kullanılabilirlik incelemesi | Kritik hata yok; ölçülen maliyet/gecikme; içerik ve Türkçe son kontrol |
 | 13 — İlk genel yayın | Workers Paid + Supabase Pro’ya geçiş, alan adı/sağlayıcı ayarları ve yayın kontrol listesi | Ücretli planlara geçilmiş; beşli yayın, Google dönüşü, tur tamamlama, sıralama ve izleme çalışıyor |
 
@@ -679,6 +679,8 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 
 6 Kasım 2026 ek tercihi: **K37/K38 kabul edildi.** Takma ad 3–24 karakter, Türkçe/ASCII harf–rakam–alt çizgi; Türkçe/ASCII ve harf büyüklüğü benzersizlikte eşdeğer, ad değiştirilebilir. Sıralama 1, 1, 3 ve en fazla 50 kişi; kendi sıra ayrıca gösterilir.
 
+6 Kasım 2026 işletim tercihleri: **K39/K40 kabul edildi.** Antrenman ayrıntıları ve yarım turlar şimdilik korunur; hesaba bağlanmamış misafirler son etkinlikten 30 gün sonra silinir. Normalize gönderimlerin 30 günlük süresi değişmedi.
+
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 
 Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementation**, **postgresql-table-design**, **security-and-hardening** ve **git-workflow-and-versioning** becerileri kullanıldı. Mimariyi kaydetme, küçük doğrulanabilir adımlar, transaction/indeks tasarımı ve sunucu oturum sınırları bu incelemelerden yararlandı. Bunlar kullanıcının kabul etmediği yeni ürün kararları oluşturmaz.
@@ -700,5 +702,3 @@ Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementa
 Bu dosya kabul edilmiş uygulama planıdır; uygulanmış sistem veya yük testi raporu değildir. Kullanıcının 5 Kasım 2026 başlangıç talimatıyla 2. adım olan yerel iskelet ve 3. adım olan içerik şeması/önizleme tamamlandı; gerçekleşen doğrulamalar geliştirme devrinde kaydedilir. Kararların kabulü ile ölçüm, içerik puanlama ve sağlayıcı kurulumu birbirinden ayrıdır.
 
 10. aşama uygulama kaydı: [yönetim paneli](YONETIM_PANELI.md), [ADR 0006](decisions/0006-yonetici-yetkisi-ve-icerik-komutlari.md). K26/K29 toplu geçmiş sonuç düzeltmesi normal sürüm düzenlemesinden ayrıdır ve genel yayın öncesi tamamlanması gereken zorunlu bir dilim olarak sürer.
-
-6 Kasım 2026 işletim tercihleri: **K39/K40 kabul edildi.** Kullanıcı antrenman ayrıntılarının şimdilik korunmasını ve hesaba bağlanmamış misafirlerin son etkinlikten 30 gün sonra silinmesini seçti. Normalize gönderimlerin 30 günlük süresi değişmedi.

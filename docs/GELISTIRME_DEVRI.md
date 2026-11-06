@@ -1,6 +1,6 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–10. adımları tamamlandı; sıradaki iş 11. adım olan işletim ve güvenlik.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–11. adımları uygulandı; sıradaki iş 12. adım olan üç kişilik kapalı deneme.
 
 ## Mevcut durum
 
@@ -8,7 +8,7 @@
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
 - React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. 6. adımda özgün SVG/CSS penaltı sahnesi, beş görsel hedef, sonuç haritası, mobil form ve azaltılmış hareket eklendi. 7. adımda kullanıcı Supabase projesi ve Google istemcisi hazırladı; gerçek Auth yerel sentetik oyunla doğrulandı. Hosted oyun migration/dağıtımı yapılmadı; ajan ücretli plan etkinleştirmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adım [PR #6](https://github.com/oonacitarhan/doksana/pull/6) kullanıcı tarafından merge edildi (`e3499e5`); 8. adım [PR #7](https://github.com/oonacitarhan/doksana/pull/7) kullanıcı tarafından merge edildi (`961e654`); 9. adım [PR #8](https://github.com/oonacitarhan/doksana/pull/8) kullanıcı tarafından merge edildi (`179cefd`); 10. adımın dalı `codex/yonetim-paneli`.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adım [PR #6](https://github.com/oonacitarhan/doksana/pull/6) kullanıcı tarafından merge edildi (`e3499e5`); 8. adım [PR #7](https://github.com/oonacitarhan/doksana/pull/7) kullanıcı tarafından merge edildi (`961e654`); 9. adım [PR #8](https://github.com/oonacitarhan/doksana/pull/8) kullanıcı tarafından merge edildi (`179cefd`); 10. adım [PR #9](https://github.com/oonacitarhan/doksana/pull/9) kullanıcı tarafından merge edildi (`0000f9b`); 11. adımın dalı `codex/isletim-guvenlik`.
 
 ## Okuma sırası
 
@@ -123,7 +123,20 @@
 
 ## Sıradaki uygulama işi
 
-Planın **0–10. adımları tamamlandı**. **11. adım: İşletim ve güvenlik** sırada: harcama/kota uyarıları, ölçülmüş rate limit, normalize gönderimlerin 30 günlük ve operasyon/audit günlüklerinin 14 günlük temizliği, antrenman ayrıntılarının yaşam döngüsü, hesap silme/anahtar yenileme, yedek ve geri yükleme prosedürü. Auth oturum/yenileme temizliği ve kapanan günlerin uzlaştırması düzenli göreve bağlanmalı. Küçük komut makbuzları ile ayrıntılı audit kaydının farklı amaç/saklama sınırları korunmalı.
+Planın **0–11. adımları uygulandı**. **12. adım: Kapalı deneme** sırada. Üç katılımcı, kapalı beta erişim sınırı, hosted test hostu ve Avrupa DB bölgesi henüz kurulmuş varsayılmamalı. Ücretsiz planlarda üç kişilik deneme; üretim planları genel yayından önce Paid + Pro. Yerel test, ücretsiz sağlayıcı kotası veya gerçek cihaz/gecikme kanıtı değildir. Kullanıcının PR merge ve devam talimatını bekle.
+
+## Uygulanan 11. adım: İşletim ve güvenlik
+
+- K39/K40 kullanıcı tarafından seçildi: antrenman ayrıntıları ve yarım turlar şimdilik korunur; normalize gönderimlerin 30 günü değişmez. Hesaba bağlanmamış misafir tur/sonuçları son etkinlikten 30 gün sonra silinir. Hesap resmî sonuçları/son-en iyi özetleri hesap ömrünce kalır.
+- 10 dakikalık Worker cron: sınırlı resmî gün kapanışı, 30 günlük gönderim, 14 günlük audit/işletim, Auth, rate ve misafir temizliği. Resmî süre yine atomik DB saatine bağlıdır. Kamu RPC/raw tablolar kapalıdır. Sınırlı sayı dışında kalan işler sonraki çalışmaya kalır; panelde görünür.
+- Ağ/Google ve kanonik oyuncu için ayrı atomik sayaçlar; günlük HMAC ve bağımsız `RATE_LIMIT_SECRET`. Güvenilir başlık/ayar/DB yoksa genel ortamda 503; kotada 429 + Retry-After. 100 ayrı oyuncu ortak ağda tur açtı; ayrıca 100 ayrı sentetik Google girişi sınandı. Eski OAuth ağ eşiği 20/10 dakika ortak ağı gereksiz sınırladığı için 150/10 dakikaya çıktı; ağın 300/15 dakika giriş+callback sınırı sürer. Yerel sonuç üretim kapasite garantisi değildir.
+- `/yonetim` İşletim sekmesi DB boyutu, 14 günlük yayın boşluğu, bakımın eksik/25 dakikadan eski olması ve bekleyen işleri gösterir. Aylık sağlayıcı kullanımı/faturası ölçülmez; fatura bildirimi alıcısı ve sağlayıcı ayarları dağıtımda doğrulanacak. API/statik CSP ve HTTPS HSTS; sorgu dizgeleri gizli, invocation/trace logları kapalı. Sağlayıcı Workers Logs en fazla 7 gün; DB işletim/audit 14 gündür.
+- Hesap silmede kullanıcının açık onayı, bütün cihazların iptali, yeniden giriş engeli ve dayanıklı kuyruk; Auth hard delete sonrası oyun FK zinciri, ilgili audit/OAuth ve iş UUID'si kaldırılır. Kesintide veri kalır ve yeniden denenir. Gerçek Auth + geçici yerel oyun birleşiminde silme kapalıdır; gerçek kullanıcı hesabı silinmedi. Yeni Auth admin sırrı yerelde kurulmadı.
+- Anahtar rotasyon prosedürü eski oturum/OAuth iptali ve yeni girişle aynı turu koruma testini içerir; gerçek oturum anahtarı değiştirilmedi. `pg_dump` şifrelenip ayrı boş DB'ye geri yüklendi; 500 puan ve yetkiler doğrulandı. Geri açmadan önce güncel Auth/silme kayıtlarıyla uzlaştırma zorunludur. Gerçek yedek takvimi/konumu henüz kurulmadı.
+- Doğrulama: 50 hızlı test, gerçek DB/HTTP/migration testleri, lint/tür/build ve yüksek/kritik audit kontrolü; 35 inceleme sorusu hâlâ yayıma kapalı. Hesap dışlama mutasyonu testte yakalandı ve geri yüklendi. Gerçek yerel yönetici oturumuyla işletim raporu ve kapalı hesap silme durumu görüldü; dar görünümde yatay taşma yoktu. Üretim statik/API başlıkları ve CSP konsolu ayrıca kontrol edildi.
+- Yerel mevcut oyun DB'sine 13–19 migration'ları uygulandı; hesap/oturum/yönetici ve 500 puan korunur. Araştırma havuzu değiştirilmedi; hosted oyun migration/dağıtımı, yeni servis/bağımlılık veya ücretli plan açılmadı. Yerel bağımsız rate anahtarı Git dışındaki `.dev.vars` ve özel dev ayarında kalır. [İşletim rehberi](ISLETIM_VE_GUVENLIK.md), [ADR 0007](decisions/0007-isletim-ve-veri-yasam-dongusu.md).
+
+## Sıradaki işin yayın sınırları
 
 **Ek yayın engeli:** K26/K29 toplu içerik hatası düzeltmesi henüz uygulanmadı. Kontrol raporu, süre içindeki ilk geçerli tarihsel gönderim, eski/yeni sonuç/gerekçe, idempotent düzeltme sürümü ve sıralamanın tutarlı geçişi genel yayından önce ayrı zorunlu dilimde tamamlanmalı. 30 gün sonrası yeniden değerlendirme sınırı açıklanmalı; normal panel klonu bu işin yerine geçmez.
 
@@ -141,4 +154,4 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 10. adımı tamamlandı; PR merge edildiyse 11. adım olan işletim ve güvenlikten küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 11. adımı uygulandı; PR merge edildiyse 12. adım olan üç kişilik kapalı denemeden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
