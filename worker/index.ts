@@ -1,4 +1,5 @@
 import { api } from './api'
+import { scheduled } from './maintenance'
 import game from './game'
 import auth from './auth'
 import archive from './archive'
@@ -20,4 +21,4 @@ app.route('/api', admin)
 
 app.notFound((c) => c.json({ error: 'Uç nokta bulunamadı.' }, 404))
 
-export default app
+export default Object.assign(app, { scheduled })
