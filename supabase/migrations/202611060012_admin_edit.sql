@@ -158,6 +158,7 @@ begin
     if publication.status='published' then raise sqlstate 'PT409' using message='Yayımlanmış beşli kilitlidir.'; end if;
     if expected is null or publication.revision<>expected then raise sqlstate 'PT409' using message='Takvim sürümü güncel değil.'; end if;
     if publication.play_date<(clock_timestamp() at time zone 'Europe/Istanbul')::date then raise sqlstate 'PT400' using message='Geçmiş güne yayın yapılamaz.'; end if;
+    if (select count(*) from doksana_game.daily_questions where publication_id=target)<>5 or exists(select 1 from doksana_game.daily_questions d join doksana_content.question_versions v on v.id=d.question_version_id where d.publication_id=target and v.status<>'published') then raise sqlstate 'PT409' using message='Yayın için beş doğrulanmış sürüm gerekli.'; end if;
     old_value:=to_jsonb(publication);
     update doksana_game.daily_publications set status='published',revision=revision+1 where id=target returning to_jsonb(daily_publications) into new_value;
   else raise invalid_parameter_value;

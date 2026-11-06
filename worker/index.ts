@@ -3,6 +3,7 @@ import game from './game'
 import auth from './auth'
 import archive from './archive'
 import leaderboard from './leaderboard'
+import admin from './admin'
 
 const app = api()
 
@@ -15,6 +16,7 @@ app.route('/api', auth)
 app.route('/api', game)
 app.route('/api', archive)
 app.route('/api', leaderboard)
+app.route('/api', admin)
 
 app.notFound((c) => c.json({ error: 'Uç nokta bulunamadı.' }, 404))
 

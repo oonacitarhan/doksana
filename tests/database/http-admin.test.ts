@@ -1,0 +1,76 @@
+import {beforeAll, afterAll, beforeEach, it, expect} from 'vitest'
+import {createLocalGame} from '../../scripts/local-game'
+import {authProvider} from '../helpers/auth-provider'
+import {randomToken} from '../../worker/credentials'
+import app from '../../worker/index'
+
+let game: Awaited<ReturnType<typeof createLocalGame>>
+let provider: Awaited<ReturnType<typeof authProvider>>
+let env: Parameters<typeof app.request>[2]
+const origin='http://127.0.0.1:5173'
+const user='a0000000-0000-4000-8000-000000000001'
+beforeAll(async()=>{
+  game=await createLocalGame(); provider=await authProvider()
+  env={DATABASE_RPC_URL:game.rpcUrl,DATABASE_SERVICE_KEY:game.serviceKey,LOCAL_PROTOTYPE:'true',SUPABASE_URL:provider.url,AUTH_PUBLISHABLE_KEY:'test-publishable',APP_ORIGIN:origin,SESSION_ENCRYPTION_KEY:randomToken()}
+})
+afterAll(async()=>{game?.close();await provider?.close()})
+beforeEach(()=>game.db.sql('truncate doksana_game.guests cascade; truncate doksana_auth.oauth_attempts;'))
+function device(){
+  const cookies=new Map<string,string>()
+  return{async request(path:string,method='GET',body?:string,headers:Record<string,string>={}){
+    const response=await app.request(origin+path,{method,body,headers:{Origin:origin,Cookie:Array.from(cookies,([k,v])=>`${k}=${v}`).join('; '),...(body?{'Content-Type':'application/json'}:{}),...headers}},env)
+    for(const cookie of response.headers.getSetCookie()){
+      const [key,value]=cookie.split(';')[0].split('=');if(value)cookies.set(key,value);else cookies.delete(key)
+    }
+    return response
+  }}
+}
+async function login(d:ReturnType<typeof device>,id=user){
+  const start=await d.request('/api/auth/google','POST','returnTo=%2F',{'Content-Type':'application/x-www-form-urlencoded'})
+  expect(start.status).toBe(303)
+  const authorize=new URL(start.headers.get('location')!),callback=new URL(authorize.searchParams.get('redirect_to')!)
+  callback.searchParams.set('code',provider.code(authorize,id))
+  expect((await d.request(callback.pathname+callback.search)).headers.get('location')).toContain('giris=basarili')
+}
+const version='90000000-0000-4000-8000-000000000001'
+const grant=()=>game.db.sql(`select doksana_admin.set_member('${user}',true,'Sentetik HTTP testi');`)
+const body=(action:string,payload:unknown,requestId=crypto.randomUUID())=>JSON.stringify({requestId,action,payload})
+it('misafir ve sıradan Google hesabı panelden içerik/cevap okuyamaz; rol API’den yükseltilemez',async()=>{
+  const d=device()
+  expect((await d.request('/api/yonetim/sorular')).status).toBe(401)
+  await login(d)
+  for(const path of ['/api/yonetim/durum','/api/yonetim/sorular',`/api/yonetim/sorular/${version}`,'/api/yonetim/takvim','/api/yonetim/gunluk']){
+    const response=await d.request(path);expect(response.status).toBe(403);expect(await response.text()).not.toMatch(/Arda|answer|token|player_id|SELECT|ERROR/)
+  }
+  expect((await d.request('/api/yonetim/komut','POST',body('role_grant',{user_id:user,reason:'Kaçak rol'}))).status).toBe(400)
+})
+it('yetkili düzenler, 2 KiB üzerindeki içerik yalnız panelde kabul edilir; CSRF ve iptal edilen rol reddedilir',async()=>{
+  const d=device();await login(d);grant()
+  const clone=await(await d.request('/api/yonetim/komut','POST',body('clone',{id:version,reason:'HTTP yeni revizyon'}))).json()
+  const detail=await(await d.request(`/api/yonetim/sorular/${clone.id}`)).json()
+  detail.editor_note='N'.repeat(2500)
+  const document={prompt:detail.prompt,scope_note:detail.scope_note,editor_note:detail.editor_note,checks:detail.checks,answers:detail.answers,sources:detail.sources}
+  const request=body('save',{id:clone.id,expected:0,document,reason:'Kaynaklı düzenleme'})
+  expect((await d.request('/api/yonetim/komut','POST',request)).status).toBe(200)
+  expect((await d.request('/api/yonetim/komut','POST',request,{Origin:'https://evil.example'})).status).toBe(403)
+  expect((await d.request('/api/yonetim/komut','POST',body('save',{id:clone.id,expected:0,document,reason:'Eski editör'}))).status).toBe(409)
+  const preview=await(await d.request('/api/yonetim/eslestirme','POST',JSON.stringify({versionId:clone.id,text:'ARDA GULER'}))).json()
+  expect(preview).toMatchObject({normalized:'arda guler',outcome:'goal'})
+  expect(JSON.stringify(preview)).not.toMatch(/owner_hash|user_id|token/)
+  expect((await d.request('/api/yonetim/komut','POST','x'.repeat(131073))).status).toBe(413)
+  expect((await d.request('/api/turlar','POST','x'.repeat(2049))).status).toBe(413)
+  game.db.sql(`select doksana_admin.set_member('${user}',false,'Yetki iptali');`)
+  expect((await d.request('/api/yonetim/komut','POST',request)).status).toBe(403)
+})
+it('komut yanıtı kaybolsa aynı istek tek sürüm oluşturur; bozuk tarih ve fazla alan reddedilir',async()=>{
+  const d=device();await login(d);grant()
+  const request=body('clone',{id:version,reason:'Kaybolan yanıt denemesi'})
+  // İlk yanıt kullanılmaz: istemci onu kaybetmiş gibi aynı UUID ile tekrar yollar.
+  expect((await d.request('/api/yonetim/komut','POST',request)).status).toBe(200)
+  const count=game.db.sql("select count(*) from doksana_content.question_versions;")
+  expect((await d.request('/api/yonetim/komut','POST',request)).status).toBe(200)
+  expect(game.db.sql('select count(*) from doksana_content.question_versions;')).toBe(count)
+  expect((await d.request('/api/yonetim/takvim?before=2026-02-30')).status).toBe(400)
+  expect((await d.request('/api/yonetim/sorular?user_id=other')).status).toBe(400)
+  expect((await d.request('/api/yonetim/komut','POST',JSON.stringify({requestId:crypto.randomUUID(),action:'clone',payload:{id:version,reason:'Fazla alan'},user_id:user}))).status).toBe(400)
+})

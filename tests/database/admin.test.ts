@@ -72,3 +72,22 @@ it('günlük taslak tam beşliyle planlanır; geçmiş gün, tekrar soru ve sent
   expect(read('calendar').items.find((p:{id:string})=>p.id===publication.id).phase).toBe('scheduled')
   expect(()=>command('schedule',{...payload,id:publication.id,expected:1})).toThrow(/Yayımlanmış/)
 })
+it('yeni soru eksik taslak başlar; eski veya farklı sorunun cevabı taslağa taşınamaz',()=>{
+  grant();const created=command('create',{key:'TEST_'+crypto.randomUUID(),topic:'Sentetik',pool_group:'prototype',prompt:'Deneme sorusu',scope_note:'Teknik kapsam',reason:'Yeni sentetik soru'})
+  const detail=read('detail',created.id)
+  expect(detail.answers).toEqual([]);expect(detail.issues.length).toBeGreaterThan(0)
+  expect(()=>command('publish',{id:created.id,expected:0,reason:'Eksik soru yayını'})).toThrow(/Yayın/)
+  const other=read('detail',version).answers[0]
+  expect(()=>command('save',{id:created.id,expected:0,document:{...detail,answers:[other]},reason:'Başka cevabı taşıma'})).toThrow(/geçersiz/)
+  expect(read('detail',version).answers.some((a:{id:string})=>a.id===other.id)).toBe(true)
+})
+it('taslak sorulu takvim yayımlanmaz; DB önizlemesi Türkçe/ASCII ve belirsiz alias kurallarını kullanır',()=>{
+  grant();const copy=clone(),day=db.sql("select ((clock_timestamp() at time zone 'Europe/Istanbul')::date+3)::text;")
+  const ids=[copy.id,...Array.from({length:4},(_,n)=>`90000000-0000-4000-8000-00000000000${n+2}`)]
+  const publication=command('schedule',{id:null,expected:null,day,version_ids:ids,is_demo:true,scoring_version:'draft-v1',reason:'Taslak takvim denemesi'})
+  expect(()=>command('plan',{id:publication.id,expected:1,reason:'Taslağı erken yayınla'})).toThrow(/Yayın/)
+  const preview=(text:string)=>JSON.parse(db.sql(`select public.doksana_admin_preview('${owner}','${copy.id}','${text}');`))
+  expect(preview('ARDA GULER')).toEqual(preview('Arda Güler'))
+  expect(preview('Arda')).toMatchObject({outcome:'ambiguous'})
+  expect(preview('Bilinmeyen')).toMatchObject({outcome:'wrong'})
+})
