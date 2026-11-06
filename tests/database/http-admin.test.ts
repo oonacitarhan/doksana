@@ -46,7 +46,7 @@ it('misafir ve sıradan Google hesabı panelden içerik/cevap okuyamaz; rol API�
 })
 it('yetkili düzenler, 2 KiB üzerindeki içerik yalnız panelde kabul edilir; CSRF ve iptal edilen rol reddedilir',async()=>{
   const d=device();await login(d);grant()
-  const clone=await(await d.request('/api/yonetim/komut','POST',body('clone',{id:version,reason:'HTTP yeni revizyon'}))).json()
+  const clone={id:game.db.sql(`select doksana_admin.clone_version('${version}');`)}
   const detail=await(await d.request(`/api/yonetim/sorular/${clone.id}`)).json()
   detail.editor_note='N'.repeat(2500)
   const document={prompt:detail.prompt,scope_note:detail.scope_note,editor_note:detail.editor_note,checks:detail.checks,answers:detail.answers,sources:detail.sources}
@@ -64,7 +64,7 @@ it('yetkili düzenler, 2 KiB üzerindeki içerik yalnız panelde kabul edilir; C
 })
 it('komut yanıtı kaybolsa aynı istek tek sürüm oluşturur; bozuk tarih ve fazla alan reddedilir',async()=>{
   const d=device();await login(d);grant()
-  const request=body('clone',{id:version,reason:'Kaybolan yanıt denemesi'})
+  const request=body('create',{key:'HTTP_'+crypto.randomUUID(),topic:'Test',pool_group:'prototype',prompt:'Test sorusu',scope_note:'Test kapsamı',reason:'Kaybolan yanıt denemesi'})
   // İlk yanıt kullanılmaz: istemci onu kaybetmiş gibi aynı UUID ile tekrar yollar.
   expect((await d.request('/api/yonetim/komut','POST',request)).status).toBe(200)
   const count=game.db.sql("select count(*) from doksana_content.question_versions;")

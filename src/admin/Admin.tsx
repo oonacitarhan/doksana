@@ -58,10 +58,10 @@ export default function Admin(){
       <nav aria-label="Yönetim bölümleri">{(['questions','calendar','audit','operations']as const).map((name,n)=><button key={name} disabled={disabled||hasChanges} aria-current={tab===name?'page':undefined} onClick={()=>setTab(name)}>{['Sorular','Yayın takvimi','İşlem günlüğü','İşletim'][n]}</button>)}</nav>
       {tab!=='operations'&&<><label>İşlem gerekçesi<input required minLength={3} maxLength={500} disabled={disabled} value={reason} onChange={e=>setReason(e.target.value)}/></label><p>Kaydetme, sürüm oluşturma ve yayın için en az 3 karakterlik gerekçe gir.</p></>}
       {tab==='questions'?<>
-        <details className="question-picker" open={!current}><summary>Soru listesi</summary><ul className="question-list">{list.items.map(v=><li key={v.id}><button disabled={disabled||hasChanges} onClick={()=>void open(v.id)}>{v.key} · Sürüm {v.revision} · {v.status==='published'?'Kilitli':'Taslak'}<span>{v.prompt}</span></button></li>)}</ul>
+        <details className="question-picker" open={!current}><summary>Soru listesi</summary><ul className="question-list">{list.items.map(v=><li key={v.id}><button disabled={disabled||hasChanges} onClick={()=>void open(v.id)}>{v.key}<span>{v.prompt}</span></button></li>)}</ul>
           {list.next&&<button disabled={disabled} onClick={()=>setCursor(list.next)}>Sonraki 20 soru</button>}{cursor&&<button disabled={disabled} onClick={()=>setCursor(null)}>İlk sayfa</button>}
         </details>
-        {current&&<><label>Soru geçmişi<select disabled={disabled||hasChanges} value={current.id} onChange={e=>void open(e.target.value)}>{current.versions.map(v=><option key={v.id} value={v.id}>Sürüm {v.revision} · {v.status==='published'?'Kilitli':'Taslak'}</option>)}</select></label>
+        {current&&<>
           <button disabled={disabled} onClick={()=>void open(current.id)}>{hasChanges?'Değişiklikleri bırak ve yeniden yükle':'Kayıtlı sürümü yeniden yükle'}</button><VersionEditor key={`${current.id}:${current.editor_revision}:${editorMount}`} version={current} disabled={disabled} command={command} onDirty={setHasChanges}/></>}
         <details><summary>Yeni soru oluştur</summary><form onSubmit={e=>{e.preventDefault();void command('create',newQuestion)}}><fieldset disabled={disabled||hasChanges}><legend>Yeni taslak</legend>
           <label>Soru anahtarı<input required maxLength={80} pattern="[A-Za-z0-9_.-]+" value={newQuestion.key} onChange={e=>setNewQuestion({...newQuestion,key:e.target.value})}/></label>

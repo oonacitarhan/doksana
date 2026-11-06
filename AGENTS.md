@@ -25,7 +25,7 @@
 ## Kanıt ve güvenlik
 
 - [35 soruluk JSON](research/soru_havuzu_35.json) inceleme verisidir. Boş puan/nadirlik alanlarını ölçülmüş veri gibi doldurma veya içeriği yayıma hazır kabul etme.
-- Her soru için tarih/kapsam sınırı, geçerli cevapların tamamı, kaynak ve alias çakışma kontrolü gerekir. Kadro, ilk 11, maç içi gol ve seri penaltıyı ayrı tut. Soru/cevap değişirse Markdown ve JSON karşılıklarını birlikte güncelle.
+- K45: yönetimde kaynak ve inceleme onayı alanları yoktur; mevcut sorular onaylanmış kabul edilir. Yeni revizyon komutu kapalıdır. Teknik olarak eksiksiz sorular ayrı onaysız seçilir ve günlük planlamada sabitlenir. Kaynak kayıtları korunur, zorunlu yayın koşulu değildir. Tarih/kapsam sınırı, geçerli cevaplar ve teknik alias çakışma denetimi korunur. Kadro, ilk 11, maç içi gol ve seri penaltıyı ayrı tut. Soru/cevap değişirse Markdown ve JSON karşılıklarını birlikte güncelle.
 - İlk referanslar `LONGSHOTS_WEBSITE_ANALYSIS.md` ve `research/longshots_evidence_index.json`. Gözlem, kamuya açık frontend bulgusu ve bilinmeyen sunucu davranışını ayır; özgün olmayan tasarım/varlıkları kopyalama.
 - Uygulama geliştirilirken resmî süre, cevap ve puanın otoritesi sunucudur. Kimlik/sahiplik denetimi, atomik yazma ve yinelenen istekte tek etki korunmalı; cevap anahtarı veya ayrıcalıklı anahtar tarayıcı paketine girmemeli.
 - Kimlik bilgisi, token, özel ortam dosyası, bağımlılık klasörü veya yerel ajan ayarı commit etme. Hassas istek gövdelerini loglama. Gerekli veri saklama/silme tercihlerini kabul edilmiş kararlarla eşleştir.
