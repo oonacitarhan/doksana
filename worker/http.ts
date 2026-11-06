@@ -11,6 +11,7 @@ export type GameBindings = {
   DB_SIZE_WARNING_BYTES?: string
   AUTH_ADMIN_KEY?: string
   RATE_LIMIT_SECRET?: string
+  ASSETS?: {fetch(request:Request):Promise<Response>}
   APP_ORIGIN?: string
 }
 export type GameEnv = { Bindings: GameBindings }

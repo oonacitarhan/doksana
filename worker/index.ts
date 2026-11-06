@@ -1,3 +1,4 @@
+import {adminPage} from './admin-page'
 import { api } from './api'
 import { scheduled } from './maintenance'
 import game from './game'
@@ -13,6 +14,9 @@ app.get('/api/health', (c) => {
   c.header('Cache-Control', 'no-store')
   return c.json({ status: 'ok', service: 'doksana' })
 })
+
+app.get('/yonetim',adminPage)
+app.get('/yonetim/*',adminPage)
 
 app.route('/api', auth)
 app.route('/api', deletion)
