@@ -88,7 +88,7 @@ Pro günlük yedekleri 7 gün tutar; Free için düzenli dışa aktarma önerili
 
 ```bash
 umask 077
-pg_dump --dbname=service=doksana_yedek --format=custom --no-owner --schema=public --schema=doksana_content --schema=doksana_game --schema=doksana_auth --schema=doksana_admin --schema=doksana_ops --file=doksana.dump
+pg_dump --dbname=service=doksana_yedek --format=custom --no-owner --schema=public --schema=doksana_content --schema=doksana_game --schema=doksana_auth --schema=doksana_admin --schema=doksana_ops --schema=doksana_migrations --file=doksana.dump
 gpg --symmetric --cipher-algo AES256 --output doksana.dump.gpg doksana.dump
 ```
 

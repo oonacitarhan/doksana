@@ -13,7 +13,8 @@
     "run_worker_first": [
       "/api",
       "/api/*"
-    ]
+    ],
+    "binding": "ASSETS"
   },
   "observability": {
     "enabled": true,
@@ -24,6 +25,29 @@
     },
     "traces": {
       "enabled": false
+    }
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "env": {
+    "beta": {
+      "name": "doksana-beta",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "BETA_MODE": "closed",
+        "DB_SIZE_WARNING_BYTES": "400000000"
+      },
+      "assets": {
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true
+      },
+      "triggers": {
+        "crons": [
+          "*/10 * * * *"
+        ]
+      }
     }
   }
 }

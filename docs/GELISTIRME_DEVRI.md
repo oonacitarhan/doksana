@@ -123,7 +123,7 @@
 
 ## Sıradaki uygulama işi
 
-Planın **0–11. adımları uygulandı**. **12. adım: Kapalı deneme** sırada. Üç katılımcı, kapalı beta erişim sınırı, hosted test hostu ve Avrupa DB bölgesi henüz kurulmuş varsayılmamalı. Ücretsiz planlarda üç kişilik deneme; üretim planları genel yayından önce Paid + Pro. Yerel test, ücretsiz sağlayıcı kotası veya gerçek cihaz/gecikme kanıtı değildir. Kullanıcı PR #10 merge sonrası devam talimatı verdi. K41/K42: geçici beta kodu ve mevcut Supabase projesi seçildi; DB bağlantısını kullanıcı Git dışındaki yerel dosyaya hazırlayacak. `beta:check` bağlantı ön kontrolü ve `beta:load` 100 tam maç yük denemesi hazır; [beta rehberi](KAPALI_BETA.md) gerçek denemenin eksiklerini ayırır.
+Planın **0–11. adımları uygulandı**. **12. adım: Kapalı deneme** sırada. Üç katılımcı, kapalı beta erişim sınırı, hosted test hostu ve Avrupa DB bölgesi henüz kurulmuş varsayılmamalı. Ücretsiz planlarda üç kişilik deneme; üretim planları genel yayından önce Paid + Pro. Yerel test, ücretsiz sağlayıcı kotası veya gerçek cihaz/gecikme kanıtı değildir. Kullanıcı PR #10 merge sonrası devam talimatı verdi. K41/K42: geçici beta kodu ve mevcut Supabase projesi seçildi; Kullanıcı DB bağlantısını Git dışındaki `.dev.vars` dosyasına ekledi. Hosted Supabase PostgreSQL 17 / eu-west-1 havuzuna 1–20 migration uygulandı; kurulum öncesi şifreli yedek ayrı PG17’de açıldı. Kapalı beta kod kapısı ve ayrı `doksana-beta` dağıtım profili hazır. Gerçek dağıtım, içerik seçimi, Google dönüş ayarı ve üç katılımcının cihaz kabulü devam ediyor. `beta:check` bağlantı ön kontrolü ve `beta:load` 100 tam maç yük denemesi hazır; [beta rehberi](KAPALI_BETA.md) gerçek denemenin eksiklerini ayırır.
 
 ## Uygulanan 11. adım: İşletim ve güvenlik
 

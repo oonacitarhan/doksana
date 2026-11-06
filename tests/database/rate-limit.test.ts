@@ -23,3 +23,8 @@ it('sayaçlar ham IP/kimlik almaz; geçersiz kapsam ve kamu erişimi reddedilir'
   for(const role of ['anon','authenticated'])expect(()=>db.sql(`set role ${role};select public.doksana_rate_check('${key}','play');`)).toThrow(/permission denied/)
   expect(()=>db.sql('set role service_role;select * from doksana_ops.rate_buckets;')).toThrow(/permission denied/)
 })
+it('beta davet kodunu aynı ağda 15 dakikada 10 denemeyle sınırlar',()=>{
+  const attempts=JSON.parse(db.sql(`select jsonb_agg(public.doksana_rate_check('${key}','beta'))from generate_series(1,11);`))
+  expect(attempts.filter((v:{allowed:boolean})=>v.allowed)).toHaveLength(10)
+  expect(attempts[10].allowed).toBe(false);expect(attempts[10].retry_after).toBeGreaterThan(0)
+})

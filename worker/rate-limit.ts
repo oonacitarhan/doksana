@@ -2,7 +2,7 @@ import type { Context, Next } from 'hono'
 import { GameError, local, rpc, type GameEnv } from './http'
 import { isRecord } from '../shared/game'
 
-type Scope = 'network' | 'login' | 'play' | 'account' | 'admin'
+type Scope = 'beta' | 'network' | 'login' | 'play' | 'account' | 'admin'
 export async function rateBucket(c: Context<GameEnv>, scope: Scope, identity: string) {
   const secret = c.env.RATE_LIMIT_SECRET
   if (!secret || secret.length < 43) {

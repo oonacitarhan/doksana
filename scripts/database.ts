@@ -12,7 +12,7 @@ function docker(args: string[], input?: string) {
 }
 
 /** Yalnız bu süreç için ağsız, geçici PostgreSQL; mevcut DB'lere bağlanmaz. */
-export async function createDatabase(network = 'none', manageSignals = true, password?: string, throughMigration?: string) {
+export async function createDatabase(network = 'none', manageSignals = true, password?: string, throughMigration?: string, serverMajor: 16 | 17 = 16) {
   const name = `doksana-content-${process.pid}-${Date.now()}`
   const auth = password ? ['--env', `POSTGRES_PASSWORD=${password}`, '--env', 'POSTGRES_HOST_AUTH_METHOD=scram-sha-256',
     '--env', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256'] : ['--env', 'POSTGRES_HOST_AUTH_METHOD=trust']
@@ -22,7 +22,7 @@ export async function createDatabase(network = 'none', manageSignals = true, pas
     '--tmpfs', '/var/lib/postgresql/data:rw,mode=1777',
     '--tmpfs', '/var/run/postgresql:rw,mode=1777', '--tmpfs', '/tmp:rw,mode=1777',
     '--env', 'PGDATA=/var/lib/postgresql/data/pgdata',
-    ...auth, image])
+    ...auth, serverMajor === 17 ? 'postgres:17-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac' : image])
 
   const credentials = password ? ['-e', `PGPASSWORD=${password}`] : []
   const sql = (input: string) => docker(['exec', '-i', ...credentials, name, 'psql', '-X', '-q', '-A', '-t',

@@ -16,6 +16,7 @@ export function checkBetaConnections(env:Settings):Check[]{
   const session=Boolean(env.SESSION_ENCRYPTION_KEY&&/^[A-Za-z0-9_-]{43}$/.test(env.SESSION_ENCRYPTION_KEY))
   const rate=Boolean(env.RATE_LIMIT_SECRET&&/^[A-Za-z0-9_-]{43,}$/.test(env.RATE_LIMIT_SECRET)&&env.RATE_LIMIT_SECRET!==env.SESSION_ENCRYPTION_KEY)
   return[
+    {id:'beta',label:'Kapalı beta modu ve birbirinden farklı davet/izin anahtarları hazır',ok:env.BETA_MODE==='closed'&&Boolean(env.BETA_INVITE_CODE&&/^[A-Za-z0-9_-]{43}$/.test(env.BETA_INVITE_CODE)&&env.BETA_COOKIE_KEY&&/^[A-Za-z0-9_-]{43}$/.test(env.BETA_COOKIE_KEY)&&![env.BETA_INVITE_CODE,env.SESSION_ENCRYPTION_KEY,env.RATE_LIMIT_SECRET].includes(env.BETA_COOKIE_KEY))},
     {id:'origin',label:'Beta uygulama kökeni HTTPS ve dış erişime uygun',ok:Boolean(origin)},
     {id:'prototype',label:'Yerel prototip istisnası kapalı',ok:!env.LOCAL_PROTOTYPE||env.LOCAL_PROTOTYPE==='false'},
     {id:'provider',label:'Supabase proje adresi geçerli',ok:Boolean(ref)},

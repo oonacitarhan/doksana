@@ -1,4 +1,5 @@
 import { networkRate } from './rate-limit'
+import { betaGate } from './beta'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { GameError, type GameEnv } from './http'
@@ -20,6 +21,7 @@ export function api() {
   })
   app.use('*', (c, next) => bodyLimit({ maxSize: c.req.path.startsWith('/api/yonetim/') ? 131072 : 2048,
     onError: (c) => c.json({ error: 'Gönderim çok büyük.' }, 413) })(c, next))
+  app.use('*', betaGate)
   app.use('*', networkRate)
   app.onError((error, c) => error instanceof GameError
     ? c.json({ error: error.message }, error.status)

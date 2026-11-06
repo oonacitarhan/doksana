@@ -49,3 +49,5 @@ Tam DB/HTTP regresyonu 65, hızlı testler 29 geçti; lint/tür/build başarıl�
 Gerçek ortamda HTTPS uygulama origin'i, uygulamanın HTTPS callback'i ve güvenli Worker ayarları kullanılmalıdır. `LOCAL_PROTOTYPE` kaldırılır. Kamu sıralaması için takma ad [9. aşamada tamamlandı](SIRALAMA_VE_PAYLASIM.md). Hesapla arşiv erişimi ve ayrı antrenmanlar [8. aşamada tamamlandı](ARSIV.md).
 
 Resmî kaynaklar: [Supabase Google girişi](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow), [dönüş URL'leri](https://supabase.com/docs/guides/auth/redirect-urls), [yeni API anahtarları](https://supabase.com/docs/guides/getting-started/api-keys), [Auth REST sözleşmesi](https://github.com/supabase/auth/blob/master/openapi.yaml). Mimari gerekçe [ADR 0003](decisions/0003-google-ve-sunucu-oturumlari.md) içindedir.
+
+Kapalı beta için yeni hosted dönüş adresi ve `.dev.vars.beta` ayrımı [beta rehberindedir](KAPALI_BETA.md). Mevcut yerel adresler korunur.

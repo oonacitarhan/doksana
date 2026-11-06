@@ -20,7 +20,10 @@
     "content:preview": "node scripts/review.ts --serve",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "beta:load": "vitest run --config vitest.beta.config.ts",
-    "beta:check": "node scripts/beta-check.ts"
+    "beta:check": "node scripts/beta-check.ts",
+    "build:beta": "CLOUDFLARE_ENV=beta vite build",
+    "beta:db": "node scripts/beta-database.ts",
+    "beta:deploy": "node scripts/beta-deploy.ts"
   },
   "dependencies": {
     "hono": "4.13.16",
