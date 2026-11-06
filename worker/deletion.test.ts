@@ -17,3 +17,15 @@ it('Auth kesintisinde uygulama verisini silmez; yalnız doğrulanmış yokluk so
   expect(upstream.mock.calls.some(([url])=>url.endsWith('doksana_finish_deletion'))).toBe(true)
   expect(upstream.mock.calls.filter(([url])=>url.includes('/admin/users/'))).toHaveLength(2)
 })
+it('gerçek projenin eski Auth hata biçiminde 404 + error_code yokluk kanıtıdır',async()=>{
+  vi.stubGlobal('fetch',vi.fn(async(url:string)=>url.endsWith('doksana_claim_deletions')?Response.json([{job,user_id:user}]):url.includes('/admin/users/')?Response.json({code:404,error_code:'user_not_found',msg:'User not found'},{status:404}):Response.json(null)))
+  expect((await runDeletions(env)).ok).toBe(true)
+})
+it('çelişen veya eksik yokluk kodu uygulama verisini sildirmez',async()=>{
+  for(const body of [{code:'permission_denied',error_code:'user_not_found'},{code:404}]){
+    const upstream=vi.fn(async(url:string)=>url.endsWith('doksana_claim_deletions')?Response.json([{job,user_id:user}]):Response.json(body,{status:404}))
+    vi.stubGlobal('fetch',upstream)
+    expect((await runDeletions(env)).ok).toBe(false)
+    expect(upstream.mock.calls.some(([url])=>url.endsWith('doksana_finish_deletion'))).toBe(false)
+  }
+})
