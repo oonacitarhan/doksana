@@ -2,7 +2,7 @@
 
 Türk erkek futbolu hakkında günlük beş soruluk penaltı oyunu. Her soruda 30 saniye var; her doğru cevap gol, önceden belirlenen nadirlik kademesine göre 20–100 puan. En nadir cevaplar doksana gider. Günlük en yüksek puan 500.
 
-**Planın 9. adımı tamamlandı: sıralama ve paylaşım hazır.** Google hesabıyla seçilen benzersiz takma ad, günlük üst 50 ve ayrı kişisel sıra; eşitlik 1,1,3. Antrenman, misafir ve sentetik sonuçlar kamu listesine girmez. Tamamlanmış maçlar cevap isimlerini içermeyen Türkçe PNG/metin olarak paylaşılabilir. Gerçek Google oturumuyla yerelde denendi; oyun DB'si geçici, içerik sentetiktir. Hosted oyun şeması, gerçek içerik yayını ve üretim dağıtımı yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda; genel yayın Workers Paid + Supabase Pro sonrasında yapılacak.
+**Planın 10. adımı tamamlandı: yönetim paneli hazır.** Google oturumuna ek DB yönetici rolüyle soru, cevap, kaynak, alias ve kademe düzenlenir; aynı DB kuralıyla eşleşme önizlemesi, yayın kapısı ve beşli takvimi kullanılır. Eski sürüm/puan korunur; iki editörün yazma yarışı ve yinelenen istekte tek etki denetlenir. Gerçek Google hesabı yalnız geçici yerel DB'de kullanıcı onayıyla yetkilendirildi. Hosted oyun şeması, gerçek içerik yayını ve üretim dağıtımı yapılmadı. Üç kişilik kapalı beta ücretsiz planlarda; genel yayın Workers Paid + Supabase Pro sonrasında yapılacak.
 
 ## Yerel çalışma
 
@@ -19,8 +19,8 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 | --- | --- |
 | `npm run dev:game` | Docker ile geçici PostgreSQL/PostgREST ve oynanabilir sentetik beşli |
 | `npm run dev` | Arayüz ve API, aynı yerel adreste; kaynak değişiklikleri canlı yenilenir |
-| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 40 hızlı test, istemci ve Worker derlemesi |
-| `npm run test:db` | 87 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
+| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 42 hızlı test, istemci ve Worker derlemesi |
+| `npm run test:db` | 101 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
 | `npm run build` | `dist/client` ve `dist/worker` üretim çıktıları |
 | `npm run preview` | Önceden derlenmiş uygulamayı `http://127.0.0.1:4173/` adresinde çalıştırır |
 | `npm audit` | Tüm bağımlılıklar; geliştirme araçlarının bulguları da görünür |
@@ -53,6 +53,10 @@ Google ile giriş yaptıktan sonra `/arsiv` bitmiş yayınları ve kendi sonuçl
 ## Sıralama ve paylaşım
 
 `/hesap` sayfasında 3–24 karakterlik Türkçe harf/rakam/alt çizgili takma ad seçilir. Türkçe/ASCII ve harf büyüklüğü benzersizlikte eşdeğerdir. `/siralama` bugün veya seçilen gün için üst 50 ve oturum sahibinin sırasını sunar. Sentetik yerel yayınlarda liste açılmaz; gerçek puan gibi gösterilmez. Tamamlanan günlük ve arşiv turlarında PNG indir, metni kopyala veya cihazın desteklediği yerel paylaşımı kullan. Ayrıntılar [sıralama/paylaşım rehberinde](docs/SIRALAMA_VE_PAYLASIM.md); fiziksel iOS/Android dosya paylaşımı beta öncesi sınanmalıdır.
+
+## İçerik yönetimi
+
+`/hesap` üzerinden `/yonetim` sayfasına geçilir. Google hesabı tek başına yetmez; ilk yönetici DB sahibi tarafından açıkça yetkilendirilir. Yerel denemede mevcut hesap kullanıcı onayıyla yetkilendirildi; üretim rolü ayrı kurulmalıdır. Taslak düzenleme, kaynak/alias/puan denetimi, yeni revizyon, eşleşme önizlemesi, beşli takvimi ve gerekçeli işlem günlüğü [yönetim paneli rehberinde](docs/YONETIM_PANELI.md) açıklanır. Araştırmadaki 35 soru hâlâ puansız ve yayıma kapalı inceleme verisidir.
 
 ## Kaynaklı içeriği yerelde inceleme
 

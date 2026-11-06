@@ -46,7 +46,7 @@ export default function Account({ page = false }: { page?: boolean }) {
         </form><p className="account-note">Cihazlar arasında aynı günlük turu sürdür. Başlamış sorunun süresi giriş sırasında devam eder.</p></>
       ) : error ? <button className="text-button" type="button" onClick={() => setRevision((value) => value + 1)}>Bağlantıyı yeniden dene</button>
         : <p className="account-note">{status ? 'Google ile giriş henüz açılmadı. Misafir olarak oynayabilirsin.' : 'Hesap bağlantısı kontrol ediliyor…'}</p>}
-      {page && status?.signedIn && <Profile />}
+      {page && status?.signedIn && <><Profile /><p><a href="/yonetim">İçerik yönetimi · Yetkili hesaplar</a></p></>}
       {expired && <form action="/api/auth/cikis" method="post"><button className="text-button" type="submit">Oturumu kapat ve misafir olarak devam et</button></form>}
       {page && <><p className="account-note">Hesabında bugünün resmî turu varsa o tur korunur. Yoksa bu cihazdaki misafir turun süre ve sonuçlarıyla hesabına taşınır.</p>
         <p className="account-note">Çıkış yalnız bu cihazın oturumunu kapatır. Diğer cihazlarda hesabın açık kalır.</p>

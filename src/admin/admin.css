@@ -1,0 +1,29 @@
+.admin { max-width:64rem; margin:2rem auto 4rem; text-align:left; }
+.admin h1 { font-size:clamp(2rem,6vw,3.5rem); }
+.admin p, .admin li { line-height:1.65; overflow-wrap:anywhere; }
+.admin nav, .admin-actions { display:flex; flex-wrap:wrap; gap:.7rem; margin:1rem 0; }
+.admin button { min-height:44px; margin:.35rem .35rem .35rem 0; border:1px solid #718598; background:#173044; color:#f3f4f6; border-radius:8px; padding:.6rem 1rem; font:inherit; font-size:.85rem; cursor:pointer; }
+.admin button[aria-current], .admin button[type=submit] { background:#ffd166; color:#0b1420; border-color:#ffd166; }
+.admin button:disabled { opacity:.5; cursor:default; }
+.admin :focus-visible { outline:3px solid #ffd166; outline-offset:3px; }
+.admin label { display:grid; gap:.4rem; margin:.8rem 0; font-size:.85rem; }
+.admin input, .admin select, .admin textarea { min-height:44px; min-width:0; width:100%; padding:.7rem; background:#0b1420; color:#f3f4f6; border:1px solid #718598; border-radius:8px; font:inherit; color-scheme:dark; }
+.admin textarea { min-height:100px; resize:vertical; }
+.admin .check { display:flex; align-items:flex-start; gap:.7rem; }
+.admin .check input { width:22px; height:22px; min-height:22px; flex:none; }
+.admin fieldset { min-width:0; margin:1.5rem 0; padding:1rem; border:1px solid #536577; border-radius:10px; }
+.admin legend { padding:0 .4rem; color:#ffd166; }
+.admin details { padding:1rem 0; border-bottom:1px solid #536577; }
+.admin summary { cursor:pointer; overflow-wrap:anywhere; line-height:1.5; }
+.admin article { padding:1rem 0; border-bottom:1px solid #536577; }
+.admin pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:32rem; overflow:auto; padding:1rem; background:#10202d; font-size:.75rem; }
+.question-list { list-style:none; padding:0; }
+.question-list button { width:100%; text-align:left; }
+.question-list span { display:block; margin-top:.4rem; color:#b0c1ce; }
+.pending-command { border:2px solid #ffd166; padding:1rem; }
+.spelling { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:.7rem; align-items:end; margin:1rem 0; }
+.spelling label { margin:0; min-width:0; }
+.match-preview { margin-top:2rem; padding-top:1rem; border-top:1px solid #536577; }
+@media(max-width:650px) { .spelling { grid-template-columns:1fr; padding-bottom:1rem; border-bottom:1px solid #536577; } .admin fieldset { padding:.7rem; } }
+
+.question-picker>summary { font-weight:700; color:#ffd166; }

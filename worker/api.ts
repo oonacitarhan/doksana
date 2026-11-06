@@ -13,7 +13,8 @@ export function api() {
     }
     await next()
   })
-  app.use('*', bodyLimit({ maxSize: 2048, onError: (c) => c.json({ error: 'Gönderim çok büyük.' }, 413) }))
+  app.use('*', (c, next) => bodyLimit({ maxSize: c.req.path.startsWith('/api/yonetim/') ? 131072 : 2048,
+    onError: (c) => c.json({ error: 'Gönderim çok büyük.' }, 413) })(c, next))
   app.onError((error, c) => error instanceof GameError
     ? c.json({ error: error.message }, error.status)
     : c.json({ error: 'Oyun hizmetine ulaşılamadı. Yeniden deneyin.' }, 503))

@@ -20,7 +20,7 @@ export function local(c: Context<GameEnv>) {
   return c.env.LOCAL_PROTOTYPE === 'true' && url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname)
 }
 
-export async function rpc(c: Context<GameEnv>, method: string, parameters: Record<string, string | number | null>) {
+export async function rpc(c: Context<GameEnv>, method: string, parameters: Record<string, unknown>) {
   const { DATABASE_RPC_URL: base, DATABASE_SERVICE_KEY: key } = c.env
   if (!base || !key) throw new GameError(503, 'Bugünün oyunu şu anda hazır değil.')
   const url = new URL(base)
