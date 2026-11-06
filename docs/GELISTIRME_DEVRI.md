@@ -1,6 +1,6 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–9. adımları tamamlandı; sıradaki iş 10. adım olan yönetim paneli.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–10. adımları tamamlandı; sıradaki iş 11. adım olan işletim ve güvenlik.
 
 ## Mevcut durum
 
@@ -8,7 +8,7 @@
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
 - React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. 6. adımda özgün SVG/CSS penaltı sahnesi, beş görsel hedef, sonuç haritası, mobil form ve azaltılmış hareket eklendi. 7. adımda kullanıcı Supabase projesi ve Google istemcisi hazırladı; gerçek Auth yerel sentetik oyunla doğrulandı. Hosted oyun migration/dağıtımı yapılmadı; ajan ücretli plan etkinleştirmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adım [PR #6](https://github.com/oonacitarhan/doksana/pull/6) kullanıcı tarafından merge edildi (`e3499e5`); 8. adım [PR #7](https://github.com/oonacitarhan/doksana/pull/7) kullanıcı tarafından merge edildi (`961e654`); 9. adımın dalı `codex/siralama-paylasim`.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adım [PR #6](https://github.com/oonacitarhan/doksana/pull/6) kullanıcı tarafından merge edildi (`e3499e5`); 8. adım [PR #7](https://github.com/oonacitarhan/doksana/pull/7) kullanıcı tarafından merge edildi (`961e654`); 9. adım [PR #8](https://github.com/oonacitarhan/doksana/pull/8) kullanıcı tarafından merge edildi (`179cefd`); 10. adımın dalı `codex/yonetim-paneli`.
 
 ## Okuma sırası
 
@@ -110,9 +110,24 @@
 - Önceki geçici ortam kapanmıştı; yeni sentetik ortam ve mevcut izinlerle gerçek Google girişi çalıştı. Yerel `Deneme_9` profili kaydedildi; 500 puanlık maç, PNG indirme/görsel inceleme ve metin kopyalama doğrulandı. Demo kamu listesine girmedi. 360×800 görünümünde taşma/konsol hatası görülmedi. Fiziksel iPhone/Android native paylaşımı beta öncesi sınanmalı.
 - Hosted DB/üretim dağıtımı ve araştırma havuzu değiştirilmedi. [Rehber](SIRALAMA_VE_PAYLASIM.md), [ADR 0005](decisions/0005-kamu-siralamasi-ve-istemci-paylasimi.md).
 
+## Tamamlanan 10. adım: Yönetim paneli
+
+- `/hesap` → `/yonetim`: DB yönetici rolüyle korunan, ayrı yüklenen editör. Google hesabı olmak tek başına yetmez; her RPC rolü yeniden denetler. Kullanıcı mevcut Google hesabının yalnız geçici yerel oyun DB'sinde yönetici olmasını açıkça onayladı; yerel `Deneme_9` hesabına rol verildi. Üretim yöneticisi seçilmedi/kurulmadı; gerçek UUID/anahtarları Git'e veya chate taşıma.
+- Soru oluşturma, tarih/kapsam ve editör notu; cevap/varlık, kaynak ve cevap–kanıt bağı; alias/kanonik/ASCII yazım, kademe/gerekçe/güven/sağ-sol alanları. Alan değişince UI inceleme onaylarını temizler; DB yayın kapısı eksik veya çakışmalı içeriği reddeder. Eşleme önizlemesi oyunla aynı DB normalleştirme/kabul/belirsiz kurallarını kullanır.
+- Klon yeni taslak/sürüm ve alt kimlikler üretir; eski yayımlanmış sürüm/puan değişmez. Beklenen düzenleme numarası iki editörün birbirini ezmesini engeller. İstek UUID'si ve gövde özeti makbuzu yanıt kaybı/tekrarda tek etki sağlar; belirsiz yanıtta form kilitlenir ve aynı komut yeniden denenir.
+- Beş farklı sorunun takvim taslağı ayrı kaydedilir; yalnız doğrulanmış sürümlerle planlanır/kilitlenir. Gün açılışı DB saatine bağlıdır; taslak/planlandı/yayında/arşiv durumları ayrıdır. Geçmiş gün, aynı güne ikinci kayıt ve prototype içeriği gerçek yayına katma engellenir. Listeler 20 kayıt; yönetim gövdesi 128 KiB, diğer API'ler 2 KiB sınırındadır.
+- Gerekçe/aktör/eski-yeni değer audit edilir; rol verme yalnız DB sahibindedir ve o da audit edilir. Silinmiş hesap işlemi DB yöneticisine yanlış atfedilmez. Operasyon günlüğünün 14 günlük temizliği 11. aşamada bağlanmalı. Küçük makbuzlar ham gövde tutmaz; hesap ömrünce tekrar isteğini korur ve hesapla silinir.
+- Doğrulama: 101 DB/HTTP/migration ve 42 hızlı test; lint/tür/build. Yönetici olmayanın reddi, doğrudan rol yükseltme engeli, rol iptali/CSRF, yayın kilidi, yeni cevap/kaynak, klon, 20 kayıt sayfalama, yanıt kaybı ve iki yönetici yazma yarışı geçti. Rol kontrolünü kaldıran mutasyon yakalandı ve geri yüklendi; 11 yönetim DB testi geçti. Silinen aktör audit hatası önce başarısız testle gösterilip düzeltildi.
+- Gerçek Google oturumunda sentetik soru klonu, kaynak/kademe/alias düzenlemesi ve kayıt, `A. Turan` için DB'de 60 puanlı kabul, sürüm kilidi ve 8 Kasım sentetik beşli planlaması doğrulandı. Eski günlük beşli ve 500 puanlık sonuç korundu. Eksik yeni soruda yayın kapalıydı. Rol iptalinde UI kapandı ve onaylı rol geri kuruldu. 360 CSS pikselde taşma yoktu.
+- Yerel mevcut DB'ye 11/12 migration'ları ve 35 soruluk inceleme girdisi uygulandı; 35 sorunun tamamı puansız/yayıma kapalı kaldı. Araştırma JSON/Markdown dosyaları değiştirilmedi. Hosted DB/dağıtım, yeni bağımlılık/servis veya ücretli plan yok. [Rehber](YONETIM_PANELI.md), [ADR 0006](decisions/0006-yonetici-yetkisi-ve-icerik-komutlari.md).
+
 ## Sıradaki uygulama işi
 
-Planın **0–9. adımları tamamlandı**. **10. adım: Yönetim paneli** sırada: kaynak, alias ve kademe editörü; önizleme, yayın takvimi ve audit. Yetki denetimi, eksik içerikle yayın engeli ve yayımlanmış sürüm kilidi korunmalı. Yönetici hesabı/yetkisi kurulmuş varsayılmamalı; yetkilendirme gerektiren ürün kararı sorulurken bağımsız kod/test işi sürdürülmeli. Kullanıcı mevcut PR'ı merge edip devam talimatı verdiğinde başla. Önce Git durumunu ve güncel talimatları kontrol et; `.dev.vars` içeriğini göstermeden varlığını doğrula, kullanıcı değişikliklerini koru. Üretim hostu, hosted oyun şeması ve fiziksel cihaz kontrolleri henüz tamamlanmış sayılmaz.
+Planın **0–10. adımları tamamlandı**. **11. adım: İşletim ve güvenlik** sırada: harcama/kota uyarıları, ölçülmüş rate limit, normalize gönderimlerin 30 günlük ve operasyon/audit günlüklerinin 14 günlük temizliği, antrenman ayrıntılarının yaşam döngüsü, hesap silme/anahtar yenileme, yedek ve geri yükleme prosedürü. Auth oturum/yenileme temizliği ve kapanan günlerin uzlaştırması düzenli göreve bağlanmalı. Küçük komut makbuzları ile ayrıntılı audit kaydının farklı amaç/saklama sınırları korunmalı.
+
+**Ek yayın engeli:** K26/K29 toplu içerik hatası düzeltmesi henüz uygulanmadı. Kontrol raporu, süre içindeki ilk geçerli tarihsel gönderim, eski/yeni sonuç/gerekçe, idempotent düzeltme sürümü ve sıralamanın tutarlı geçişi genel yayından önce ayrı zorunlu dilimde tamamlanmalı. 30 gün sonrası yeniden değerlendirme sınırı açıklanmalı; normal panel klonu bu işin yerine geçmez.
+
+Kullanıcı mevcut PR'ı merge edip devam talimatı verdiğinde başla. Önce Git durumunu ve güncel talimatları kontrol et; `.dev.vars` içeriğini göstermeden varlığını doğrula, kullanıcı değişikliklerini koru. Üretim hostu, hosted oyun şeması, üretim yönetici yetkisi ve fiziksel cihaz kontrolleri henüz tamamlanmış sayılmaz.
 
 Üretim havuzuna rastgele puan atama. Test/prototipte sentetik olarak açıkça işaretlenmiş sorular kullanılabilir; gerçek soruların editör değerlendirmesi ve kaynak eşlemesi ayrı tamamlanır. Resmî süre/puan ve sahiplik otoritesi sunucudur; Türkçe eşleme için mevcut DB fonksiyonu kullanılır.
 
@@ -126,4 +141,4 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 9. adımı tamamlandı; PR merge edildiyse 10. adım olan yönetim panelinden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 10. adımı tamamlandı; PR merge edildiyse 11. adım olan işletim ve güvenlikten küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
