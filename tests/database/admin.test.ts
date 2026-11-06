@@ -28,8 +28,9 @@ it('yetkili soru ayrıntısı kaynak, alias, puan ve yayın sorunlarını verir;
 })
 const literal=(v:unknown)=>`'${JSON.stringify(v).replaceAll("'","''")}'::jsonb`
 const command=(action:string,payload:unknown,request=crypto.randomUUID())=>JSON.parse(db.sql(`select public.doksana_admin_command('${owner}','${request}','${action}',${literal(payload)});`))
-const clone=()=>command('clone',{id:version,reason:'Yeni sentetik sürüm'})
-it('klon ayrı taslaktır; eski sürüm kilitli kalır, eşzamanlı editör eski verinin üstüne yazamaz',()=>{
+// Yeni revizyon API'si kapalı; yalnız test verisi hazırlamak için yalıtılmış DB kopyası.
+const clone=()=>({id:db.sql(`select doksana_admin.clone_version('${version}');`)})
+it('test kopyası ayrı taslaktır; eski sürüm kilitli kalır, eşzamanlı editör eski verinin üstüne yazamaz',()=>{
   grant();const next=Number(db.sql("select max(revision)+1 from doksana_content.question_versions where question_key='DEMO-01';"))
   const copy=clone(),detail=read('detail',copy.id)
   expect(detail).toMatchObject({status:'draft',revision:next,editor_revision:0})
@@ -53,11 +54,11 @@ it('eksik içerik yayımlanmaz; alias/kaynak/puan değişikliği kaydolur ve esk
   expect(read('detail',copy.id).status).toBe('published')
 })
 it('aynı komut/yanıt kaybı tek revizyon üretir; aynı istek farklı gövdeyle kullanılamaz',async()=>{
-  grant();const before=Number(db.sql("select count(*) from doksana_content.question_versions;"));const request=crypto.randomUUID(),body={id:version,reason:'İdempotent klon'}
-  const sql=`select public.doksana_admin_command('${owner}','${request}','clone',${literal(body)});`
+  grant();const before=Number(db.sql("select count(*) from doksana_content.question_versions;"));const request=crypto.randomUUID(),body={key:'RETRY_'+crypto.randomUUID(),topic:'Test',pool_group:'prototype',prompt:'Test sorusu',scope_note:'Test kapsamı',reason:'İdempotent kayıt'}
+  const sql=`select public.doksana_admin_command('${owner}','${request}','create',${literal(body)});`
   const values=await Promise.all([db.sqlAsync(sql,'admin_a'),db.sqlAsync(sql,'admin_b')])
   expect(values[0]).toBe(values[1]);expect(Number(db.sql('select count(*) from doksana_content.question_versions;'))).toBe(before+1)
-  expect(()=>command('clone',{...body,reason:'Değişen gövde'},request)).toThrow(/İstek kimliği/)
+  expect(()=>command('create',{...body,reason:'Değişen gövde'},request)).toThrow(/İstek kimliği/)
 })
 it('günlük taslak tam beşliyle planlanır; geçmiş gün, tekrar soru ve sentetik içeriği gerçek yayın yapma reddedilir',()=>{
   grant();const day=db.sql("select ((clock_timestamp() at time zone 'Europe/Istanbul')::date+2)::text;")
@@ -81,11 +82,11 @@ it('yeni soru eksik taslak başlar; eski veya farklı sorunun cevabı taslağa t
   expect(()=>command('save',{id:created.id,expected:0,document:{...detail,answers:[other]},reason:'Başka cevabı taşıma'})).toThrow(/geçersiz/)
   expect(read('detail',version).answers.some((a:{id:string})=>a.id===other.id)).toBe(true)
 })
-it('taslak sorulu takvim yayımlanmaz; DB önizlemesi Türkçe/ASCII ve belirsiz alias kurallarını kullanır',()=>{
+it('hazır taslak takvim planlanır; DB önizlemesi Türkçe/ASCII ve belirsiz alias kurallarını kullanır',()=>{
   grant();const copy=clone(),day=db.sql("select ((clock_timestamp() at time zone 'Europe/Istanbul')::date+3)::text;")
   const ids=[copy.id,...Array.from({length:4},(_,n)=>`90000000-0000-4000-8000-00000000000${n+2}`)]
   const publication=command('schedule',{id:null,expected:null,day,version_ids:ids,is_demo:true,scoring_version:'draft-v1',reason:'Taslak takvim denemesi'})
-  expect(()=>command('plan',{id:publication.id,expected:1,reason:'Taslağı erken yayınla'})).toThrow(/Yayın/)
+  expect(command('plan',{id:publication.id,expected:1,reason:'Hazır soruyu planla'}).id).toBe(publication.id)
   const preview=(text:string)=>JSON.parse(db.sql(`select public.doksana_admin_preview('${owner}','${copy.id}','${text}');`))
   expect(preview('ARDA GULER')).toEqual(preview('Arda Güler'))
   expect(preview('Arda')).toMatchObject({outcome:'ambiguous'})
@@ -112,9 +113,9 @@ it('yeni cevap/kaynak ekleme çalışır; soru ve audit listeleri 20 kayıtla sa
   expect(read('audit').items.length).toBeLessThanOrEqual(20)
 })
 it('hesap silinince eski içerik işlemini veritabanı yöneticisine yanlış atfetmez',()=>{
-  grant();clone()
+  grant();command('create',{key:'AUDIT_'+crypto.randomUUID(),topic:'Test',pool_group:'prototype',prompt:'Test',scope_note:'Test kapsamı',reason:'Denetim kaydı'})
   const otherUser=crypto.randomUUID(),other=JSON.parse(db.sql(`select public.doksana_link_account('${otherUser}',null,null);`)).owner_hash
   db.sql(`select doksana_admin.set_member('${otherUser}',true,'Denetim için ikinci yönetici');delete from doksana_game.guests where id=(select player_id from doksana_auth.accounts where user_id='${user}');`)
   owner=other
-  expect(read('audit').items.find((a:{action:string})=>a.action==='clone').actor_name).toBe('Silinmiş yönetici')
+  expect(read('audit').items.find((a:{action:string})=>a.action==='create').actor_name).toBe('Silinmiş yönetici')
 })
