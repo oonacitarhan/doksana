@@ -59,7 +59,7 @@ it('yalıtılmış ortamda 100 oyuncu beş soruyu tek resmî sonuçla tamamlar',
     }))
     const official=Number(game.db.sql('select count(*)from doksana_game.official_results where total_points=500;'))
     const report={checked_at:new Date().toISOString(),environment:'Yalıtılmış yerel Node/Hono → PostgREST → PostgreSQL; Cloudflare CPU/üretim ağı ölçümü değildir.',players,concurrency,completed,replays,official_results_500:official,duration_ms:Math.round(performance.now()-started),statuses,failures,metrics}
-    mkdirSync('.local',{recursive:true,mode:0o700});writeFileSync('.local/beta-yuk-raporu.json',JSON.stringify(report,null,2)+'\n',{mode:0o600})
+    mkdirSync('.local',{recursive:true,mode:0o700});writeFileSync('.local/yuk-raporu.json',JSON.stringify(report,null,2)+'\n',{mode:0o600})
     console.log(JSON.stringify(report))
     expect(failures).toEqual({});expect(completed).toBe(players);expect(replays).toBe(players);expect(official).toBe(players)
   } finally {game.close()}

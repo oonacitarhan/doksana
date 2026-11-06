@@ -194,20 +194,3 @@ it('aynı ağdan 100 ayrı Google oyuncusunun normal girişini eski 20 deneme s�
     expect(game.db.sql('select count(*) from doksana_auth.accounts;')).toBe('100')
   } finally {delete (env as {RATE_LIMIT_SECRET?:string}).RATE_LIMIT_SECRET}
 })
-
-it('beta izni Google dönüşünde ve hesap çıkışında korunur; beta çıkışı tüm yolları yeniden kapatır',async()=>{
-  const betaKeys=['BETA_MODE','BETA_INVITE_CODE','BETA_COOKIE_KEY','RATE_LIMIT_SECRET']
-  const settings={BETA_MODE:'closed',BETA_INVITE_CODE:randomToken(),BETA_COOKIE_KEY:randomToken(),RATE_LIMIT_SECRET:randomToken()}
-  Object.assign(env,settings)
-  try {
-    const d=device()
-    expect((await d.request('/api/hesap')).status).toBe(403)
-    expect((await d.request('/beta','POST',new URLSearchParams({code:settings.BETA_INVITE_CODE}).toString(),{'Content-Type':'application/x-www-form-urlencoded'})).status).toBe(303)
-    await login(d)
-    expect((await(await d.request('/api/hesap')).json()).signedIn).toBe(true)
-    await d.request('/api/auth/cikis','POST')
-    expect((await(await d.request('/api/hesap')).json()).signedIn).toBe(false)
-    expect((await d.request('/beta/cikis','POST')).status).toBe(303)
-    expect((await d.request('/api/hesap')).status).toBe(403)
-  } finally {for(const key of betaKeys)delete (env as Record<string,string|undefined>)[key]}
-})

@@ -1,14 +1,14 @@
 # Doksana — geliştirmeye devir
 
-**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–11. adımları uygulandı; sıradaki iş 12. adım olan üç kişilik kapalı deneme.
+**Tarih:** 6 Kasım 2026. **Durum:** Planın 2–11. adımları uygulandı; 12. adımda K43 ile beta kaldırıldı; doksana.app dağıtımı ve kabul kontrolleri sürüyor.
 
 ## Mevcut durum
 
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
-- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. 6. adımda özgün SVG/CSS penaltı sahnesi, beş görsel hedef, sonuç haritası, mobil form ve azaltılmış hareket eklendi. 7. adımda kullanıcı Supabase projesi ve Google istemcisi hazırladı; gerçek Auth yerel sentetik oyunla doğrulandı. Hosted oyun migration/dağıtımı yapılmadı; ajan ücretli plan etkinleştirmedi. Ek beceriler kurulmadı.
-- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adım [PR #6](https://github.com/oonacitarhan/doksana/pull/6) kullanıcı tarafından merge edildi (`e3499e5`); 8. adım [PR #7](https://github.com/oonacitarhan/doksana/pull/7) kullanıcı tarafından merge edildi (`961e654`); 9. adım [PR #8](https://github.com/oonacitarhan/doksana/pull/8) kullanıcı tarafından merge edildi (`179cefd`); 10. adım [PR #9](https://github.com/oonacitarhan/doksana/pull/9) kullanıcı tarafından merge edildi (`0000f9b`); 11. adım [PR #10](https://github.com/oonacitarhan/doksana/pull/10) kullanıcı tarafından merge edildi (`e4c6eea`); 12. adım `codex/kapali-beta` dalında sürüyor.
+- React/TypeScript/Vite arayüzü, Hono Worker, Türkçe başlangıç ekranı, sağlık API’si ve GitHub Actions doğrulaması oluşturuldu. 3. adımda içerik migration’ları, gerçek PostgreSQL testleri ve 35 soruluk inceleme içe aktarımı/önizleme tamamlandı. 4. adımda tek soruluk tur; 5. adımda İstanbul gününe bağlı sabit beşli yayın, tek resmî tur ve 500 toplam tamamlandı. 6. adımda özgün SVG/CSS penaltı sahnesi, beş görsel hedef, sonuç haritası, mobil form ve azaltılmış hareket eklendi. 7. adımda kullanıcı Supabase projesi ve Google istemcisi hazırladı; gerçek Auth yerel sentetik oyunla doğrulandı. 7. adımda hosted oyun migration/dağıtımı yapılmamıştı; 12. adımda kapalı beta kuruldu. Ajan ücretli plan etkinleştirmedi. Ek beceriler kurulmadı.
+- Kullanıcı 5 Kasım 2026’da açıkça planın 2. adımından uygulamaya başlama talimatı verdi; önceki bekleme talimatı kalktı. İskelet PR #1 kullanıcı tarafından merge edildi (`a48a500`); 3. adım PR #2 de kullanıcı tarafından merge edildi (`658eaca`); 4. adım PR #3 kullanıcı tarafından merge edildi (`aa83fac`); 5. adım PR #4 kullanıcı tarafından merge edildi (`84fc143`); 6. adım PR #5 kullanıcı tarafından merge edildi (`c7be30a`); 7. adım [PR #6](https://github.com/oonacitarhan/doksana/pull/6) kullanıcı tarafından merge edildi (`e3499e5`); 8. adım [PR #7](https://github.com/oonacitarhan/doksana/pull/7) kullanıcı tarafından merge edildi (`961e654`); 9. adım [PR #8](https://github.com/oonacitarhan/doksana/pull/8) kullanıcı tarafından merge edildi (`179cefd`); 10. adım [PR #9](https://github.com/oonacitarhan/doksana/pull/9) kullanıcı tarafından merge edildi (`0000f9b`); 11. adım [PR #10](https://github.com/oonacitarhan/doksana/pull/10) kullanıcı tarafından merge edildi (`e4c6eea`); 12. adım K43 uyarınca `codex/doksana-dagitim` dalında sürüyor.
 
 ## Okuma sırası
 
@@ -23,7 +23,7 @@
 ## Kabul edilen başlangıç yaklaşımı
 
 - React + TypeScript + Vite; Hono API ve Cloudflare Workers; Supabase PostgreSQL + Google Auth; GitHub Actions.
-- İlk aşama **3 kişilik kapalı beta: Workers Free + Supabase Free**. Genel yayından önce **Workers Paid + Supabase Pro**. Genel yayın başlangıç hedefi 100 günlük aktif oyuncu, alan adı hariç 1.000–2.000 TL/ay bütçe.
+- İlk aşamadaki üç kişilik kapalı beta kararı K43 ile kaldırıldı. Mevcut **Workers Free + Supabase Free** kaynakları ücretli plana otomatik geçirilmez. Genel yayından önce **Workers Paid + Supabase Pro**. Genel yayın başlangıç hedefi 100 günlük aktif oyuncu, alan adı hariç 1.000–2.000 TL/ay bütçe.
 - Günlük 5 soru, soru başına 30 saniye, yanlışta kalan sürede tekrar. Doğru cevap kesin gol; önceden atanmış 20/40/60/80/100 puan. Oyuncu sonraki soruyu başlatır; İstanbul 00.00’da tur kapanır, bitmeyen sorular 0.
 - Her yayımlanmış soruda en az bir 100 puanlık cevap; bütün kademeleri doldurmak zorunlu değil. Sağ/sol yön cevap sürümünde sabit.
 - Günlük tek resmî tur; arşiv sınırsız antrenman. Google hesabı/takma ad ile sıralama; eşit puana eşit sıra. Mevcut hesap turu misafir turuna üstün gelir.
@@ -123,7 +123,9 @@
 
 ## Sıradaki uygulama işi
 
-Planın **0–11. adımları uygulandı**. **12. adım: Kapalı deneme** sırada. Üç katılımcı, kapalı beta erişim sınırı, hosted test hostu ve Avrupa DB bölgesi henüz kurulmuş varsayılmamalı. Ücretsiz planlarda üç kişilik deneme; üretim planları genel yayından önce Paid + Pro. Yerel test, ücretsiz sağlayıcı kotası veya gerçek cihaz/gecikme kanıtı değildir. Kullanıcı PR #10 merge sonrası devam talimatı verdi. K41/K42: geçici beta kodu ve mevcut Supabase projesi seçildi; Kullanıcı DB bağlantısını Git dışındaki `.dev.vars` dosyasına ekledi. Hosted Supabase PostgreSQL 17 / eu-west-1 havuzuna 1–20 migration uygulandı; kurulum öncesi şifreli yedek ayrı PG17’de açıldı. Kapalı beta kod kapısı ve ayrı `doksana-beta` dağıtım profili hazır. Gerçek dağıtım, içerik seçimi, Google dönüş ayarı ve üç katılımcının cihaz kabulü devam ediyor. `beta:check` bağlantı ön kontrolü ve `beta:load` 100 tam maç yük denemesi hazır; [beta rehberi](KAPALI_BETA.md) gerçek denemenin eksiklerini ayırır.
+Planın **0–11. adımları uygulandı**. **12. adım: Dağıtım ve kabul denemesi** sürüyor. K43 ile kullanıcı beta/davet kapısı istemedi; ayrı `doksana` Worker'ı ve `https://doksana.app` hedefini seçti, alan adını Cloudflare üzerinden satın aldığını bildirdi. Önceki `doksana-beta` Worker'ı kaldırıldı; diğer uygulama/ortak workers.dev alt alanı değiştirilmedi. K41 artık geçersiz; K42'deki mevcut Supabase projesi korunur.
+
+Hosted PostgreSQL 17 / eu-west-1 havuzuna 1–20 migration uygulandı; kurulum öncesi şifreli yedek ayrı PG17'de açıldı. Havuzda soru/yayın yok; sentetik yayın yüklenmedi. Google dönüş ayarı, ilk gerçek beşli, fiziksel cihazlar ve zamanlanmış bakımın çalışma kaydı bekliyor. `deploy:check`, güvenli `deploy`/`db:hosted` komutları ve `test:load` 100 tam maç denemesi hazır. Ücretli plan açılmadı; maliyet/gerçek genel yayın kabulü otomatik tamamlanmış sayılmaz. Ayrıntılar [dağıtım rehberinde](DAGITIM.md).
 
 ## Uygulanan 11. adım: İşletim ve güvenlik
 
@@ -154,4 +156,4 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## Yeni chat’te kullanılabilecek devam mesajı
 
-> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 11. adımı uygulandı; PR merge edildiyse 12. adım olan üç kişilik kapalı denemeden küçük, doğrulanabilir dilimlerle ilerle. Üç kişilik kapalı beta ücretsiz planlarda başlayacak; genel yayından önce ücretli planlara geçilecek. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+> Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 11. adımı uygulandı; 12. adımda K43 uyarınca beta kullanma, ayrı doksana Worker ve doksana.app alan adıyla devam et. Alan adı satın alındı; gerçek içerik/Google/cihaz kabulü henüz tamamlanmadı. Ücretli planı etkin varsayma. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.

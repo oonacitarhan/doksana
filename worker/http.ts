@@ -8,10 +8,6 @@ export type GameBindings = {
   SUPABASE_URL?: string
   AUTH_PUBLISHABLE_KEY?: string
   SESSION_ENCRYPTION_KEY?: string
-  BETA_MODE?: string
-  BETA_INVITE_CODE?: string
-  BETA_COOKIE_KEY?: string
-  ASSETS?: { fetch(request: Request): Promise<Response> }
   DB_SIZE_WARNING_BYTES?: string
   AUTH_ADMIN_KEY?: string
   RATE_LIMIT_SECRET?: string

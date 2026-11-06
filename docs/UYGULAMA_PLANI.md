@@ -8,7 +8,7 @@
 
 Doksana, Türk erkek futbolu hakkında her gün beş çok cevaplı bilgi sorusu sunacak. Oyuncu her soruda 30 saniye içinde doğru bir cevap yazacak. Her doğru cevap kesin gol olacak; önceden belirlenen nadirlik derecesi hem puanı hem de penaltının kalede ulaştığı konumu belirleyecek. En nadir cevaplar üst köşelere gidecek. Günlük en yüksek puan 500 olacak; resmî tur İstanbul saatiyle 00.00’da kapanacak.
 
-**Kabul edilen tam yığın:** React + TypeScript + Vite arayüzü; Cloudflare Workers üzerinde Hono API; Supabase üzerinde PostgreSQL ve Google ile giriş; GitHub Actions ile kontrol ve dağıtım. **3 kişilik kapalı beta Workers Free + Supabase Free ile başlayacak; genel yayından önce Workers Paid + Supabase Pro’ya geçilecek.** Genel yayın ortamı için bu iki ücretli plan birlikte yaklaşık **30 USD/ay** taban bedel oluşturuyor. İnceleme tarihindeki resmî gösterge kuruyla yaklaşık **1.501 TL/ay** eder; vergi, kart kuru farkı, aşım ve alan adı bu tutara dahil değildir. Bu nedenle servis satın alma aşamasında toplam tahsilatın 2.000 TL tavanını karşılayıp karşılamadığı ayrıca kontrol edilecek. Fiyat kaynakları ve daha ucuz seçenekler bölüm 13’te yer alıyor.
+**Kabul edilen tam yığın:** React + TypeScript + Vite arayüzü; Cloudflare Workers üzerinde Hono API; Supabase üzerinde PostgreSQL ve Google ile giriş; GitHub Actions ile kontrol ve dağıtım. **K43: beta/davet kapısı kaldırıldı; doksana.app üzerinde ayrı doksana Worker seçildi. Mevcut Free + Free kaynakları korunur; ücretli genel yayın geçişi ve bütçe ayrı doğrulanacak.** Genel yayın ortamı için bu iki ücretli plan birlikte yaklaşık **30 USD/ay** taban bedel oluşturuyor. İnceleme tarihindeki resmî gösterge kuruyla yaklaşık **1.501 TL/ay** eder; vergi, kart kuru farkı, aşım ve alan adı bu tutara dahil değildir. Bu nedenle servis satın alma aşamasında toplam tahsilatın 2.000 TL tavanını karşılayıp karşılamadığı ayrıca kontrol edilecek. Fiyat kaynakları ve daha ucuz seçenekler bölüm 13’te yer alıyor.
 
 Kullanıcının dosyada yaptığı iki değişiklik korunmuştur: Workers + Supabase mimarisi seçildi ve üç kişilik ücretsiz kapalı beta, ardından ücretli genel yayın kararlaştırıldı. Değiştirilmeyen diğer öneriler de kabul edildi. Metinde kalan “öneri” ifadeleri, bu kabul kapsamındaki başlangıç yaklaşımını veya karşılaştırılan alternatifleri anlatır; ölçülmemiş performans hedefleri ve örnek maliyet girdileri gerçekleşmiş sonuç değildir. Bölüm 18 kararların son durumunu kaydeder.
 
@@ -80,8 +80,9 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K38 | Eşitlikte 1, 1, 3 sıralaması; ilk listede en fazla 50 kişi. Eşit puandaki alfabetik görünüm sıralamayı değiştirmez; oyuncunun kendi satırı ayrıca gösterilir. |
 | K39 | Antrenman tur ayrıntıları ve yarım turlar şimdilik korunur; normalize gönderimlerin 30 günlük temizliği sürer. |
 | K40 | Google hesabına bağlanmamış misafirlerin tur ve sonuçları son etkinlikten 30 gün sonra silinir. Girişli hesapların resmî sonuçları hesap ömrünce korunur. |
-| K41 | Üç kişilik kapalı beta geçici, sunucuda doğrulanan davet koduyla korunur; içeride misafir ve Google akışları sürer. Kod yalnız katılımcılara paylaşılır; gerçek kişi sayısını teknik olarak tespit etme iddiası yoktur. |
-| K42 | Kapalı beta mevcut Supabase projesini kullanır; DB bağlantısı Git dışındaki yerel ayarlarda hazırlanır. Yeni ücretli proje/plan açılmaz. |
+| K41 | **K43 ile kaldırıldı.** Önceki karar: üç kişilik kapalı beta geçici, sunucuda doğrulanan davet koduyla korunur; içeride misafir ve Google akışları sürer. Kod yalnız katılımcılara paylaşılır; gerçek kişi sayısını teknik olarak tespit etme iddiası yoktur. |
+| K42 | Hosted ortam mevcut Supabase projesini kullanır; DB bağlantısı Git dışındaki yerel ayarlarda hazırlanır. Yeni ücretli proje/plan açılmaz. |
+| K43 | Kullanıcı beta ortamı/davet kapısını kaldırdı. Cloudflare uygulaması ayrı `doksana` Worker olacak; kalıcı hedef `https://doksana.app`. Alan adını Cloudflare üzerinden satın aldığını bildirdi. Diğer uygulamanın ortak workers.dev alt alanı değiştirilmez. Alan adı alımı ücretli Workers/Supabase planı etkinleştirmez; içerik ve yayın kabul kontrolleri sürer. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -514,7 +515,7 @@ Yerel paylaşım desteklenmezse PNG indirme ve metin kopyalama yolları olur. Ku
 
 ### Kabul edilen beta ve genel yayın aşamaları
 
-**İlk aşama üç kişilik kapalı beta: Cloudflare Workers Free + Supabase Free. Genel yayından önce Cloudflare Workers Paid + bir Supabase Pro projesine geçilecek.** Aşağıdaki ücretli maliyet hesabı kapalı betanın değil genel yayın ortamının tabanıdır. Workers taban bedeli aylık 5 ABD doları, Supabase Pro başlangıcı 25 ABD dolarıdır. Supabase Pro’nun ilk Micro projesindeki compute kredisi nedeniyle bu senaryoda ayrıca ikinci bir 10 dolar eklemiyorum. Ödeme ekranında proje boyutu, ek hizmetler ve güncel fiyatlar yeniden kontrol edilecek. [Workers fiyatları](https://developers.cloudflare.com/workers/platform/pricing/), [Supabase fiyatları](https://supabase.com/pricing).
+**K43 ile kapalı beta kaldırıldı. Mevcut kaynaklar Workers Free + Supabase Free; ücretli genel yayın için Workers Paid + bir Supabase Pro projesi ve bütçe kontrolü korunur.** Aşağıdaki ücretli maliyet hesabı kapalı betanın değil genel yayın ortamının tabanıdır. Workers taban bedeli aylık 5 ABD doları, Supabase Pro başlangıcı 25 ABD dolarıdır. Supabase Pro’nun ilk Micro projesindeki compute kredisi nedeniyle bu senaryoda ayrıca ikinci bir 10 dolar eklemiyorum. Ödeme ekranında proje boyutu, ek hizmetler ve güncel fiyatlar yeniden kontrol edilecek. [Workers fiyatları](https://developers.cloudflare.com/workers/platform/pricing/), [Supabase fiyatları](https://supabase.com/pricing).
 
 | Kalem | Aylık başlangıç | Amaç |
 | --- | ---: | --- |
@@ -638,7 +639,7 @@ Bu plan kabul edilmiştir; kullanıcı 5 Kasım 2026’da 2. adımdan uygulamaya
 | 9 — Sıralama ve paylaşım | Günlük liste, eşitlik kuralı, Türkçe PNG/metin | Tamamlandı; benzersiz takma ad, 1,1,3 ve en fazla 50 kişi + kendi sıra. Yalnız uygun tekil resmî sonuçtan okuma; cevap/kimlik içermeyen PNG/metin. Yerel tarayıcı ve DB/HTTP testleri geçti; fiziksel cihaz paylaşımı beta öncesi sınanmalı |
 | 10 — Yönetim paneli | Kaynak, alias, kademe editörü; önizleme, yayın takvimi, audit | Tamamlandı; DB yönetici rolü, kaynak/cevap/alias/kademe editörü, ortak DB önizlemesi, 20 kayıt sayfalama, atomik/idempotent komutlar ve kilitli beşli takvimi. Gerçek yerel Google oturumunda sınandı; üretim rolü ve K26/K29 geçmiş sonuç düzeltmesi ayrıca tamamlanmalı |
 | 11 — İşletim ve güvenlik | Harcama uyarıları, rate limit, silme/saklama, yedek prosedürü | Uygulandı: düzenli gün kapanışı/saklama, atomik ağ/oyuncu sınırları, yönetici işletim uyarıları, hesap silme kuyruğu, anahtar yenileme ve şifreli restore tatbikatı. Hosted görev/yedek/fatura bildirimleri dağıtımda kurulup doğrulanacak; [işletim rehberi](ISLETIM_VE_GUVENLIK.md) |
-| 12 — Kapalı deneme | Ücretsiz planlarda 3 kişilik beta; genel yayına hazırlıkta 100 günlük oyuncu hedefi için yük/kullanılabilirlik incelemesi | Kritik hata yok; ölçülen maliyet/gecikme; içerik ve Türkçe son kontrol |
+| 12 — Dağıtım ve kabul denemesi | K43: beta yok; ayrı doksana Worker ve doksana.app; 100 günlük oyuncu hedefi için yük/kullanılabilirlik incelemesi | Kritik hata yok; ölçülen maliyet/gecikme; içerik ve Türkçe son kontrol |
 | 13 — İlk genel yayın | Workers Paid + Supabase Pro’ya geçiş, alan adı/sağlayıcı ayarları ve yayın kontrol listesi | Ücretli planlara geçilmiş; beşli yayın, Google dönüşü, tur tamamlama, sıralama ve izleme çalışıyor |
 
 Süre taahhüdünü ekran sayısından türetmiyorum. İlk uçtan uca soru ve OAuth/DB prototipi bittiğinde belirsizlik azalır; ondan sonra takvim daha güvenilir tahmin edilir. Yönetim paneli canlı yayın öncesi zorunludur; geliştirmede ilk soru sürümleri kontrollü içe aktarmayla hazırlanabilir.
@@ -683,7 +684,7 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 
 6 Kasım 2026 işletim tercihleri: **K39/K40 kabul edildi.** Antrenman ayrıntıları ve yarım turlar şimdilik korunur; hesaba bağlanmamış misafirler son etkinlikten 30 gün sonra silinir. Normalize gönderimlerin 30 günlük süresi değişmedi.
 
-6 Kasım 2026 kapalı beta tercihleri: **K41/K42 kabul edildi.** Kullanıcı geçici beta davet kodunu ve mevcut Supabase projesini seçti.
+6 Kasım 2026: Başlangıçta K41/K42 seçildi. Sonraki açık talimat **K43**, beta/davet kapısını ve üç kişilik kapalı ortam yaklaşımını kaldırdı; `doksana` Worker ve satın alınan `doksana.app` seçildi. K42 mevcut proje kararı korunur. Ücretli planlar açılmadı; eski beta ifadeleri bu son kararla birlikte okunmalıdır.
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 

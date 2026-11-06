@@ -1,5 +1,4 @@
 import { beforeAll, afterAll, beforeEach, it, expect } from 'vitest'
-import { betaDemoSql } from '../../scripts/beta-demo'
 import { createDatabase } from '../../scripts/database'
 import { loadMigrations, migrationsSql } from '../../scripts/hosted-migrations'
 let db:Awaited<ReturnType<typeof createDatabase>>
@@ -44,13 +43,4 @@ it('hosted proje ile aynı PostgreSQL 17 sürümünde bütün migration dosyalar
     version17.sql(migrationsSql(loadMigrations()))
     expect(Number(version17.sql('select count(*)from doksana_migrations.applied;'))).toBe(loadMigrations().length)
   }finally{version17.close()}
-})
-
-it('demo verisini yalnız boş havuza atomik kurar; gerçek yayın oluşturmaz veya var olanı değiştirmez',()=>{
-  db.sql(migrationsSql(loadMigrations()));db.sql(betaDemoSql())
-  expect(db.sql('select count(*)from doksana_content.questions;')).toBe('5')
-  expect(db.sql('select count(*)from doksana_game.daily_publications where is_demo;')).toBe('3')
-  expect(db.sql('select count(*)from doksana_game.daily_publications where not is_demo;')).toBe('0')
-  expect(()=>db.sql(betaDemoSql())).toThrow(/yalnız boş havuza/)
-  expect(db.sql('select count(*)from doksana_content.questions;')).toBe('5')
 })

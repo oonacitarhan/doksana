@@ -50,4 +50,4 @@ Gerçek ortamda HTTPS uygulama origin'i, uygulamanın HTTPS callback'i ve güven
 
 Resmî kaynaklar: [Supabase Google girişi](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow), [dönüş URL'leri](https://supabase.com/docs/guides/auth/redirect-urls), [yeni API anahtarları](https://supabase.com/docs/guides/getting-started/api-keys), [Auth REST sözleşmesi](https://github.com/supabase/auth/blob/master/openapi.yaml). Mimari gerekçe [ADR 0003](decisions/0003-google-ve-sunucu-oturumlari.md) içindedir.
 
-Kapalı beta için yeni hosted dönüş adresi ve `.dev.vars.beta` ayrımı [beta rehberindedir](KAPALI_BETA.md). Mevcut yerel adresler korunur.
+`https://doksana.app` hosted dönüş adresi ve `.dev.vars.production` ayrımı [dağıtım rehberindedir](DAGITIM.md). Mevcut yerel adresler korunur.

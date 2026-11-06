@@ -17,7 +17,6 @@ DB_SIZE_WARNING_BYTES=400000000
 # Yalnız yerel HTTP uygulamasında true. Genel ortamda kaldır.
 LOCAL_PROTOTYPE=true
 
-# Beta dağıtımı ayrı .dev.vars.beta dosyası kullanır; bu dosyadaki yerel ayarları değiştirme.
+# Hosted dağıtım ayrı .dev.vars.production dosyası kullanır; bu dosyadaki yerel ayarları değiştirme.
 # DATABASE_URL yalnız migration/yedek aracınındır; Worker sırlarına yüklenmez.
 # DATABASE_URL=postgresql://postgres.PROJE_KIMLIGI:URL_KODLU_PAROLA@aws-0-AVRUPA_BOLGESI.pooler.supabase.com:5432/postgres?sslmode=require
-# .dev.vars.beta: BETA_MODE=closed, BETA_INVITE_CODE ve BETA_COOKIE_KEY ayrı rastgele 43 karakter.
