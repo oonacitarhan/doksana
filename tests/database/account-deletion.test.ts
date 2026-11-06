@@ -18,3 +18,11 @@ it('silme isteği oturumları iptal eder, yeni girişi engeller; tamamlanınca h
   expect(db.sql('select count(*) from doksana_auth.deletions;')).toBe('0')
   for(const role of ['anon','authenticated'])expect(()=>db.sql(`set role ${role};select public.doksana_request_deletion('${owner}');`)).toThrow(/permission denied/)
 })
+it('başarısız eski işler yeni silme isteklerinin önünü sonsuza dek kapatmaz',()=>{
+  db.sql(`do $$declare owner text;begin for n in 1..6 loop owner:=public.doksana_link_account(gen_random_uuid(),null,null)->>'owner_hash';perform public.doksana_request_deletion(owner);end loop;end;$$;
+    select public.doksana_claim_deletions('${lease}');`)
+  const fresh=db.sql('select job from doksana_auth.deletions where lease is null;')
+  db.sql("update doksana_auth.deletions set lease_until=clock_timestamp()-interval '1 second' where lease is not null;")
+  const next=JSON.parse(db.sql('select public.doksana_claim_deletions(gen_random_uuid());'))
+  expect(next.some((v:{job:string})=>v.job===fresh)).toBe(true)
+})
