@@ -37,7 +37,7 @@ Yeni frontend kullanılmadan önce migration uygulanmalıdır. Değişiklik eski
 
 ## Doğrulama
 
-70 hızlı test, lint/tür/üretim derlemesi ve 139 gerçek PostgreSQL/HTTP/migration/yük testi geçti. Yeni testler yönetici olmayanın ve rolü iptal edilenin reddini, İstanbul kayıt sınırlarını, aynı turu hesaba taşımada çift sayım olmamasını, sıfır puan/boş gün ayrımını, başlamayan/yarım/bitmiş turları ve sentetik yayınların dışlanmasını kapsar. Migration zinciri PostgreSQL 17 testlerinde de uygulanır.
+71 hızlı test, lint/tür/üretim derlemesi ve 139 gerçek PostgreSQL/HTTP/migration/yük testi geçti. Yeni testler yönetici olmayanın ve rolü iptal edilenin reddini, İstanbul kayıt sınırlarını, aynı turu hesaba taşımada çift sayım olmamasını, sıfır puan/boş gün ayrımını, başlamayan/yarım/bitmiş turları ve sentetik yayınların dışlanmasını kapsar. Migration zinciri PostgreSQL 17 testlerinde de uygulanır.
 
 Üretim varlıkları ve güvenlik başlıklarıyla yerel Chromium'da yönetici girişi, bugünün boş görünümü, tarih seçimi, 2 kayıtlı + 2 misafir oyuncunun ayrımı, tamamlanan 3 turun 300 puan ortalaması, beş soru satırı, masaüstü/390 px mobil görünüm, ağ hatasından kurtarma ve soru editörüne geçiş doğrulandı. Misafir API'den 401, sıradan hesap 403 ve `/yonetim` HTML yolundan 404 aldı. Sayfa hatası ve tüm sayfada yatay taşma yoktu. Bunlar geçici sentetik DB/Auth testleridir; canlı kullanıcı hesabı veya puanı değiştirilmedi.
 
