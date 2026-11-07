@@ -100,7 +100,7 @@ describe('İçerik migration ve yayın kapısı', () => {
       set local role doksana_test_anon; select count(*) from doksana_content.answers; rollback;`)).toBe('0')
   })
 
-  it('belirsiz kısa yazımı editör kararıyla saklar; iki cevaptan birini sessizce kabul etmez', () => {
+  it('çakışan kısa yazımı ayrı metadata olarak saklar; kanonik yazımları korur', () => {
     expect(db.sql(`begin; ${fixture} ${reviewed}
       insert into doksana_content.entities (id, kind, canonical_name)
       values ('10000000-0000-0000-0000-000000000002', 'futbolcu', 'İlhan Diğer');
