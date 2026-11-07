@@ -19,8 +19,9 @@ Arayüz: `http://127.0.0.1:5173/`. Sağlık: `GET /api/health` → `200`, `{"sta
 | --- | --- |
 | `npm run dev:game` | Docker ile geçici PostgreSQL/PostgREST ve oynanabilir sentetik beşli |
 | `npm run dev` | Arayüz ve API, aynı yerel adreste; kaynak değişiklikleri canlı yenilenir |
-| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, 42 hızlı test, istemci ve Worker derlemesi |
-| `npm run test:db` | 101 gerçek PostgreSQL, HTTP/RPC ve migration testi; Docker gerekir |
+| `npm run check` | ESLint, üç ayrı TypeScript kapsamı, hızlı testler, istemci ve Worker derlemesi |
+| `npm run test:db` | Gerçek PostgreSQL, HTTP/RPC, migration ve yük testleri; Docker gerekir |
+| `npm run db:https` | Buluttan HTTPS DB kontrolü; `--backup` şifreli yedek/restore, `--apply` yedek sonrası migration |
 | `npm run build` | `dist/client` ve `dist/worker` üretim çıktıları |
 | `npm run preview` | Önceden derlenmiş uygulamayı `http://127.0.0.1:4173/` adresinde çalıştırır |
 | `npm audit` | Tüm bağımlılıklar; geliştirme araçlarının bulguları da görünür |
@@ -63,6 +64,8 @@ Google ile giriş yaptıktan sonra `/arsiv` bitmiş yayınları ve kendi sonuçl
 `/yonetim` → **İşletim** bakım gecikmesini, eksik yayınları, DB boyutunu ve temizleme kuyruklarını gösterir. 10 dakikalık cron ile resmî gün kapanışı, 30/14 günlük saklama ve hareketsiz misafir temizliği; ortak ağ/oyuncu istek sınırları hazırdır. Antrenman ayrıntıları şimdilik korunur. Hesap silme yalnız uygun sağlayıcı ayarında açık onayla çalışır; gerçek Auth + geçici yerel oyun birleşiminde kapalıdır. Anahtar yenileme ve yedek/restore işlemleri [işletim rehberinde](docs/ISLETIM_VE_GUVENLIK.md), kararlar [ADR 0007](docs/decisions/0007-isletim-ve-veri-yasam-dongusu.md) içindedir. Hosted cron/yedek/fatura bildirimleri henüz kurulmuş sayılmaz.
 
 ## Dağıtım ve yük denemesi
+
+Telefondan devam edilebilen ortam, HTTPS DB komutları ve canlı sağlık erişimi [bulut geliştirme rehberinde](docs/BULUT_GELISTIRME.md) açıklanır.
 
 `npm run deploy:check` Git dışındaki `.dev.vars` bağlantı ayarlarını sırları göstermeden denetler. `npm run test:load` yalıtılmış geçici DB üzerinde 100 oyuncunun tam maçını ölçer; gerçek projeye yük göndermez. Sonuçlar ve henüz yapılmamış katılımcı/cihaz kontrolleri [dağıtım rehberinde](docs/DAGITIM.md).
 

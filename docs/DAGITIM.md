@@ -1,5 +1,7 @@
 # Doksana dağıtımı ve kabul denemesi
 
+7 Kasım 2026 eklemesi: TCP erişimi olmayan bulut ortamı için `npm run db:https` ile şifreli uygulama snapshot'ı, ayrı PG17 restore provası ve transaction/checksum korumalı HTTPS migration yolu eklendi. Canlıdaki 21 migration eşleşmesi, geçici yazma/rollback ve gerçek yedek geri yüklemesi doğrulandı. Cloudflare sağlık yoluna dar BIC istisnası uygulandı; HTTP istemcisi ve Chromium'da 200 alındı. Kullanım ve sınırlar [bulut geliştirme rehberinde](BULUT_GELISTIRME.md).
+
 6 Kasım 2026 · Planın 12. adımı sürüyor. K43 ile kullanıcı beta ortamını/davet kodunu kaldırdı; ayrı `doksana` Worker'ı ve `https://doksana.app` hedefini seçti. Alan adını Cloudflare üzerinden satın aldığını bildirdi. Önceki `doksana-beta` Worker'ı kaldırıldı; diğer uygulama ve hesabın ortak workers.dev alt alanı değiştirilmedi.
 
 ## Ortam ve güvenli kurulum
