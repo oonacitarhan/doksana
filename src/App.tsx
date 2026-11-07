@@ -47,6 +47,7 @@ export default function App() {
         </div>
 
         <RarityGuide />
+        <p className="content-cutoff">Sorular 2025–26 sezonu sonuna kadarki bilgileri kapsar.</p>
         <Game />
       </section></>}
 
