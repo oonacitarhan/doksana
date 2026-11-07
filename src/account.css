@@ -7,6 +7,10 @@
 .account-connected { color: #97e1b1; font-size: .85rem; }
 .account a { color: inherit; text-underline-offset: .2rem; }
 .account-note { font-size: .8rem; line-height: 1.6; opacity: .75; max-width: 34rem; margin: .7rem auto; }
+.account.account-compact { width:auto; max-width:60%; margin:0; text-align:right; }
+.account-compact form { margin:0; }
+.account-compact :is(.google-button,.account-link) { font-size:12px; padding:10px; min-height:42px; }
+.account-compact :is(p,.account-note) { margin:4px 0; font-size:11px; }
 .google-button { background: #fff; color: #17221e; border: 1px solid #d5e0d8; border-radius: .45rem; padding: .7rem 1.1rem; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
 .text-button { border: 0; background: transparent; color: inherit; text-decoration: underline; text-underline-offset: .2rem; font: inherit; font-size: .85rem; cursor: pointer; padding: .4rem; }
 .back-to-game { display: inline-block; margin-top: 1.5rem; }

@@ -14,7 +14,7 @@ function shotFrames(x: number, y: number) {
   for (let frame = 1; frame <= 12; frame++) {
     const t = frame / 12
     const nextX = Math.round(((1 - t) ** 2 * 320 + 2 * (1 - t) * t * arcX + t ** 2 * x) / 4) * 4
-    const nextY = Math.round(((1 - t) ** 2 * 300 + 2 * (1 - t) * t * arcY + t ** 2 * y) / 4) * 4
+    const nextY = Math.round(((1 - t) ** 2 * 272 + 2 * (1 - t) * t * arcY + t ** 2 * y) / 4) * 4
     frames.push({ x: frame === 12 ? x : nextX, y: frame === 12 ? y : nextY, scale: 1 - .4 * t })
   }
   return frames
@@ -22,7 +22,7 @@ function shotFrames(x: number, y: number) {
 
 export default function PenaltyScene({ view }: { view: PenaltyView }) {
   const titleId = useId()
-  const destination = view.target ?? (view.kind === 'wrong' ? { x: 602, y: 172 } : { x: 320, y: 300 })
+  const destination = view.target ?? (view.kind === 'wrong' ? { x: 602, y: 172 } : { x: 320, y: 272 })
   const moving = view.kind === 'goal' || view.kind === 'wrong'
   const frames = moving ? shotFrames(destination.x, destination.y) : []
   const ballStyle = { '--ball-x': `${destination.x}px`, '--ball-y': `${destination.y}px`,
@@ -36,12 +36,12 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
   return <figure className={`penalty-scene pixel-scene scene-${view.kind}`} data-kind={view.kind} data-tier={goal?.tier}
     style={rarity ? { '--rarity-color': rarity.color } as CSSProperties : undefined}>
     <div className="penalty-pitch">
-    <svg className="scene-svg" shapeRendering="crispEdges" viewBox="0 0 640 340" role="img" aria-labelledby={titleId}>
+    <svg className="scene-svg" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" viewBox="0 0 640 340" role="img" aria-labelledby={titleId}>
       <title id={titleId}>{`${view.position}. penaltı · ${view.title} · ${view.description}`}</title>
       <PixelPitch />
       {view.target && <path className="goal-target" transform={`translate(${view.target.x} ${view.target.y})`}
         d="M-20-8v-12h12M8-20h12v12M20 8v12H8M-8 20h-12V8" fill="none" stroke="#ffd166" strokeWidth="4" />}
-      {moving && <path className="shot-trail" d={'M320 300' + frames.map(frame => `H${frame.x}V${frame.y}`).join('')}
+      {moving && <path className="shot-trail" d={'M320 272' + frames.map(frame => `H${frame.x}V${frame.y}`).join('')}
         fill="none" stroke={view.kind === 'goal' ? '#ffd166' : '#e0b3b8'} strokeWidth="4" strokeDasharray="4 12" opacity=".5" />}
       <path key={`${view.key}-shadow`} className="keeper-shadow" style={keeperStyle} d="M284 236h72v4h-72z" fill="#0b2630" />
       <g key={`${view.key}-keeper`} className="keeper" style={keeperStyle}>
@@ -59,7 +59,7 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
       } as CSSProperties} />)}
     </div>}
     </div>
-    <figcaption className="shot-caption" role="status" aria-live="polite" aria-atomic="true">
+    <figcaption className={`shot-caption${['ready', 'active', 'pending'].includes(view.kind) ? ' sr-only' : ''}`} role="status" aria-live="polite" aria-atomic="true">
       <span className="shot-number">{view.position}. PENALTI</span>
       {goal && rarity ? <>
         <div className="goal-summary"><div><p className="shot-verdict">{view.title}</p><p className="goal-rarity">{rarity.label} cevap</p></div>
