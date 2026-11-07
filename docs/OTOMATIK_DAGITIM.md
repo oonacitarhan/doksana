@@ -1,6 +1,6 @@
 # GitHub üzerinden otomatik dağıtım
 
-Kullanıcı PR’ı birleştirir. `main` dalına gelen push için `.github/workflows/dogrulama.yml` önce lint, tür, birim/DB testleri, içerik incelemesi, derleme ve bağımlılık denetimini tamamlar. `dagitim` işi yalnız bu kontroller başarılıysa çalışır; PR ve diğer dallar canlıya dağıtılmaz. Ajan kod gönderebilir ve PR açabilir; PR kabulü/birleştirmesi yalnız kullanıcıya aittir.
+K48: Kullanıcı PR’ı birleştirir; testler birleştirmeden sonra çalışır. `.github/workflows/dogrulama.yml` yalnız `main` dalına gelen push ile tetiklenir. PR açma/güncelleme ve diğer dallara push test başlatmaz. Main'de lint, tür, birim/DB/yük testleri, içerik incelemesi, derleme ve bağımlılık denetimi tamamlanır. `dagitim` işi `needs: kontrol` bağıyla yalnız hepsi başarılıysa çalışır; bir kontrol başarısızsa mevcut canlı sürüm korunur. Ajan kod gönderebilir ve PR açabilir; PR kabulü/birleştirmesi yalnız kullanıcıya aittir.
 
 ## Bir kez yapılacak kurulum
 
@@ -23,4 +23,4 @@ Veritabanı migration’ları otomatik uygulanmaz. Şema değişikliği gereken 
 
 ## İlk çalışmayı doğrulama
 
-Secret’lar eklendikten ve PR kullanıcı tarafından birleştirildikten sonra [Actions](https://github.com/oonacitarhan/doksana/actions) → Doğrulama → ilgili main push çalışmasında hem `kontrol` hem `dagitim` başarılı olmalıdır. Eksik secret veya Cloudflare yetkisi dağıtımı başarısız yapar. PR çalışmasında `dagitim` atlanmalıdır.
+Secret’lar eklendikten ve PR kullanıcı tarafından birleştirildikten sonra [Actions](https://github.com/oonacitarhan/doksana/actions) → Doğrulama → ilgili main push çalışmasında hem `kontrol` hem `dagitim` başarılı olmalıdır. Eksik secret veya Cloudflare yetkisi dağıtımı başarısız yapar. PR/dal push'u için workflow hiç başlamamalıdır. Zorunlu PR status check kuralı eklenirse bu akışla çelişmemelidir; testler yalnız main'de üretilir.
