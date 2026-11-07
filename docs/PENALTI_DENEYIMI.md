@@ -1,5 +1,15 @@
 # Penaltı deneyimi — 6. aşama
 
+## 7 Kasım 2026 güncellemesi — K51, pixel art
+
+Kullanıcının kabul ettiği retro futbol yönü uygulandı. Koyu gece stadyumu, sarı vurgu ve beş nadirlik rengi korunur. `PixelPitch.tsx` sahneyi 160×85 hücrelik ızgarada çizer: basamaklı saha çizgileri, tribün, projektörler, kare file ve piksel DOKSANA tabelası. Sonuç haritası aynı arka planı kullanır; hedefler sunucudan gelen eski 640×340 koordinat sisteminde kalır.
+
+Kalecinin bekleme, hazırlanma ve yatay atlayış kareleri ile top özgün hücre çizimleridir. Aynı renkli komşu hücreler SVG yollarında birleştirilir ve modül yüklenirken hazırlanır; görseller yeniden render'da üretilmez. `crispEdges`, piksel ızgarası ve `steps()` animasyonları keskin, kareli görünüm verir. Kaleci golün karşı tarafına atlar; doğru cevabı kurtarma davranışı eklenmez. Top izi basamaklıdır; hedef köşe çerçevesi, gol yazısı/puan paneli ve kare konfeti retro stile uyar.
+
+Animasyon 600 ms top/550 ms kaleci akışını ve sunucu sonucu anahtarını korur. Ses, harici font/görsel, görsel üretim servisi, canvas döngüsü, yeni bağımlılık veya DB değişikliği yoktur. Erişilebilir SVG başlığı tek metin ifadesidir. `prefers-reduced-motion` hareketleri/kutlama katmanını kapatır; kaleci/top son konumu ve metinsel puan/nadirlik görünür kalır. Mobil input ve görünür alan kodu değiştirilmedi.
+
+K48 gereği PR öncesi test paketi çalıştırılmadı. TypeScript ve hedefli ESLint statik kontrolü geçti. Chromium'da sentetik sahnelerin hazır/gol/yanlış ve azaltılmış hareket görünümleri incelendi; tek gol sahnesinde 83 SVG öğesi ve dolu erişilebilir başlık görüldü, azaltılmış harekette kaleci animasyonu `none` oldu. Sentetik oyun akışının 390×430 ve 375×320 görünür alanlarında soru/sahne/form birlikte sığdı; iki gol boyunca aynı input ve odak korundu, yatay taşma/konsol hatası görülmedi. Fiziksel telefon klavyesi kontrolü değildir.
+
 ## 7 Kasım 2026 güncellemesi — K49
 
 Bu bölüm aşağıdaki ilk uygulama kaydının değişen davranışlarının yerine geçer. Soru kapsamı oyuncu DOM'undan kaldırılır; içerik, yönetim ve API alanı korunur.

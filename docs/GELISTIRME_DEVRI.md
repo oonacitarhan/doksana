@@ -196,7 +196,13 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## 7 Kasım 2026: K50 — sade sorular, 2025–26 sınırı
 
+- PR #28 sonrası main çalışmasında yeni regresyonun kurulum verisi `editor_notu` içermediği için içe aktarım NOT NULL koşulunda durdu (149 DB testi geçti, 1 başarısız). Testin önceki sürüm fixture'ına boş editör notu eklendi; üretim migration'ı değiştirilmedi. Başarısız çalışma nedeniyle canlı içerik aktarımı/dağıtım yapılmadı; K48 gereği bu düzeltme PR öncesi test paketiyle çalıştırılmadı.
 - Aktif 50 soru sadeleştirildi; genel sorular 2025–26 sonuna genişletildi, özel sezon/dönem/turnuvalar korundu. Genel tarih aralığı soru metninden çıkarıldı; girişte ortak bilgi sınırı tek satırla açıklanır. JSON/Markdown birlikte güncellendi; 35 soruluk eski araştırma değiştirilmedi.
 - RSSSF'nin son iki sezon tabloları, TFF gol kralları ve Galatasaray'ın resmi Avrupa arşivi incelendi. 67 cevap kaydı eklendi: toplam 1608. Eski cevap puan/yön/alias'ları korunur; yeni puanlar editoryaldir, ölçüm değildir.
 - 24. migration mevcut son sürümlerden 50 yeni taslak üretir; eski yayın/takvim/sonuçlara dokunmaz. Mevcut editör değişiklikleri ve kısa adları klonlanır. Hiç havuz yoksa kurulum boş geçer, kısmi havuzda işlem durur. Dosya özeti ikinci çalıştırmada yeni sürüm üretmez. Canlı aktarım henüz yapılmadı; kullanıcı PR'ı birleştirip main doğrulaması geçtikten sonra şifreli yedek/PG17 geri yükleme provasıyla ayrıca uygulanmalı.
 - K48 gereği test paketi veya SQL migration çalıştırılmadı. TypeScript (uygulama/araçlar), hedefli ESLint, diff ve statik içerik eşitliği kontrolü geçti: 50 soru/1608 cevap/67 ekleme; kaynaklar/puan/yön/digest/Markdown/migration tutarlı, tam alias çakışması yok. Yeni DB regresyonu geçmiş yayın/takvim, özel editör tercihleri, yeni cevaplar, eksik havuzda rollback ve tekrarsızlığı main sonrası doğrulayacak. [Ayrıntılar](SORU_GUNCELLEMESI_2025_26.md).
+
+## 7 Kasım 2026: K51 — retro pixel art penaltı
+
+- Ek servis/bağımlılık kullanmadan özgün piksel stadyum, file, saha, projektör, kaleci ve top çizildi. Kalecide üç kare, top/atlayışta kareli hareket, golde piksel panel/kare konfeti ve nadirlik rengi kullanılır. Sonuç haritası aynı stadyuma geçti. Hedef/puan/süre/input/API/DB değişmez.
+- TypeScript, hedefli ESLint ve diff kontrolü geçti. K48 gereği test paketi çalıştırılmadı. Sentetik Chromium görsel incelemesinde masaüstü hazır/gol/yanlış, azaltılmış hareket ve 390×430/375×320 mobil oyun akışı incelendi. Başlık dolu, kaleci hareketi azaltılmış modda `none`; iki gol boyunca aynı input/odak korunur, taşma/konsol hatası yok. Fiziksel telefon klavyesi ayrıca doğrulanmalı. [Sahne ayrıntıları](PENALTI_DENEYIMI.md).
