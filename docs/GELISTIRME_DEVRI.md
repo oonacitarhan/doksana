@@ -4,6 +4,8 @@
 
 ## Mevcut durum
 
+- 7 Kasım 2026: K46 ile `/yonetim` varsayılan **Genel bakış** sekmesi eklendi. Kayıtlı/misafir kimlikler, günlük yeni kayıtlar ve oyuncular, başlatılan/tamamlanan oyunlar, puan dağılımı ve beş sorunun başarı/ortalama puanları tarih seçimiyle görünür. Yeni analitik takip/veri arşivi yok; K40 korunur. Metrikler silinmemiş gerçek oyun kayıtlarına dayanır; boş sonuç ile 0 puan ayrılır. Migration `202611070022_admin_dashboard.sql` frontend'den önce uygulanmalıdır. Ölçüm tanımları ve yayın sırası [gösterge paneli rehberinde](GOSTERGE_PANELI.md).
+
 - 7 Kasım 2026: bulut ortamından geliştirme/yayın hazırlığı için `db:https` eklendi; gerçek şifreli uygulama yedeği ayrı PG17'de geri yüklendi. Cloudflare hesap/Worker erişimi düzeltildi ve yalnız sağlık GET yolunda BIC istisnasıyla 200 doğrulandı. Mevcut 21 migration eşleşiyor; canlı uygulama migration'ı/deploy yapılmadı. Komutlar ve sınırlar [bulut geliştirme rehberinde](BULUT_GELISTIRME.md).
 
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.

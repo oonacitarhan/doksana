@@ -6,11 +6,12 @@ import VersionEditor from'./VersionEditor'
 import Calendar from'./Calendar'
 import Audit from'./Audit'
 import OperationsPanel from'./Operations'
+import DashboardPanel from'./Dashboard'
 import'./admin.css'
 export default function Admin(){
   const[list,setList]=useState<Page<VersionRow>|null>(null),[cursor,setCursor]=useState<string|null>(null)
   const[current,setCurrent]=useState<AdminVersion|null>(null),[options,setOptions]=useState<VersionRow[]>([])
-  const[revision,setRevision]=useState(0),[tab,setTab]=useState<'questions'|'calendar'|'audit'|'operations'>('questions')
+  const[revision,setRevision]=useState(0),[tab,setTab]=useState<'dashboard'|'questions'|'calendar'|'audit'|'operations'>('dashboard')
   const[busy,setBusy]=useState(false),[pending,setPending]=useState<AdminCommand|null>(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[reason,setReason]=useState('')
   const[newQuestion,setNewQuestion]=useState({key:'',topic:'',pool_group:'primary',prompt:'',scope_note:''})
   const[hasChanges,setHasChanges]=useState(false),[editorMount,setEditorMount]=useState(0)
@@ -49,15 +50,15 @@ export default function Admin(){
     try{const cmd=parseAdminCommand({requestId:crypto.randomUUID(),action,payload:{...payload,reason}});setPending(cmd);await send(cmd)}
     catch(e){setError(e instanceof Error?e.message:'Alanları kontrol edin.')}
   }
-  return<section className="admin" aria-labelledby="admin-title"><p className="eyebrow">İÇERİK YÖNETİMİ</p><h1 id="admin-title">Editör masası.</h1>
-    <p>Soru ve cevapları yönet, günlük beşlileri seç.</p>
+  return<section className="admin" aria-labelledby="admin-title"><p className="eyebrow">YÖNETİM</p><h1 id="admin-title">Yönetim paneli.</h1>
+    <p>Oyuncu ve oyun istatistiklerini izle, içerikleri ve günlük beşlileri yönet.</p>
     {error&&<p role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
     {pending&&<div className="pending-command"><p>Yanıt kesinleşene kadar içerik değiştirilmez. Aynı işlem kimliğiyle yeniden denemek ikinci kayıt oluşturmaz.</p><button disabled={busy} onClick={()=>void send(pending)}>Aynı işlemi yeniden dene</button></div>}
     <button disabled={disabled||hasChanges} onClick={()=>{setError('');setRevision(n=>n+1)}}>Yönetimi yeniden yükle</button>
     {!list?<p role="status">{error?'Erişim için hesabını ve yönetici yetkini kontrol et.':'Yetki ve içerik kontrol ediliyor…'}</p>:<>
-      <nav aria-label="Yönetim bölümleri">{(['questions','calendar','audit','operations']as const).map((name,n)=><button key={name} disabled={disabled||hasChanges} aria-current={tab===name?'page':undefined} onClick={()=>setTab(name)}>{['Sorular','Yayın takvimi','İşlem günlüğü','İşletim'][n]}</button>)}</nav>
-      {tab!=='operations'&&<><label>İşlem gerekçesi<input required minLength={3} maxLength={500} disabled={disabled} value={reason} onChange={e=>setReason(e.target.value)}/></label><p>Kaydetme, sürüm oluşturma ve yayın için en az 3 karakterlik gerekçe gir.</p></>}
-      {tab==='questions'?<>
+      <nav aria-label="Yönetim bölümleri">{(['dashboard','questions','calendar','audit','operations']as const).map((name,n)=><button key={name} disabled={disabled||hasChanges} aria-current={tab===name?'page':undefined} onClick={()=>setTab(name)}>{['Genel bakış','Sorular','Yayın takvimi','İşlem günlüğü','İşletim'][n]}</button>)}</nav>
+      {(tab==='questions'||tab==='calendar')&&<><label>İşlem gerekçesi<input required minLength={3} maxLength={500} disabled={disabled} value={reason} onChange={e=>setReason(e.target.value)}/></label><p>Kaydetme, sürüm oluşturma ve yayın için en az 3 karakterlik gerekçe gir.</p></>}
+      {tab==='dashboard'?<DashboardPanel revision={revision}/>:tab==='questions'?<>
         <details className="question-picker" open={!current}><summary>Soru listesi</summary><ul className="question-list">{list.items.map(v=><li key={v.id}><button disabled={disabled||hasChanges} onClick={()=>void open(v.id)}>{v.key}<span>{v.prompt}</span></button></li>)}</ul>
           {list.next&&<button disabled={disabled} onClick={()=>setCursor(list.next)}>Sonraki 20 soru</button>}{cursor&&<button disabled={disabled} onClick={()=>setCursor(null)}>İlk sayfa</button>}
         </details>
