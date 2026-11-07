@@ -1,5 +1,7 @@
 # İçerik şeması ve yerel doğrulama
 
+Güncel havuz K50 ile [50 soru / 1608 cevap](../research/SORU_HAVUZU_50.md) ve 2025–26 sonu sınırıdır. Aşağıdaki 35/346 ve 50/1541 sayıları önceki aktarım kayıtlarıdır. [24. migration ve içerik değişiklikleri](SORU_GUNCELLEMESI_2025_26.md) önceki sürümleri koruyarak yeni taslaklar hazırlar; otomatik yayın yapmaz.
+
 3. adım, içerik kayıtlarını ve yayın koşullarını hazırlar. Oyuncu, tur, gönderim, Google oturumu ve günlük beşli sonraki adımlardadır.
 
 ## Sınırlar

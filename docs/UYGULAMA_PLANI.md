@@ -90,6 +90,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K44 | 6 Kasım 2026: Uygulama için 50 soru hazırlanacak; soru başına en az 10–15 geçerli cevap isteniyor. Yalnız kadro soruları kullanılmayacak; takım cevaplı sorular da yer alacak. Bu teslimde alt eşik 15 seçildi. Nadirlikler 20/40/60/80/100 editoryal tahmin olarak atanır; ölçülmüş oyuncu frekansı gibi sunulmaz. |
 | K48 | 7 Kasım 2026: PR birleştirmeden önce test paketleri çalıştırılmaz. GitHub Actions yalnız `main` push'unda bütün kontrolleri çalıştırır; PR/dal push tetikleyicileri kaldırılır. Tüm kontroller başarılıysa mevcut otomatik Cloudflare dağıtımı çalışır; başarısızsa canlı sürüm korunur. PR birleştirmesi kullanıcıya aittir. |
 | K49 | 7 Kasım 2026: oyuncuya soru kapsamı gösterilmez. Sorular/gönderimler arasında cevap alanı ve klavye odağı korunur; mobil görünür alanda soru, animasyon, cevap ve gönderim birlikte kalır. Gol kutlaması, kazanılan puan ve nadirlik vurgulanır; ilk girişte nadir cevapların daha çok puan getirdiği açıkça anlatılır. Sunucu puanı, elle başlatılan süre ve sistemin azaltılmış hareket tercihi korunur. |
+| K50 | 7 Kasım 2026: 50 sorunun dili sadeleşir; genel kapsam 2025–26 sezonu sonuna güncellenir. Tüm Süper Lig tarihini kapsayan sorularda genel tarih aralığı tekrarlanmaz. Belirli dönem/sezon/turnuva soruları ve cevabı etkileyen sınırlar korunur. Yeni sezonların geçerli cevapları da eklenir; eski yayın/sonuçlar değiştirilmez. [Güncelleme kaydı](SORU_GUNCELLEMESI_2025_26.md). |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -705,6 +706,8 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 
 
 7 Kasım 2026 mobil oyun tercihi: **K49**, önceki sadeleştirmenin ardından kapsam açıklamasını oyuncu ekranından kaldırır; klavyeyi koruyan kesintisiz giriş ve daha belirgin nadirlik/gol deneyimi ekler. Kapsam bilgisi yönetim ve API'de kalır. Nadirlik ölçülmüş kullanıcı yüzdesi gibi sunulmaz. [Görsel ve mobil davranış](PENALTI_DENEYIMI.md).
+
+7 Kasım 2026 içerik tercihi **K50**, 50 soruluk paketin eski 2023–24 genel kesimini 2025–26 sonuna taşır. Özel tarihli soruların dönemleri korunur; genel başlangıç/bitiş oyuncu metninden çıkarılır. İlk 35 soruluk araştırma tarihsel kayıt olarak korunur. Canlıya geçişte 24. migration yeni taslak sürümler oluşturur; otomatik günlük seçim ve geçmiş sonuç düzeltmesi yapmaz.
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 

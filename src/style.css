@@ -37,6 +37,7 @@ h1 em { color: #ffd166; font-style: normal; }
 .rarity-guide li strong { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
 .rarity-guide li span { display:block; margin-top:5px; font-size:11px; color:#c1cdd7; }
 .rarity-guide .rarity-guide-tip { margin-bottom:0; font-weight:600; }
+.content-cutoff { color:#b0c1ce; font-size:12px; line-height:1.5; margin:0 0 12px; }
 .rules { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 520px; margin: 0 auto 32px; }
 .rules p { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 8px; }
 .rules p + p { border-left: 1px solid #ffffff22; }
