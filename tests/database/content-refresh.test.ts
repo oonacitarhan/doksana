@@ -5,7 +5,7 @@ import { importResearch } from '../../scripts/research'
 import { literal } from '../../scripts/hosted-https'
 
 type Answer = { ad: string; yon: string; nadirlik_guveni: string }
-type Pool = { sorular: { id: string; soru: string; cevap_sayisi: number; cevaplar: Answer[] }[] }
+type Pool = { sorular: { id: string; soru: string; editor_notu?: string; cevap_sayisi: number; cevaplar: Answer[] }[] }
 const document = readFileSync('research/soru_havuzu_50.json', 'utf8')
 const pool = JSON.parse(document) as Pool
 const migration = readFileSync('supabase/migrations/202611070024_refresh_question_pool.sql', 'utf8')
@@ -28,6 +28,7 @@ it('içerik yenilemesi eski yayını ve editör tercihlerini korur; yeni cevapla
     question.cevaplar = question.cevaplar.filter(answer => !added.has(answer.ad))
     question.cevap_sayisi = question.cevaplar.length
     question.soru = 'Önceki soru metni.'
+    question.editor_notu = ''
   }
   importResearch(db.sql, JSON.stringify(baseline))
   db.sql(baseline.sorular.flatMap(question => question.cevaplar.map(answer => `update doksana_content.answers a
