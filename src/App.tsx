@@ -3,6 +3,7 @@ import Game from './Game'
 import Account from './Account'
 import Archive from './Archive'
 import Leaderboard from './Leaderboard'
+import RarityGuide from './RarityGuide'
 import { uuidPattern } from '../shared/game'
 import './archive.css'
 
@@ -37,7 +38,7 @@ export default function App() {
       <section className="hero" aria-labelledby="title">
         <p className="eyebrow">BİLDİĞİN FUTBOL. BEKLENMEDİK CEVAPLAR.</p>
         <h1 id="title">Futbol hafızanı<br /><em>doksana gönder.</em></h1>
-        <p className="intro">Her gün beş soru. Her doğru cevap gol.<br />En nadir cevapla üst köşeyi bul.</p>
+        <p className="intro">Her gün beş soru. Her doğru cevap gol.<br />Cevabın ne kadar nadirse puanın o kadar yüksek.</p>
 
         <div className="rules" aria-label="Oyunun temel kuralları">
           <p><strong>5</strong><span>günlük soru</span></p>
@@ -45,6 +46,7 @@ export default function App() {
           <p><strong>500</strong><span>en yüksek puan</span></p>
         </div>
 
+        <RarityGuide />
         <Game />
       </section></>}
 

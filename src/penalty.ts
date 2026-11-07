@@ -15,6 +15,7 @@ export interface PenaltyView {
   title: string
   description: string
   target: GoalTarget | null
+  goal?: { points: number; tier: number; answer: string }
 }
 const regions = [
   { x: 308, y: 210, label: 'Ortaya' },
@@ -55,7 +56,7 @@ export function penaltyView(state: GameState | null, options: {
   if (question?.status === 'goal') {
     if (question.tier === null || question.side === null) throw new Error('Eksik gol sonucu.')
     const target = goalTarget(question.tier, question.side)
-    return { kind: 'goal', key: `${key}:goal`, position, target,
+    return { kind: 'goal', key: `${key}:goal`, position, target, goal: { points: question.points, tier: question.tier, answer: question.answer ?? '' },
       title: question.tier === 5 ? 'Doksana!' : 'Gol!',
       description: `${question.answer} · ${target.label} · ${target.side === 'left' ? 'Sol' : 'Sağ'} · ${question.points} puan` }
   }

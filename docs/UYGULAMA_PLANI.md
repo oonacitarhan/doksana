@@ -89,6 +89,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K47 | 7 Kasım 2026: anlamlı kısa isimler ve sınırlı yazım hataları kabul edilir; genel “sportif/faaliyetler/spor” kelimeleri tek başına kabul edilmez. Tam doğru cevap önceliklidir. Aynı eşleşme düzeyinde birden fazla cevap varsa en yüksek puan seçilir. 1–3 harfte yakın yazım yok; 4–7 harfte 1, 8+ harfte 2 hata sınırı vardır. Kısa adlar cevap bazında yönetilebilir; yıl/sayısal bölüm ve geçmiş sonuçlar korunur. [Kurallar](ESNEK_ESLESTIRME.md). |
 | K44 | 6 Kasım 2026: Uygulama için 50 soru hazırlanacak; soru başına en az 10–15 geçerli cevap isteniyor. Yalnız kadro soruları kullanılmayacak; takım cevaplı sorular da yer alacak. Bu teslimde alt eşik 15 seçildi. Nadirlikler 20/40/60/80/100 editoryal tahmin olarak atanır; ölçülmüş oyuncu frekansı gibi sunulmaz. |
 | K48 | 7 Kasım 2026: PR birleştirmeden önce test paketleri çalıştırılmaz. GitHub Actions yalnız `main` push'unda bütün kontrolleri çalıştırır; PR/dal push tetikleyicileri kaldırılır. Tüm kontroller başarılıysa mevcut otomatik Cloudflare dağıtımı çalışır; başarısızsa canlı sürüm korunur. PR birleştirmesi kullanıcıya aittir. |
+| K49 | 7 Kasım 2026: oyuncuya soru kapsamı gösterilmez. Sorular/gönderimler arasında cevap alanı ve klavye odağı korunur; mobil görünür alanda soru, animasyon, cevap ve gönderim birlikte kalır. Gol kutlaması, kazanılan puan ve nadirlik vurgulanır; ilk girişte nadir cevapların daha çok puan getirdiği açıkça anlatılır. Sunucu puanı, elle başlatılan süre ve sistemin azaltılmış hareket tercihi korunur. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -702,6 +703,8 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 
 7 Kasım 2026 dağıtım tercihi: Kullanıcı PR’ı birleştirdikten sonra `main` push çalışmasındaki bütün doğrulamalar başarılıysa arayüz ve Worker otomatik Cloudflare’e dağıtılır. PR kabulü/birleştirmesi kullanıcıdadır. Uygulama sırları mevcut Worker’da korunur; veritabanı migration’ları bu akışta otomatik uygulanmaz.
 
+
+7 Kasım 2026 mobil oyun tercihi: **K49**, önceki sadeleştirmenin ardından kapsam açıklamasını oyuncu ekranından kaldırır; klavyeyi koruyan kesintisiz giriş ve daha belirgin nadirlik/gol deneyimi ekler. Kapsam bilgisi yönetim ve API'de kalır. Nadirlik ölçülmüş kullanıcı yüzdesi gibi sunulmaz. [Görsel ve mobil davranış](PENALTI_DENEYIMI.md).
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 
