@@ -159,3 +159,11 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 ## Yeni chat’te kullanılabilecek devam mesajı
 
 > Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 11. adımı uygulandı; 12. adımda K43 uyarınca beta kullanma, ayrı doksana Worker ve doksana.app alan adıyla devam et. Alan adı satın alındı; gerçek içerik/Google/cihaz kabulü henüz tamamlanmadı. Ücretli planı etkin varsayma. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+
+
+## 7 Kasım 2026: Main sonrası otomatik Cloudflare dağıtımı
+
+- Kullanıcının isteğiyle mevcut Doğrulama workflow’una `kontrol` başarısına bağlı `dagitim` işi eklendi; yalnız main push’unda çalışır. PR’lar dağıtılmaz ve ajan PR birleştirmez.
+- Hedef denetiminden geçen frontend/Worker mevcut Cloudflare sırlarıyla dağıtılır; sonrasında HTTPS sağlık kontrolü ve commit özeti üretilir. Üretim çalışması yeni push nedeniyle iptal edilmez. DB migration/yedek akışı ayrıdır.
+- `npm run check` (24 dosya/67 test, lint/tür/build), YAML ve shell sözdizimi/koşul denetimleri, workflow içindeki gerçek hedef doğrulaması ve Wrangler dry-run geçti.
+- GitHub entegrasyonu Actions secret listeleme ve public-key API’lerinde 403 verdi. İki secret’ın kurulması ve main sonrası ilk gerçek dağıtım bekliyor. Canlıya dağıtım yapılmadı. [Kurulum rehberi](OTOMATIK_DAGITIM.md).
