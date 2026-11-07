@@ -38,10 +38,27 @@ describe('Oyun HTTP sınırı', () => {
     expect(cookie).toContain('HttpOnly')
     expect(cookie).toContain('Secure')
     expect(cookie).toContain('SameSite=Strict')
+    expect(cookie).toContain('Max-Age=2592000')
     const requestBody = JSON.parse(fetcher.mock.calls[0][1].body)
     expect(requestBody.p_hash).toMatch(/^[a-f0-9]{64}$/)
     expect(cookie).not.toContain(requestBody.p_hash)
     expect(await response.json()).toEqual(state)
+  })
+
+  it('mevcut misafir çerezini aynı kimlikle kalıcı yeniler; yenilemede yeni oyuncu üretmez', async () => {
+    const fetcher = vi.fn().mockImplementation(() => Promise.resolve(Response.json(state)))
+    stubUpstream(fetcher)
+    const cookie = `__Host-doksana_guest=${'a'.repeat(43)}`
+    for (let reload = 0; reload < 2; reload++) {
+      const response = await app.request('https://doksana.example/api/turlar', {
+        method: 'POST', headers: { Origin: 'https://doksana.example', Cookie: cookie },
+      })
+      expect(response.status).toBe(200)
+      expect(response.headers.get('set-cookie')).toContain(`${cookie};`)
+      expect(response.headers.get('set-cookie')).toContain('Max-Age=2592000')
+    }
+    expect(JSON.parse(fetcher.mock.calls[0][1].body).p_hash)
+      .toBe(JSON.parse(fetcher.mock.calls[1][1].body).p_hash)
   })
 
   it('çerez olmadan tur okumaz ve istemciden puan/oyuncu kimliği kabul etmez', async () => {
