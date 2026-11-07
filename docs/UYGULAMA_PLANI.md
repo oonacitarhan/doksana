@@ -91,6 +91,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K48 | 7 Kasım 2026: PR birleştirmeden önce test paketleri çalıştırılmaz. GitHub Actions yalnız `main` push'unda bütün kontrolleri çalıştırır; PR/dal push tetikleyicileri kaldırılır. Tüm kontroller başarılıysa mevcut otomatik Cloudflare dağıtımı çalışır; başarısızsa canlı sürüm korunur. PR birleştirmesi kullanıcıya aittir. |
 | K49 | 7 Kasım 2026: oyuncuya soru kapsamı gösterilmez. Sorular/gönderimler arasında cevap alanı ve klavye odağı korunur; mobil görünür alanda soru, animasyon, cevap ve gönderim birlikte kalır. Gol kutlaması, kazanılan puan ve nadirlik vurgulanır; ilk girişte nadir cevapların daha çok puan getirdiği açıkça anlatılır. Sunucu puanı, elle başlatılan süre ve sistemin azaltılmış hareket tercihi korunur. |
 | K50 | 7 Kasım 2026: 50 sorunun dili sadeleşir; genel kapsam 2025–26 sezonu sonuna güncellenir. Tüm Süper Lig tarihini kapsayan sorularda genel tarih aralığı tekrarlanmaz. Belirli dönem/sezon/turnuva soruları ve cevabı etkileyen sınırlar korunur. Yeni sezonların geçerli cevapları da eklenir; eski yayın/sonuçlar değiştirilmez. [Güncelleme kaydı](SORU_GUNCELLEMESI_2025_26.md). |
+| K51 | 7 Kasım 2026: gol/penaltı sahnesinde retro pixel art yönü seçildi. Koyu stadyum, sarı vurgu, özgün piksel kaleci/top ve kareli hareketler; puan/nadirlik kutlaması korunur. Ek görsel servisi, plugin veya bağımlılık kullanılmaz. Sunucu oyun kuralları, mobil klavye odağı ve azaltılmış hareket tercihi değişmez. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -708,6 +709,8 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 7 Kasım 2026 mobil oyun tercihi: **K49**, önceki sadeleştirmenin ardından kapsam açıklamasını oyuncu ekranından kaldırır; klavyeyi koruyan kesintisiz giriş ve daha belirgin nadirlik/gol deneyimi ekler. Kapsam bilgisi yönetim ve API'de kalır. Nadirlik ölçülmüş kullanıcı yüzdesi gibi sunulmaz. [Görsel ve mobil davranış](PENALTI_DENEYIMI.md).
 
 7 Kasım 2026 içerik tercihi **K50**, 50 soruluk paketin eski 2023–24 genel kesimini 2025–26 sonuna taşır. Özel tarihli soruların dönemleri korunur; genel başlangıç/bitiş oyuncu metninden çıkarılır. İlk 35 soruluk araştırma tarihsel kayıt olarak korunur. Canlıya geçişte 24. migration yeni taslak sürümler oluşturur; otomatik günlük seçim ve geçmiş sonuç düzeltmesi yapmaz.
+
+7 Kasım 2026 **K51**: kullanıcı retro pixel art önerisini kabul etti. İlk SVG sanat katmanının yerine piksel stadyum, file, projektörler, kalecinin hazırlık/atlayış kareleri ve top çizimi geçer; sonuç haritası da aynı stadyumu kullanır. Görsel üretim servisi bu dilim için gerekmez. [Sahne kaydı](PENALTI_DENEYIMI.md).
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 
