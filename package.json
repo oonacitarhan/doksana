@@ -22,6 +22,7 @@
     "test:load": "vitest run --config vitest.load.config.ts",
     "deploy:check": "node scripts/deployment-check.ts",
     "db:hosted": "node scripts/hosted-database.ts",
+    "db:https": "node --use-env-proxy scripts/hosted-database-https.ts",
     "deploy": "node scripts/deploy.ts"
   },
   "dependencies": {

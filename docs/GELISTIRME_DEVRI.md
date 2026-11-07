@@ -4,6 +4,8 @@
 
 ## Mevcut durum
 
+- 7 Kasım 2026: bulut ortamından geliştirme/yayın hazırlığı için `db:https` eklendi; gerçek şifreli uygulama yedeği ayrı PG17'de geri yüklendi. Cloudflare hesap/Worker erişimi düzeltildi ve yalnız sağlık GET yolunda BIC istisnasıyla 200 doğrulandı. Mevcut 21 migration eşleşiyor; canlı uygulama migration'ı/deploy yapılmadı. Komutlar ve sınırlar [bulut geliştirme rehberinde](BULUT_GELISTIRME.md).
+
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.
 - Referans Longshots araştırması, 19 bölümlük uygulama planı, 35 soruluk kaynaklı havuz ve beceri araştırması tamamlandı.
 - Kullanıcı planda Workers + Supabase mimarisini ve üç kişilik ücretsiz kapalı betayı seçti. Değiştirmediği bütün önerilerle devam edilmesini açıkça istedi.
