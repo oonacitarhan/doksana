@@ -13,8 +13,11 @@ export async function guestIdentity(c: Context<GameEnv>, create = false): Promis
   if (!token || !tokenPattern.test(token)) {
     if (!create) return null
     token = randomToken()
-    setCookie(c, cookieName(c, 'guest'), token, { httpOnly: true, secure: !local(c), sameSite: 'Strict', path: '/' })
   }
+  // Eski oturum çerezini de aynı kimlikle kalıcı yap; tur/süre sunucuda korunur.
+  if (create) setCookie(c, cookieName(c, 'guest'), token, {
+    httpOnly: true, secure: !local(c), sameSite: 'Strict', path: '/', maxAge: 30 * 86400,
+  })
   return tokenHash(token)
 }
 export async function requiredGuest(c: Context<GameEnv>, create = false) {

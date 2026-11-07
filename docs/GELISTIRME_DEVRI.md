@@ -4,6 +4,8 @@
 
 ## Mevcut durum
 
+- 7 Kasım 2026: misafir kimliği 30 günlük kalıcı Secure/HttpOnly/Strict çereze taşındı. Günlük tur açılışında mevcut kimlik korunarak süre yenilenir; eski oturum çerezleri de yükseltilir. Aynı gün tamamlanmış tur yeniden açılamaz; devam eden soruya ek süre verilmez. 68 hızlı test, 22 ilgili PostgreSQL/HTTP testi ve gerçek Chromium'da yenileme/tarayıcı yeniden açılışı geçti. K40'ın 30 günlük veri temizliği değişmedi; DB migration'ı yok. Bu kayıt yerel doğrulamadır, canlı dağıtım kanıtı değildir.
+
 - 7 Kasım 2026: bulut ortamından geliştirme/yayın hazırlığı için `db:https` eklendi; gerçek şifreli uygulama yedeği ayrı PG17'de geri yüklendi. Cloudflare hesap/Worker erişimi düzeltildi ve yalnız sağlık GET yolunda BIC istisnasıyla 200 doğrulandı. Mevcut 21 migration eşleşiyor; canlı uygulama migration'ı/deploy yapılmadı. Komutlar ve sınırlar [bulut geliştirme rehberinde](BULUT_GELISTIRME.md).
 
 - Depo: [oonacitarhan/doksana](https://github.com/oonacitarhan/doksana), ana dal `main`.

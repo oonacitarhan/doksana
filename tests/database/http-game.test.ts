@@ -16,11 +16,13 @@ describe('Hono → gerçek PostgREST → PostgreSQL', () => {
       method: 'POST', headers: { Origin: origin },
     }, env)
     expect(create.status).toBe(200)
+    expect(create.headers.get('set-cookie')).toContain('Max-Age=2592000')
     const ready = await create.json()
     const cookie = create.headers.get('set-cookie')!.split(';')[0]
     const headers = { Origin: origin, Cookie: cookie, 'Content-Type': 'application/json' }
     const started = await (await app.request(`${origin}/api/turlar/${ready.id}/sorular/1/baslat`, { method: 'POST', headers }, env)).json()
     const again = await (await app.request(`${origin}/api/turlar`, { method: 'POST', headers }, env)).json()
+    expect(again.id).toBe(ready.id)
     expect(again.questions[0].deadline).toBe(started.questions[0].deadline)
     const requestId = crypto.randomUUID()
     const send = (answer: string, id: string) => app.request(`${origin}/api/turlar/${ready.id}/cevaplar`, {
@@ -92,6 +94,14 @@ describe('Hono → gerçek PostgREST → PostgreSQL', () => {
     const result = await (await app.request(`${path}/sonuc`, { headers }, env)).json()
     expect(result.status).toBe('completed')
     expect(result.total_points).toBe(500)
+    const reopened = await app.request(`${origin}/api/turlar`, { method: 'POST', headers }, env)
+    expect(reopened.status).toBe(200)
+    const reloaded = await reopened.json()
+    expect(reloaded.id).toBe(round.id)
+    expect(reloaded.status).toBe('completed')
+    expect(reloaded.total_points).toBe(500)
+    expect(reloaded.questions).toEqual(result.questions)
+    expect(game.db.sql(`select count(*) from doksana_game.rounds where guest_id=(select guest_id from doksana_game.rounds where id='${round.id}') and mode='official';`)).toBe('1')
     expect((await app.request(`${path}/sonuc`, {
       headers: { Cookie: `__Host-doksana_guest=${'x'.repeat(43)}` },
     }, env)).status).toBe(403)
