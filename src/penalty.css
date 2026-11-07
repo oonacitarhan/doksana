@@ -65,7 +65,7 @@
 .answer-form input[type="search"] { appearance:none; -webkit-appearance:none; }
 .answer-form input::-webkit-search-decoration { -webkit-appearance:none; }
 @keyframes penalty-flight {
-  from { transform:translate(320px,300px) scale(1); }
+  from { transform:translate(320px,272px) scale(1); }
   8.333% { transform:var(--flight-1); }
   16.667% { transform:var(--flight-2); }
   25% { transform:var(--flight-3); }
@@ -110,6 +110,7 @@
   html.game-focused :is(.masthead,.page-nav,.account,footer,.archive-play>p) { visibility:hidden; pointer-events:none; }
   html.game-focused .hero>:not(.game-panel) { visibility:hidden; pointer-events:none; }
   .game-panel.is-playing { position:fixed; z-index:50; top:var(--play-top,0px); left:0; right:0; height:var(--play-height,100dvh); display:flex; flex-direction:column; gap:8px; margin:0; padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom)); border:0; border-radius:0; overflow:hidden; }
+  .game-panel.is-playing[data-keyboard-open=true] { padding-bottom:6px; }
   .is-playing .game-panel-heading { flex:none; min-height:34px; }
   .game-panel.is-playing :is(h1,h2) { font-size:20px; margin:2px 0 0; letter-spacing:-.5px; }
   .is-playing .badge { font-size:8px; letter-spacing:1px; }
@@ -128,10 +129,11 @@
   .is-playing .penalty-play.is-ready { grid-template-rows:minmax(0,1fr) auto; }
   .is-playing .question-card { max-height:clamp(44px,calc(var(--play-height,100dvh) * .22),110px); overflow:auto; overscroll-behavior:contain; }
   .is-playing .question { font-size:clamp(15px,4.2vw,18px); line-height:1.4; }
-  .is-playing .penalty-scene { min-height:0; display:flex; flex-direction:column; }
-  .is-playing .penalty-pitch { flex:1; max-height:none; }
+  .is-playing .penalty-scene { min-height:0; display:flex; flex-direction:column; justify-content:center; }
+  .is-playing .penalty-pitch { flex:1; max-height:calc(100vw * .64); margin-inline:-12px; }
   .is-playing .scene-svg { width:100%; height:100%; max-height:none; }
   .is-playing .shot-caption { flex:none; min-height:52px; padding:4px 8px; }
+  .is-playing .shot-caption.sr-only { min-height:0; padding:0; margin:0; }
   .is-playing .shot-number { font-size:8px; letter-spacing:1px; }
   .is-playing .shot-verdict { font-size:19px; margin:2px 0; }
   .is-playing .shot-description { font-size:10px; margin:2px 0; }
@@ -148,7 +150,7 @@
   .is-playing .rarity-meter span { height:3px; }
   .is-playing .answer-form { align-self:stretch; gap:6px; padding:0; }
   .is-playing .game-score { font-size:12px; line-height:1.3; }
-  .is-playing .game-feedback { flex:none; height:28px; overflow:hidden; }
+  .is-playing .game-feedback { flex:none; max-height:28px; overflow:hidden; }
   .is-playing .game-message { margin:0; min-height:0; max-height:28px; overflow:auto; font-size:11px; line-height:14px; }
   .is-playing .game-feedback .secondary { display:none; }
   .is-playing[data-compact-height=true] .badge { display:none; }

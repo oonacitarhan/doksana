@@ -1,5 +1,18 @@
 # Penaltı deneyimi — 6. aşama
 
+## 7 Kasım 2026 güncellemesi — K53, otomatik geçiş ve geniş sahne
+
+K53, K25'in her soruyu elle başlatma davranışının yerine geçer. İlk soru veya sayfayı yeniden açtıktan sonraki devam kullanıcı dokunuşuyla başlar; yeni gol 2,6 sn (en uzun 2,1 sn kutlama + 0,5 sn), süre doldu sonucu 1,2 sn gösterildikten sonra sonraki hazır soru otomatik başlatılır. Açılmış sorunun 30 saniyesi sunucu başlangıcına bağlıdır; kutlama sırasında sonraki sorunun süresi açılmaz. Yanlış deneme aktif soruyu değiştirmez. Eşzamanlı başlatma engellenir; ağ hatasında Başlat düğmesiyle yeniden denenebilir.
+
+Son soruda da aynı sunum uygulanır: sunucu sonucu hemen saklanır, fakat sonuç kartı/paylaşım/harita, input kaldırma ve sonuç konumuna kaydırma sunum bitene kadar bekler. Aynı kapalı sorunun tekrar okunması beklemeyi yeniden başlatmaz. Arka planda yeni soru başlamaz; geri dönüşte en az 800 ms okunabilir sonuç aralığı vardır. Küçült yeni soruya otomatik geçişi bekletir; zaten açık sorunun sunucu saati sürer. Eski tamamlanmış tur yüklemek yeni geçiş/scroll üretmez. `roundTransition.ts` yalnız sunum süresini seçer; puan/süre otoritesi değildir.
+
+Görünür “Top sende”/hazır/bekleyen sahne başlıkları yer kaplamaz; erişilebilir başlık korunur. Boş geri bildirim satırı kaldırıldı; varsa ileti oyunun üstünde görünür. Mobil saha kenardan kenara uzanır; SVG `slice` ile yan şerit bırakmadan alanı doldurur. Top başlangıcı dar ekranda görünmesi için 272 çizim birimine alındı; hedefler değişmez. Klavye görünürken alt safe-area boşluğu eklenmez; native iOS araç çubuğu gizlenmiş sayılmaz.
+
+Anasayfada slogan logo altında “GÜNLÜK FUTBOL BİLMECESİ”, tek hesap bağlantısı sağ üsttedir. İstenen cihazlar arası devam açıklaması kaldırıldı; hesap sayfasındaki güvenlik/tur birleştirme bilgileri korunur. Üst alan, menü ve tanıtım dikey aralıkları kısaldı.
+
+K48 gereği test paketi çalıştırılmadı. Statik tür/lint ve sentetik Chromium görsel incelemesi yapıldı. Beş soruluk turda yalnız ilk Başlat kullanıldı; sonraki başlatmalar gol yanıtından en az 2,6 sn sonra geldi. Arka planda başlatma sayısı artmadı. Son golde sonuç kartı yoktu ve aynı input odaktaydı; sunumdan sonra sonuç açıldı. 320 px anasayfa ve 375×320/390×430 oyun alanı incelendi; dar ekranda saha tam genişlikte, input altı 8 px panel payı, boş geri bildirim gizliydi. Bunlar gerçek iOS klavye doğrulaması değildir. Yeni kapanış, son soru, yanlış/expired ve eski sonuçları yükleme regresyonları yazıldı; main sonrası çalışacak.
+
+
 ## 7 Kasım 2026 düzeltmesi — K52
 
 Tabela artık her harfi eşit 5×7 hücreden ve tek hücrelik harf aralığından birleştirir; eski dar D (4 sütun) düzeltildi. Kaleci çizimleri `keeperPixels.ts` içinde aynı 48×36 hücre ve zemin referansını kullanır. Baş/gövde/uzuvlar birlikte yönlenir; bekleme, çömelme, itiş, iki elle uzanma ve yana iniş kareleri 720 ms içinde gösterilir. Gölge yerde kalır. Sol atlayış aynı karelerin aynasıdır. Azaltılmış harekette yalnız iniş karesi ve topun son konumu görünür. Top hareketi ve izi aynı 12 noktayı kullanır; eski hareketin üst direğin üzerine taşıp izden ayrılması giderildi.

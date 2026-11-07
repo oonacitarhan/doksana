@@ -19,8 +19,9 @@ export default function App() {
   return (
     <main className="stadium">
       <header className="masthead">
-        <a className="wordmark" href="/" aria-label="Doksana ana sayfa">doksana<span>.</span></a>
-        <span className="edition">GÜNLÜK FUTBOL HAFIZASI</span>
+        <div className="brand"><a className="wordmark" href="/" aria-label="Doksana ana sayfa">doksana<span>.</span></a>
+          <span className="edition">GÜNLÜK FUTBOL BİLMECESİ</span></div>
+        {!accountPage && <Account compact />}
       </header>
 
       <nav className="page-nav" aria-label="Ana menü">
@@ -29,12 +30,11 @@ export default function App() {
         <a href="/siralama" aria-current={leaderboardPage?'page':undefined}>Sıralama</a>
         <a href="/hesap" aria-current={accountPage?'page':undefined}>Hesabım</a>
       </nav>
-      {adminPage ? <><Account /><Suspense fallback={<p>Yönetim yükleniyor…</p>}><Admin /></Suspense></> : accountPage ? <Account page /> : leaderboardPage ? <><Account /><Leaderboard /></> : archivePage ? <><Account /><Archive /></> : round !== null ? <>
-        <Account /><section className="archive-play" aria-label="Arşiv antrenmanı"><p><a href="/arsiv">← Arşive dön</a></p>
+      {adminPage ? <><Suspense fallback={<p>Yönetim yükleniyor…</p>}><Admin /></Suspense></> : accountPage ? <Account page /> : leaderboardPage ? <><Leaderboard /></> : archivePage ? <><Archive /></> : round !== null ? <>
+        <section className="archive-play" aria-label="Arşiv antrenmanı"><p><a href="/arsiv">← Arşive dön</a></p>
           {uuidPattern.test(round)?<Game archiveRound={round}/>:<p>Arşiv turu bulunamadı.</p>}
         </section>
       </> : <>
-      <Account />
       <section className="hero" aria-labelledby="title">
         <p className="eyebrow">BİLDİĞİN FUTBOL. BEKLENMEDİK CEVAPLAR.</p>
         <h1 id="title">Futbol hafızanı<br /><em>doksana gönder.</em></h1>

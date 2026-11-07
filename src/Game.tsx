@@ -8,6 +8,8 @@ import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
 import { usePlayViewport } from './usePlayViewport'
+import { roundTransition } from './roundTransition'
+import type { RoundTransition } from './roundTransition'
 
 const currentQuestion = (state: GameState | null) => state?.questions.find((q) => q.status === 'ready' || q.status === 'active')
 type Connection = { available: false } | { available: true; state: GameState; elapsed: number }
@@ -38,6 +40,8 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const [uncertain, setUncertain] = useState(false)
   const [feedback, setFeedback] = useState<AttemptFeedback | null>(null)
   const [engaged, setEngaged] = useState(false)
+  const [transition, setTransition] = useState<RoundTransition | null>(null)
+  const starting = useRef(false)
   const pending = useRef<{ answer: string; position: number; requestId: string } | null>(null)
   const finishing = useRef(false)
   const input = useRef<HTMLInputElement>(null)
@@ -46,7 +50,9 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const view = penaltyView(state, { feedback, submitting: busy, uncertain })
   const hasState = state !== null
   const dayEnded = !!state?.closes_at && Date.parse(state.server_now) >= Date.parse(state.closes_at)
-  const playing = available && engaged && state?.status === 'in_progress'
+  const resultsReady = state?.status === 'completed' && !transition
+  const running = state?.status === 'in_progress'
+  const playing = available && engaged && (running || transition !== null)
   const panel = usePlayViewport(playing)
 
   const apply = useCallback((next: GameState, elapsed: number) => {
@@ -54,7 +60,9 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       && (latest.current.revision > next.revision || (latest.current.revision === next.revision
         && Date.parse(latest.current.server_now) > Date.parse(next.server_now)))))) return
     const question = currentQuestion(next)
-    const completedNow = next.status === 'completed' && latest.current?.status !== 'completed'
+    const presentation = roundTransition(latest.current, next, performance.now())
+    if (presentation) setTransition(presentation)
+    else if (latest.current?.id !== next.id || question?.status === 'active') setTransition(null)
     const changed = currentQuestion(latest.current)?.position !== question?.position || latest.current?.id !== next.id
     latest.current = next
     const deadline = question?.deadline ?? next.closes_at
@@ -72,11 +80,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       setUncertain(false)
       setMessage('')
     }
-    if (next.status === 'completed') {
-      setEngaged(false)
-      if (completedNow) window.requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' }))
-    }
-  }, [panel])
+  }, [])
 
   const receiveConnection = useCallback((connection: Connection | null) => {
     if (!connection) return
@@ -129,7 +133,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     } finally { finishing.current = false }
   }, [apply, refresh])
   useEffect(() => {
-    if (!hasState || dayEnded) return
+    if (!hasState || !running || dayEnded) return
     let nextCheck = 0
     const timer = window.setInterval(() => {
       const left = Math.max(0, timing.current.remaining - (performance.now() - timing.current.received))
@@ -141,13 +145,14 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     }, 200)
     return () => window.clearInterval(timer)
     // Sayaç monotonic saatle ilerler; soru ve İstanbul gün kapanışını API kesinleştirir.
-  }, [finish, hasState, dayEnded])
+  }, [finish, hasState, running, dayEnded])
 
-  async function start() {
+  const start = useCallback(async (automatic = false) => {
     const question = currentQuestion(latest.current)
-    if (!latest.current || question?.status !== 'ready' || busy) return
+    if (!latest.current || question?.status !== 'ready' || busy || starting.current || (automatic && document.hidden)) return
+    starting.current = true
     // iOS klavyesi için odak ağ yanıtından önce, kullanıcının dokunuşunda verilir.
-    input.current?.focus({ preventScroll: true })
+    if (!automatic) input.current?.focus({ preventScroll: true })
     setEngaged(true)
     setAnswer('')
     setBusy(true)
@@ -156,13 +161,38 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       apply(parseGameState(response.value), response.elapsed)
       setMessage('')
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Bağlantı kurulamadı.') }
-    finally { setBusy(false) }
-  }
+    finally { starting.current = false; setBusy(false) }
+  }, [apply, busy])
+
+  useEffect(() => {
+    if (!transition || busy || (!engaged && latest.current?.status !== 'completed')) return
+    let timer = 0
+    let due = transition.until
+    const advance = () => {
+      if (document.hidden || latest.current?.id !== transition.roundId) return
+      setTransition(null)
+      if (latest.current.status === 'completed') {
+        setEngaged(false)
+        if (engaged) window.requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' }))
+      } else if (currentQuestion(latest.current)?.position === transition.position + 1) void start(true)
+    }
+    const schedule = () => {
+      window.clearTimeout(timer)
+      if (!document.hidden) timer = window.setTimeout(advance, Math.max(0, due - performance.now()))
+    }
+    const visibility = () => {
+      if (!document.hidden) due = Math.max(due, performance.now() + 800)
+      schedule()
+    }
+    schedule()
+    document.addEventListener('visibilitychange', visibility)
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', visibility) }
+  }, [transition, engaged, busy, start, panel])
 
   async function submit(event?: FormEvent) {
     event?.preventDefault()
     const question = currentQuestion(latest.current)
-    if (!latest.current || busy || composing.current || question?.status !== 'active') return
+    if (!latest.current || busy || transition || composing.current || question?.status !== 'active') return
     input.current?.focus({ preventScroll: true })
     if (!pending.current) {
       if (!answer.trim()) return
@@ -207,9 +237,9 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   return <section ref={panel} className={`game-panel${playing ? ' is-playing' : ''}`} aria-labelledby="game-title" data-last-goal={view.kind === 'goal'}>
     <div className="game-panel-heading"><div>
     <span className="badge">{archiveRound ? (state?.is_demo ? 'SENTETİK ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
-    <Title id="game-title">{state?.status === 'completed' ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${current?.position ?? 1} / 5`}</Title>
+    <Title id="game-title">{resultsReady ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${transition?.position ?? current?.position ?? 1} / 5`}</Title>
     </div><span className="focused-total" aria-label={`Toplam ${state?.total_points ?? 0} / 500 puan`}>{state?.total_points ?? 0}<small> / 500</small></span>
-    {state?.status === 'in_progress' && (playing || state.questions.some(q => q.started_at !== null)) && <button className="play-focus-toggle" type="button"
+    {(running || transition) && (playing || state?.questions.some(q => q.started_at !== null)) && <button className="play-focus-toggle" type="button"
       aria-label={playing ? 'Sayfaya dön; başlamış sorunun süresi devam eder' : 'Oyuna odaklan'}
       onClick={() => {
         if (playing) { input.current?.blur(); setEngaged(false); window.requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' })) }
@@ -220,7 +250,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     {state && <>
       <p className="game-date">{new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long' }).format(new Date(state.opens_at))}</p>
       <div className="match-summary"><ol className="question-progress" aria-label="Beş sorunun durumu">
-        {state.questions.map((q) => <li key={q.position} data-position={q.position} aria-current={q.position === current?.position ? 'step' : undefined}
+        {state.questions.map((q) => <li key={q.position} data-position={q.position} aria-current={q.position === (transition?.position ?? current?.position) ? 'step' : undefined}
           aria-label={`${q.position}. soru: ${q.status === 'goal' || q.status === 'expired' ? `${q.points} puan` : q.status === 'active' ? 'Şimdi' : 'Bekliyor'}`}
           className={q.status === 'goal' ? 'scored' : q.status === 'expired' ? 'missed' : ''}>
           <span>{q.position}. soru</span><strong>{q.status === 'goal' || q.status === 'expired' ? `${q.points} puan` : q.status === 'active' ? 'Şimdi' : 'Bekliyor'}</strong>
@@ -228,41 +258,44 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       </ol>
       <p className="total-score">Toplam <strong key={state.total_points}>{state.total_points} / 500</strong></p></div>
     </>}
-    <div className={`penalty-play${current?.status === 'ready' ? ' is-ready' : ''}`}>
-    {current?.status !== 'ready' && <div className="question-card" aria-live="polite" aria-atomic="true">
+    <div className="game-feedback" data-empty={!message}><p className="game-message" id="game-feedback" role={['wrong', 'ambiguous', 'unconfirmed'].includes(view.kind) ? undefined : 'status'}>{message}</p>
+    {message && !busy && <button className="secondary" onPointerDown={event => { if (document.activeElement === input.current) event.preventDefault() }} onClick={() => void refresh().catch(() => setMessage('Bağlantı kurulamadı.'))}>Yenile</button>}</div>
+    <div className={`penalty-play${current?.status !== 'active' && !resultsReady ? ' is-ready' : ''}`}>
+    {(current?.status === 'active' || resultsReady) && <div className="question-card" aria-live="polite" aria-atomic="true">
     {current?.status === 'active' && <p className="question">{current.prompt}</p>}
-    {state?.status === 'completed' && <p className="question">Beş vuruş tamamlandı. İşte maçın.</p>}
+    {resultsReady && <p className="question">Beş vuruş tamamlandı. İşte maçın.</p>}
     </div>}
     <PenaltyScene view={view} />
-    {state?.status === 'in_progress' && <form className="answer-form" autoComplete="off" onSubmit={(event) => {
+    {(running || transition) && <form className="answer-form" autoComplete="off" onSubmit={(event) => {
       event.preventDefault()
+      if (transition) return
       if (current?.status === 'ready') void start()
       else void submit()
     }}>
-        <div className="game-score"><span role={current?.status === 'active' ? 'timer' : undefined} aria-label={current?.status === 'active' ? 'Kalan süre' : 'Soru süresi'}>{current?.status === 'active' ? remaining : 30} sn</span>
-          <span>{uncertain ? 'Yanıt bekleniyor' : busy ? 'Kontrol ediliyor…' : current?.status === 'active' ? 'Nadir cevabı bul.' : 'Süre başlatınca başlar.'}</span></div>
+        <div className="game-score"><span role={current?.status === 'active' ? 'timer' : undefined} aria-label={current?.status === 'active' ? 'Kalan süre' : 'Soru süresi'}>{transition ? '—' : `${current?.status === 'active' ? remaining : 30} sn`}</span>
+          <span>{transition ? (state?.status === 'completed' ? 'Maç tamamlandı.' : 'Sıradaki soru geliyor…') : uncertain ? 'Yanıt bekleniyor' : busy ? 'Kontrol ediliyor…' : current?.status === 'active' ? 'Nadir cevabı bul.' : 'Süre başlatınca başlar.'}</span></div>
         <label className="sr-only" htmlFor="answer">Cevabın</label>
         <input ref={input} id="answer" name="game-answer" type="search" inputMode="text" enterKeyHint="send" autoComplete="off" aria-autocomplete="none"
           autoCapitalize="words" autoCorrect="off" spellCheck={false} maxLength={120} value={answer}
-          placeholder={current?.status === 'active' ? 'Cevabını yaz…' : 'Soruyu başlat, sonra yaz…'}
+          placeholder={transition ? 'Sonucun…' : current?.status === 'active' ? 'Cevabını yaz…' : 'Soruyu başlat, sonra yaz…'}
           aria-invalid={view.kind === 'wrong'} aria-describedby="game-feedback play-input-hint"
           onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false }}
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return
             event.preventDefault()
-            if (composing.current || event.nativeEvent.isComposing || event.repeat) return
+            if (transition || composing.current || event.nativeEvent.isComposing || event.repeat) return
             if (current?.status === 'ready') void start()
             else void submit()
           }}
           onChange={(event) => { setAnswer(event.target.value); setFeedback(null); if (!uncertain) setMessage('') }} />
-        <button className="primary" disabled={busy || !current || (current.status === 'active' && !uncertain && !answer.trim())} type="submit"
-          aria-label={current?.status === 'ready' ? `${current.position}. soruyu başlat` : uncertain ? 'Aynı gönderimi yeniden dene' : 'Cevabı gönder'}
+        <button className="primary" disabled={!!transition || busy || !current || (current.status === 'active' && !uncertain && !answer.trim())} type="submit"
+          aria-label={transition ? 'Sonuç gösteriliyor' : current?.status === 'ready' ? `${current.position}. soruyu başlat` : uncertain ? 'Aynı gönderimi yeniden dene' : 'Cevabı gönder'}
           onPointerDown={(event) => { if (document.activeElement === input.current) event.preventDefault() }}>
-          {busy ? 'Bekle…' : current?.status === 'ready' ? 'Başlat' : uncertain ? 'Tekrar' : 'Gönder'}</button>
-        <p className="sr-only" id="play-input-hint">{uncertain ? 'Önceki gönderimin sonucu bekleniyor. Tekrar düğmesi önceki cevabı yeniden gönderir; yeni yazdığın metni göndermez.'
+          {transition || busy ? 'Bekle…' : current?.status === 'ready' ? 'Başlat' : uncertain ? 'Tekrar' : 'Gönder'}</button>
+        <p className="sr-only" id="play-input-hint">{transition ? 'Sonuç gösterimi tamamlanınca oyun kendiliğinden devam eder.' : uncertain ? 'Önceki gönderimin sonucu bekleniyor. Tekrar düğmesi önceki cevabı yeniden gönderir; yeni yazdığın metni göndermez.'
           : current?.status === 'ready' ? 'Başlat düğmesi veya Enter soruyu açar. Süre sen başlatınca başlar.' : 'Cevabını yazıp Gönder düğmesine veya Enter tuşuna bas.'}</p>
       </form>}
-    {state?.status === 'completed' && <div className="round-result">
+    {resultsReady && <div className="round-result">
       <p className="final-score">{state.total_points}<small> / 500 puan</small></p>
       <ul className="result-list">{state.questions.map((q) => <li key={q.position}>
         {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
@@ -271,11 +304,10 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
         : <p>Yeni oyun 00.00’da.</p>}
     </div>}
     </div>
-    {state?.status === 'completed' && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state}/></>}
+    {resultsReady && state && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state}/></>}
     <details className="tier-legend"><summary>Beş gol bölgesi</summary><ol>
       {['Ortaya', 'Açığa', 'Köşeye', 'Direk dibine', 'Doksana'].map((label, index) => <li key={label}><strong>{(index + 1) * 20}</strong> · {label}</li>)}
     </ol></details>
-    <div className="game-feedback"><p className="game-message" id="game-feedback" role={['wrong', 'ambiguous', 'unconfirmed'].includes(view.kind) ? undefined : 'status'}>{message}</p>
-    {message && !busy && <button className="secondary" onPointerDown={event => { if (document.activeElement === input.current) event.preventDefault() }} onClick={() => void refresh().catch(() => setMessage('Bağlantı kurulamadı.'))}>Yenile</button>}</div>
+
   </section>
 }

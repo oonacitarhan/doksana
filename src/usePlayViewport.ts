@@ -14,6 +14,7 @@ export function usePlayViewport(active: boolean) {
       element.style.setProperty('--play-top', `${viewport?.offsetTop ?? 0}px`)
       element.dataset.compactHeight = String(height < 440)
       element.dataset.tightHeight = String(height < 350)
+      element.dataset.keyboardOpen = String(window.innerHeight - height > 100)
     }
     const schedule = () => {
       if (frame) return
@@ -34,6 +35,7 @@ export function usePlayViewport(active: boolean) {
       element.style.removeProperty('--play-top')
       delete element.dataset.compactHeight
       delete element.dataset.tightHeight
+      delete element.dataset.keyboardOpen
     }
   }, [active])
   return panel

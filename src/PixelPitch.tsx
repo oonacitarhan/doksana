@@ -87,6 +87,6 @@ export default function PixelPitch() {
     <path d="M24 15h1v42h-1zM135 15h1v42h-1zM25 16h110v1H25zM23 57h114v1H23z" fill="#6a8a8d" />
     <path d="M22 13h116v2H24v44h-2zM136 15h2v44h-2z" fill="#f4edda" />
     <path d="M22 15h1v44h-1zM138 14h1v45h-1zM24 15h112v1H24z" fill="#a0b5bf" />
-    <path d="M21 59h4v1h-4zM135 59h5v1h-5zM77 75h6v1h-6z" fill="#0b2630" />
+    <path d="M21 59h4v1h-4zM135 59h5v1h-5zM77 68h6v1h-6z" fill="#0b2630" />
   </g>
 }

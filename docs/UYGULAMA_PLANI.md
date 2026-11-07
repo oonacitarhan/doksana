@@ -64,7 +64,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K22 | Başlangıç hedefi 100 günlük aktif oyuncu. İlk ay altyapı bütçesi, alan adı hariç 1.000–2.000 TL. |
 | K23 | Her tamamlanan adım doğrulanacak, ayrı bir mantıksal commit olarak GitHub’a gönderilecek. |
 | K24 | Resmî tur İstanbul saatiyle 00.00’da kapanır. Bitmeyen sorular 0 puan olur; ek tamamlama penceresi yok. |
-| K25 | Her yeni soruyu oyuncu başlatır; sorular arasında bekleyebilir. Günlük kapanış sınırı yine geçerlidir. |
+| K25 | İlk karar her soruyu elle başlatmaktı; **K53 ile değişti**: ilk başlatma kullanıcıdan, sonraki geçişler sonuç sunumundan sonra otomatik. Günlük kapanış sınırı korunur. |
 | K26 | Yayımlanmış soruda içerik hatası bulunursa kayıtlı cevaplar düzeltilmiş cevap kümesine göre herkes için yeniden puanlanır. |
 | K27 | Kamu sıralaması için Google hesabı ve seçilmiş takma ad gerekir. Eşit puana eşit sıra verilir; misafir sonuçları giriş sonrası bağlanabilir. |
 | K28 | Misafir giriş yaptığında hesabında aynı günün resmî turu zaten varsa hesapta mevcut tur korunur. İki turdan yüksek olanı seçme veya puan birleştirme yok. |
@@ -93,6 +93,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K50 | 7 Kasım 2026: 50 sorunun dili sadeleşir; genel kapsam 2025–26 sezonu sonuna güncellenir. Tüm Süper Lig tarihini kapsayan sorularda genel tarih aralığı tekrarlanmaz. Belirli dönem/sezon/turnuva soruları ve cevabı etkileyen sınırlar korunur. Yeni sezonların geçerli cevapları da eklenir; eski yayın/sonuçlar değiştirilmez. [Güncelleme kaydı](SORU_GUNCELLEMESI_2025_26.md). |
 | K51 | 7 Kasım 2026: gol/penaltı sahnesinde retro pixel art yönü seçildi. Koyu stadyum, sarı vurgu, özgün piksel kaleci/top ve kareli hareketler; puan/nadirlik kutlaması korunur. Ek görsel servisi, plugin veya bağımlılık kullanılmaz. Sunucu oyun kuralları, mobil klavye odağı ve azaltılmış hareket tercihi değişmez. |
 | K52 | 7 Kasım 2026: kullanıcı geri bildirimiyle harf ölçüleri eşitlenir, kaleci atlayışı yeniden çizilir; aynı hedefe giden goller haritada ayrı işaretlenir. Yalnız çizim konumu ayrılır, gerçek hedef/puan değişmez. iPhone Chrome otomatik doldurma önerilerini azaltmak için cevap alanı/form özellikleri düzenlenir; yerel klavye çubuğunun kaldırılması garanti edilmez. |
+| K53 | 7 Kasım 2026: animasyon alanı büyütülür; görünür “Top sende”, cevap altı boşluk ve sahne yan şeritleri kaldırılır. İlk sorudan sonra sonuç sunumu bitince otomatik geçiş (gol 2,6 sn, süre doldu 1,2 sn); son sorunun kutlaması bitmeden sonuç/scroll yok. Arka planda yeni soru başlamaz. Slogan logo altında “GÜNLÜK FUTBOL BİLMECESİ”, Google girişi sağ üstte; giriş açıklaması kaldırılır ve dikey boşluklar kısalır. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
@@ -256,7 +257,7 @@ stateDiagram-v2
     Sonuc --> MacSonu: Beş soru tamamlandı
 ```
 
-Yanlış deneme sırasında saat devam eder. Doğru cevap kaydedilince o sorunun saati biter. K25 uyarınca bir sonraki soruyu oyuncu başlatır. K24 uyarınca gece yarısı tur kapanır; kalan sorular 0 puandır.
+Yanlış deneme sırasında saat devam eder. Doğru cevap kaydedilince o sorunun saati biter. K53 ile sonuç sunumu tamamlanınca sonraki soru otomatik başlar; 30 saniye yine sunucunun başlatma işleminden itibaren işler. K24 uyarınca gece yarısı tur kapanır; kalan sorular 0 puandır.
 
 ### İlk sürüm kullanılabilirlik hedefleri
 
@@ -491,7 +492,7 @@ Günün kimliği sunucuda `Europe/Istanbul` takvim tarihinden üretilir. Açıl�
 
 Eksik gün için sessizce rastgele soru seçmek veya önceki günü bugünün yeni oyunu gibi sunmak önerilmiyor. Kontrollü bir Türkçe durum ekranı ve yönetici uyarısı kullanılacak. İçerik tamponu bu riski azaltır.
 
-Oyuncu her soruyu kendi başlatır. Başlamış sorunun etkin son zamanı `min(soru başlangıcı + 30 saniye, günlük kapanış)` olur. Örneğin 23.59.50’de başlayan soruya gün kapanana kadar 10 saniye kalır; bu durum başlamadan önce açıkça gösterilecek. 00.00’da aktif veya henüz başlanmamış kalan sorular 0 puanla kapanır. Yeni gün, eski turun ek süresi olarak kullanılmaz. Kapanışın uygulanması cron beklemez; her işlem sunucu zamanını kontrol eder. Eski turun tamamlanma kaydı ilk sonraki okuma veya arka plan uzlaştırmasıyla güvenli biçimde kesinleştirilir.
+Oyuncu ilk soruyu kendi başlatır; K53 ile sonrakiler sonuç sunumundan sonra otomatik açılır. Başlamış sorunun etkin son zamanı `min(soru başlangıcı + 30 saniye, günlük kapanış)` olur. Örneğin 23.59.50’de başlayan soruya gün kapanana kadar 10 saniye kalır; bu durum başlamadan önce açıkça gösterilecek. 00.00’da aktif veya henüz başlanmamış kalan sorular 0 puanla kapanır. Yeni gün, eski turun ek süresi olarak kullanılmaz. Kapanışın uygulanması cron beklemez; her işlem sunucu zamanını kontrol eder. Eski turun tamamlanma kaydı ilk sonraki okuma veya arka plan uzlaştırmasıyla güvenli biçimde kesinleştirilir.
 
 ### İçerik hatasında toplu yeniden puanlama
 
@@ -684,7 +685,7 @@ Her kod adımının incelemesinde ilgili test sonucu ve geri alma etkisi yazıl�
 | Ö01 | Teknoloji, plan ve DB bölgesi | **Kabul edildi.** React/Vite + Hono/Workers + Supabase. Üç kişilik kapalı beta Free + Free; genel yayından önce Paid + Pro. Avrupa DB bölgesi seçimi gecikme ölçümüyle netleştirilecek uygulama ayrıntısıdır. Satın alma günündeki toplam ve 2.000 TL tavanı kontrol edilir. |
 | Ö02 | Küçük cevap havuzu ve konum | **Kabul edildi: K33.** Beş kademenin tamamı zorunlu değil; birden çok 100 olabilir; her soruda en az bir 100 bulunur. Sağ/sol cevap sürümünde sabit. Etiketler: Ortaya / Açığa / Köşeye / Direk dibine / Doksana. |
 | Ö03 | Sıralama | **Kabul edildi: K27/K36.** Google hesabı + takma ad, eşit puana eşit sıra; üst 50 + kendi sıra. Misafir bağlama K28’e tabidir. |
-| Ö04 | Gece yarısı / soru arası | **Kabul edildi: K24/K25.** 00.00 kapanış, bitmeyen soruya 0; her yeni soruyu oyuncu başlatır. |
+| Ö04 | Gece yarısı / soru arası | **Güncel tercih: K24/K53.** 00.00 kapanış, bitmeyen soruya 0; ilk başlatma kullanıcıdan, sonraki geçişler sonuç sunumundan sonra otomatik. |
 | Ö05 | Ağ gecikmesi sınırı | **Kabul edildi: K34.** Ek tolerans yok; atomik DB işlemindeki güncel sunucu saati son zamandan küçük olmalı. Prototip gecikme ölçer, kuralı otomatik uzatmaz. |
 | Ö06 | İçerik hatası | **Kabul edildi: K26/K29/K36.** Herkes için yeniden hesaplama; ilk geçerli tarihsel gönderim sayılır. Yeni eklenen cevabın kademesi aynı düzeltme sürümünde gerekçesiyle sabitlenir. |
 | Ö07 | Misafir / mevcut hesap turu | **Kabul edildi: K28.** Hesaptaki mevcut resmî tur korunur; yüksek olanı seçme veya puan birleştirme yok. |
