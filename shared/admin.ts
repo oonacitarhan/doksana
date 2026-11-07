@@ -2,7 +2,7 @@ import{isRecord,uuidPattern}from'./game'
 import{validDay}from'./day'
 export interface Spelling{spelling:string;kind:'canonical'|'ascii'|'alias';approved:boolean;ambiguous:boolean}
 export interface Source{key:string;title:string;url:string;kind:string;checked_on:string;note:string}
-export interface Answer{id:string;kind:'futbolcu'|'kulüp'|'millî takım'|'turnuva yılı';entity_name:string;display_name:string;tier:number|null;rationale:string|null;confidence:'low'|'medium'|'high'|null;side:'left'|'right'|null;spellings:Spelling[];sources:string[]}
+export interface Answer{id:string;kind:'futbolcu'|'kulüp'|'millî takım'|'turnuva yılı';entity_name:string;display_name:string;tier:number|null;rationale:string|null;confidence:'low'|'medium'|'high'|null;side:'left'|'right'|null;spellings:Spelling[];sources:string[];short_forms?:string[]|null}
 export interface Draft{prompt:string;scope_note:string;editor_note:string;checks:{scope:boolean;answers:boolean;aliases:boolean;evidence:boolean};answers:Answer[];sources:Source[]}
 export interface AdminVersion extends Draft{id:string;key:string;topic:string;pool_group:string;revision:number;editor_revision:number;status:'draft'|'published';issues:string[];versions:{id:string;revision:number;status:'draft'|'published'}[]}
 export type Action='create'|'clone'|'save'|'publish'|'schedule'|'plan'
@@ -23,12 +23,12 @@ function source(v:unknown):Source{
   return{key:str(s.key,80),title:str(s.title,300),url:url.href,kind:str(s.kind,120),checked_on:day(s.checked_on),note:str(s.note,4000,0)}
 }
 function answer(v:unknown):Answer{
-  const a=obj(v);only(a,['id','kind','entity_name','display_name','tier','rationale','confidence','side','spellings','sources'])
+  const a=obj(v);only(a,['id','kind','entity_name','display_name','tier','rationale','confidence','side','spellings','sources','short_forms'])
   const tier=a.tier===null?null:num(a.tier,1);if(tier!==null&&tier>5)fail()
   return{id:id(a.id),kind:choice(a.kind,['futbolcu','kulüp','millî takım','turnuva yılı']),entity_name:str(a.entity_name,200),display_name:str(a.display_name,200),tier,
     rationale:a.rationale===null?null:str(a.rationale,2000,0),confidence:a.confidence===null?null:choice(a.confidence,['low','medium','high']),side:a.side===null?null:choice(a.side,['left','right']),
     spellings:list(a.spellings,20).map(v=>{const s=obj(v);only(s,['spelling','kind','approved','ambiguous']);const approved=bool(s.approved),ambiguous=bool(s.ambiguous);if(approved&&ambiguous)fail();return{spelling:str(s.spelling,200),kind:choice(s.kind,['canonical','ascii','alias']),approved,ambiguous}}),
-    sources:list(a.sources,50).map(v=>str(v,80))}
+    sources:list(a.sources,50).map(v=>str(v,80)),short_forms:a.short_forms==null?null:list(a.short_forms,20).map(v=>str(v,120,0).trim()).filter(Boolean)}
 }
 export function parseDraft(v:unknown,strict=true):Draft{
   const d=obj(v);if(strict)only(d,['prompt','scope_note','editor_note','checks','answers','sources'])
