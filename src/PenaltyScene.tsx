@@ -1,34 +1,36 @@
 import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import type { QuestionState } from '../shared/game'
-import { goalGroups } from './penalty'
+import { shotMapMarkers } from './penalty'
 import type { PenaltyView } from './penalty'
 import { rarityLevel } from './rarity'
 import PixelPitch, { PixelKeeper, PixelBall } from './PixelPitch'
 import './penalty.css'
 
-function pixelTrail(x: number, y: number) {
+function shotFrames(x: number, y: number) {
   const arcX = (320 + x) / 2
   const arcY = Math.min(225, y - 24)
-  let path = 'M320 300'
+  const frames = []
   for (let frame = 1; frame <= 12; frame++) {
     const t = frame / 12
     const nextX = Math.round(((1 - t) ** 2 * 320 + 2 * (1 - t) * t * arcX + t ** 2 * x) / 4) * 4
     const nextY = Math.round(((1 - t) ** 2 * 300 + 2 * (1 - t) * t * arcY + t ** 2 * y) / 4) * 4
-    path += `H${nextX}V${nextY}`
+    frames.push({ x: frame === 12 ? x : nextX, y: frame === 12 ? y : nextY, scale: 1 - .4 * t })
   }
-  return path
+  return frames
 }
 
 export default function PenaltyScene({ view }: { view: PenaltyView }) {
   const titleId = useId()
   const destination = view.target ?? (view.kind === 'wrong' ? { x: 602, y: 172 } : { x: 320, y: 300 })
   const moving = view.kind === 'goal' || view.kind === 'wrong'
+  const frames = moving ? shotFrames(destination.x, destination.y) : []
   const ballStyle = { '--ball-x': `${destination.x}px`, '--ball-y': `${destination.y}px`,
-    '--arc-x': `${(320 + destination.x) / 2}px`, '--arc-y': `${Math.min(225, destination.y - 24)}px`,
-    '--ball-scale': moving ? '.6' : '1' } as CSSProperties
+    '--ball-scale': moving ? '.6' : '1',
+    ...Object.fromEntries(frames.map((frame, index) => [`--flight-${index + 1}`, `translate(${frame.x}px,${frame.y}px) scale(${frame.scale})`])),
+  } as CSSProperties
   const keeperSide = view.target?.side === 'left' ? 'right' : 'left'
-  const keeperStyle = { '--dive-x': keeperSide === 'right' ? '70px' : '-70px' } as CSSProperties
+  const keeperStyle = { '--dive-x': keeperSide === 'right' ? '96px' : '-96px' } as CSSProperties
   const goal = view.kind === 'goal' ? view.goal : undefined
   const rarity = goal ? rarityLevel(goal.tier) : null
   return <figure className={`penalty-scene pixel-scene scene-${view.kind}`} data-kind={view.kind} data-tier={goal?.tier}
@@ -39,8 +41,9 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
       <PixelPitch />
       {view.target && <path className="goal-target" transform={`translate(${view.target.x} ${view.target.y})`}
         d="M-20-8v-12h12M8-20h12v12M20 8v12H8M-8 20h-12V8" fill="none" stroke="#ffd166" strokeWidth="4" />}
-      {moving && <path className="shot-trail" d={pixelTrail(destination.x, destination.y)}
+      {moving && <path className="shot-trail" d={'M320 300' + frames.map(frame => `H${frame.x}V${frame.y}`).join('')}
         fill="none" stroke={view.kind === 'goal' ? '#ffd166' : '#e0b3b8'} strokeWidth="4" strokeDasharray="4 12" opacity=".5" />}
+      <path key={`${view.key}-shadow`} className="keeper-shadow" style={keeperStyle} d="M284 236h72v4h-72z" fill="#0b2630" />
       <g key={`${view.key}-keeper`} className="keeper" style={keeperStyle}>
         <PixelKeeper side={keeperSide} />
       </g>
@@ -71,14 +74,16 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
 
 export function ShotMap({ questions }: { questions: QuestionState[] }) {
   const titleId = useId()
+  const markers = shotMapMarkers(questions)
   return <figure className="shot-map pixel-scene">
     <svg shapeRendering="crispEdges" viewBox="0 0 640 340" role="img" aria-labelledby={titleId}>
-      <title id={titleId}>Beş penaltının kale haritası. Yalnız goller işaretlidir.</title>
+      <title id={titleId}>{`Beş penaltının kale haritası. ${markers.length} gol; her gol ayrı bir nokta.`}</title>
       <PixelPitch />
-      {goalGroups(questions).map(({ target }) => <g key={`${target.x}:${target.y}`}>
-        <rect x={target.x - 6} y={target.y - 6} width="12" height="12" fill="#ffd166" stroke="#0b1420" strokeWidth="4" />
+      {markers.map(({ target, position, x, y }) => <g key={position} className="shot-map-marker" data-position={position}>
+        <title>{`${position}. penaltı: ${target.label}, ${target.side === 'left' ? 'sol' : 'sağ'}.`}</title>
+        <rect x={x - 7} y={y - 7} width="14" height="14" fill="#ffd166" stroke="#0b1420" strokeWidth="4" />
       </g>)}
     </svg>
-    <figcaption>Beş penaltının haritası</figcaption>
+    <figcaption>Beş penaltının haritası · Her gol ayrı bir nokta</figcaption>
   </figure>
 }
