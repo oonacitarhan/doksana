@@ -1,5 +1,19 @@
 # Penaltı deneyimi — 6. aşama
 
+## 7 Kasım 2026 güncellemesi — K49
+
+Bu bölüm aşağıdaki ilk uygulama kaydının değişen davranışlarının yerine geçer. Soru kapsamı oyuncu DOM'undan kaldırılır; içerik, yönetim ve API alanı korunur.
+
+Tur boyunca tek cevap alanı kullanılır; gol, süre bitişi ve sonraki hazır soru alanı sökmez. Başlatma/gönderim odağı kullanıcı dokunuşunda ağ isteğinden önce verilir; beklerken alan `readOnly` yapılmaz. Kullanıcı beklerken taslağı değiştirebilir; yanıtı bilinmeyen isteğin tekrarı yine aynı dondurulmuş cevabı/UUID'yi gönderir. Eski yanlış yanıt yeni taslağı yanlış olarak işaretlemez. IME/Enter koruması sürer. Sonraki soru yine oyuncu başlatınca açılır.
+
+Mobil odak görünümü `visualViewport` yüksekliği/üst konumuna bağlanır; yeniden boyutlanmada formu kaydırmak yerine soru, sahne, sayaç ve sabit genişlikte gönderim düğmesi kalan alana sığdırılır. Uzun soru kendi alanında kaydırılabilir. Küçült düğmesi sayfaya döner; başlamış soru durmaz. Sonuç ekranında alan kaldırılır. İşletim sistemi veya kullanıcının kapattığı klavyeyi web uygulaması zorla açık tutamaz; gerçek cihazda ayrıca kontrol gerekir.
+
+İlk girişte görünür beş kademe ve 20–100 puan açıklaması bulunur. Golde büyük puan, kanonik cevap, nadirlik adı ve beş segmentli gösterge kalıcıdır; kısa kutlama yazısı, konfeti ve parıltı eklenir. Puan/kademe doğrulanmış sunucu sonucundan gelir; canlı kullanım yüzdesi uydurulmaz. `prefers-reduced-motion` bütün kutlama hareketlerini kapatır; metinsel sonuç korunur. Ses ve sayfa içi hareket seçicisi yoktur. Sonuç haritasında numaralar yoktur; soru listesi korunur.
+
+K48 uyarınca PR öncesi test paketi çalıştırılmadı. TypeScript ve değişen dosyalarda ESLint statik kontrolü geçti. Sentetik API ile Chromium görsel incelemesinde 390×430 ve 375×320 görünür alanlarda soru/sahne/cevap/gönderim birlikte görüntülendi; iki gol boyunca aynı input düğümü ve odağı korundu, kapsam metni ve yatay taşma görülmedi. Bu fiziksel iOS/Android klavye kontrolü değildir. Gol puanı/nadirlik/segment gösterimi için sahne testi güncellendi; testler main'e birleştirmeden sonra çalışacak. DB/API/puanlama değişikliği yoktur.
+
+## İlk uygulama kaydı
+
 6 Kasım 2026. Kabul edilmiş gece stadı yönü, özgün SVG/CSS varlıklarıyla tamamlandı. Oyun işlemleri, API, soru havuzu ve puan otoritesi değişmez.
 
 ## Görsel eşleme

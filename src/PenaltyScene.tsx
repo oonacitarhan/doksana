@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import type { QuestionState } from '../shared/game'
 import { goalGroups } from './penalty'
 import type { PenaltyView } from './penalty'
+import { rarityLevel } from './rarity'
 import './penalty.css'
 
 function GoalBackground() {
@@ -37,7 +38,11 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
     '--ball-scale': moving ? '.6' : '1' } as CSSProperties
   const keeperStyle = { '--dive-x': view.target?.side === 'left' ? '70px' : '-70px',
     '--dive-angle': view.target?.side === 'left' ? '24deg' : '-24deg' } as CSSProperties
-  return <figure className={`penalty-scene scene-${view.kind}`} data-kind={view.kind}>
+  const goal = view.kind === 'goal' ? view.goal : undefined
+  const rarity = goal ? rarityLevel(goal.tier) : null
+  return <figure className={`penalty-scene scene-${view.kind}`} data-kind={view.kind} data-tier={goal?.tier}
+    style={rarity ? { '--rarity-color': rarity.color } as CSSProperties : undefined}>
+    <div className="penalty-pitch">
     <svg className="scene-svg" viewBox="0 0 640 340" role="img" aria-labelledby={titleId}>
       <title id={titleId}>{view.position}. penaltı · {view.title} · {view.description}</title>
       <GoalBackground />
@@ -58,10 +63,23 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
         <path d="M-5-3L1-7L7-1L3 6L-5 5Z" fill="#0b1420" />
       </g>
     </svg>
+    {goal && rarity && <div key={`${view.key}-celebration`} className="goal-celebration" aria-hidden="true">
+      <div className="goal-flash"><span>{goal.tier === 5 ? 'DOKSANA!' : 'GOOOL!'}</span><strong>+{goal.points}</strong><small>{rarity.label.toLocaleUpperCase('tr-TR')} CEVAP</small></div>
+      {Array.from({ length: 8 + goal.tier * 4 }, (_, i) => <i key={i} className="goal-confetti" style={{
+        '--confetti-x': `${((i * 73) % 101) - 50}vw`, '--confetti-y': `${28 + (i * 31) % 90}px`,
+        '--confetti-angle': `${i * 67}deg`, '--confetti-delay': `${.45 + (i % 5) * .035}s`,
+      } as CSSProperties} />)}
+    </div>}
+    </div>
     <figcaption className="shot-caption" role="status" aria-live="polite" aria-atomic="true">
       <span className="shot-number">{view.position}. PENALTI</span>
-      <p className="shot-verdict">{view.title}</p>
-      {view.description && <p className="shot-description">{view.description}</p>}
+      {goal && rarity ? <>
+        <div className="goal-summary"><div><p className="shot-verdict">{view.title}</p><p className="goal-rarity">{rarity.label} cevap</p></div>
+          <p key={`${view.key}-points`} className="goal-points"><strong>+{goal.points}</strong><span>puan</span></p>
+        </div>
+        <p className="shot-description shot-answer" title={goal.answer}>{goal.answer}</p>
+        <div className="rarity-meter" aria-label={`${rarity.label}, ${goal.points} puan`}>{[1, 2, 3, 4, 5].map(tier => <span key={tier} data-lit={tier <= goal.tier} />)}</div>
+      </> : <><p className="shot-verdict">{view.title}</p>{view.description && <p className="shot-description">{view.description}</p>}</>}
     </figcaption>
   </figure>
 }
