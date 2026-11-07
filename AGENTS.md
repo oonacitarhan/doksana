@@ -32,6 +32,7 @@
 
 ## Küçük adımlar, doğrulama ve GitHub
 
+- K48: GitHub doğrulaması yalnız `main` push'unda, PR kullanıcı tarafından birleştirildikten sonra çalışır. PR/dal push'larında test çalıştırma; PR öncesinde test paketlerini çalıştırma. Kod incelemesi ve değişikliğe uygun statik/sözdizimi kontrolü yapılabilir. Main'de lint, tür, tüm testler, içerik incelemesi, derleme ve bağımlılık denetimi başarılı olmadan canlı dağıtım yapılamaz. Bu güncel talimat aşağıdaki genel test sırasına üstün gelir.
 - 7 Kasım 2026 kullanıcı yetkisi: Bu environment kodu `oonacitarhan/doksana` deposuna gönderebilir ve PR açabilir. PR kabulü/birleştirmesi yalnız kullanıcıya aittir; ajan PR birleştiremez.
 - Kullanıcının isteğiyle her tamamlanan mantıksal adım: değişiklik → uygun doğrulama → odaklı commit → GitHub push. Push sonucunu kontrol et; başarısızsa gönderilmiş gibi raporlama.
 - Uygulama kodu için kısa ömürlü dal açılıyorsa `codex/` önekini kullan. İlgisiz düzenlemeleri aynı adıma ekleme; kullanıcının değişikliklerini silme.

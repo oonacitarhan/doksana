@@ -2,14 +2,15 @@ name: Doğrulama
 
 on:
   push:
-  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
 
 concurrency:
   group: dogrulama-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false
 
 jobs:
   kontrol:

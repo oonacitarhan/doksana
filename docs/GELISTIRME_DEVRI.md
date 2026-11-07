@@ -177,3 +177,9 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 - Hedef denetiminden geçen frontend/Worker mevcut Cloudflare sırlarıyla dağıtılır; sonrasında HTTPS sağlık kontrolü ve commit özeti üretilir. Üretim çalışması yeni push nedeniyle iptal edilmez. DB migration/yedek akışı ayrıdır.
 - `npm run check` (24 dosya/67 test, lint/tür/build), YAML ve shell sözdizimi/koşul denetimleri, workflow içindeki gerçek hedef doğrulaması ve Wrangler dry-run geçti.
 - GitHub entegrasyonu Actions secret listeleme ve public-key API’lerinde 403 verdi. İki secret’ın kurulması ve main sonrası ilk gerçek dağıtım bekliyor. Canlıya dağıtım yapılmadı. [Kurulum rehberi](OTOMATIK_DAGITIM.md).
+
+## 7 Kasım 2026: K48 — testler yalnız birleştirmeden sonra
+
+- Kullanıcı uzun GitHub kontrolleri nedeniyle PR öncesi test istemedi. Workflow yalnız `push.branches: [main]` ile tetiklenir; PR olayları ve diğer dallara push kontrol başlatmaz. PR öncesi test paketleri çalıştırılmaz; kod incelemesi/statik kontrol yapılabilir.
+- Lint, türler, birim/DB/yük testleri, içerik incelemesi, üretim derlemesi ve yüksek/kritik bağımlılık kontrolü korunur. `dagitim`, `needs: kontrol` ve main koşuluyla yalnız başarıdan sonra çalışır. Main çalışmaları/üretim dağıtımı iptal edilmez.
+- Test paketi çalıştırılmadı. YAML statik olarak okundu; yalnız main tetikleyicisi, bütün kontrol komutları ve dağıtım bağı doğrulandı. Main dalı `protected:false`; zorunlu PR status check listesi boş, etkin ruleset yok. Klasik koruma ayrıntısı API'si 403 verse de dal metadata'sı korumanın kapalı olduğunu doğruladı. [Akış](OTOMATIK_DAGITIM.md).

@@ -87,6 +87,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K45 | Yönetimde kaynaklar ve inceleme onayı gösterilmez; bütün mevcut sorular onaylanmış kabul edilir. Yeni soruda ayrı onay/kilitleme ve yeni revizyon akışı yoktur. Teknik olarak eksiksiz soru doğrudan seçilir; günlük beşli planlandığında kullanılan içerik sabitlenir. Takvim tüm soru sayfalarını yükler. Kaynak kayıtları korunur fakat yayın için zorunlu değildir. |
 | K46 | 7 Kasım 2026: `/yonetim` alanına yöneticiye özel gösterge paneli eklenir. Kayıtlı/misafir oyuncular, günlük yeni kayıtlar, açılan/başlanan/tamamlanan oyunlar, toplam ve soru başına puan/başarı ölçülür; tarih seçimi İstanbul gününe göredir. K40'ın 30 günlük misafir temizliği korunur; mevcut kayıt sayıları silinmiş geçmişi kapsayan ömür boyu sayaç gibi sunulmaz. [Tanımlar ve yayın sırası](GOSTERGE_PANELI.md). |
 | K44 | 6 Kasım 2026: Uygulama için 50 soru hazırlanacak; soru başına en az 10–15 geçerli cevap isteniyor. Yalnız kadro soruları kullanılmayacak; takım cevaplı sorular da yer alacak. Bu teslimde alt eşik 15 seçildi. Nadirlikler 20/40/60/80/100 editoryal tahmin olarak atanır; ölçülmüş oyuncu frekansı gibi sunulmaz. |
+| K48 | 7 Kasım 2026: PR birleştirmeden önce test paketleri çalıştırılmaz. GitHub Actions yalnız `main` push'unda bütün kontrolleri çalıştırır; PR/dal push tetikleyicileri kaldırılır. Tüm kontroller başarılıysa mevcut otomatik Cloudflare dağıtımı çalışır; başarısızsa canlı sürüm korunur. PR birleştirmesi kullanıcıya aittir. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
 
