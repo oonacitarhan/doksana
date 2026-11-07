@@ -69,7 +69,7 @@ export function penaltyView(state: GameState | null, options: {
     else if (feedback?.roundId === state?.id && feedback?.position === position && feedback?.revision === question?.revision) kind = feedback.outcome
   }
   const descriptions = {
-    ready: ['Sıra sende', 'Hazır olduğunda soruyu başlat.'],
+    ready: ['Sıra sende', ''],
     active: ['Top sende', 'Cevabını yaz. Her doğru cevap gol.'],
     pending: ['Kontrol ediliyor', 'Gönderimin sonucu bekleniyor.'],
     unconfirmed: ['Yanıt bekleniyor', 'Aynı gönderimi yeniden deneyebilirsin.'],

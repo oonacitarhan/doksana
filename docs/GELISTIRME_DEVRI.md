@@ -159,3 +159,11 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 ## Yeni chat’te kullanılabilecek devam mesajı
 
 > Doksana uygulamasına devam edelim. Önce AGENTS.md, docs/GELISTIRME_DEVRI.md, docs/UYGULAMA_PLANI.md ve kabul edilmiş ADR 0001’i oku. Planın 11. adımı uygulandı; 12. adımda K43 uyarınca beta kullanma, ayrı doksana Worker ve doksana.app alan adıyla devam et. Alan adı satın alındı; gerçek içerik/Google/cihaz kabulü henüz tamamlanmadı. Ücretli planı etkin varsayma. Her tamamlanan adımı doğrula, commit et ve GitHub’a gönder. Türkçe iletişim kur.
+
+
+## 7 Kasım 2026: Oyun arayüzünü sadeleştirme
+
+- Hareket seçicisi ve ona bağlı durum/CSS kaldırıldı; işletim sisteminin azaltılmış hareket tercihi uygulanmaya devam eder.
+- İstanbul günü/saati ibareleri, hazır olunca başlatma hatırlatmaları, günlük tek tur açıklaması ve tur sonunda yenileme açıklaması kaldırıldı. Tarihler, soru başlatma düğmesi ve 30 saniye bilgisi korunur.
+- Beş penaltının haritasındaki soru numaraları ve etiket kutuları kaldırıldı; yalnız gol noktaları görünür.
+- Doğrulama: `npm run check` geçti (24 dosyada 67 test, lint, tür ve üretim derlemesi). Playwright/Chromium ile sentetik API yanıtları kullanılarak 1280 ve 390 px başlangıç/sonuç ekranları doğrulandı: istenen metinler ve seçici yok, haritada numarasız beş gol noktası var, yatay taşma veya tarayıcı hatası yok. Sunucu oyun kuralları değişmedi.
