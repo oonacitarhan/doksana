@@ -51,20 +51,19 @@ describe('Günlük atomik beşli', () => {
     expect(() => answer(round.id, 2, 'Arda Güler')).toThrow(/başlat/)
   })
 
-  it('yanlış ve belirsiz cevaptan sonra ASCII doğru cevabı tek gol olarak kaydeder', () => {
+  it('yanlış cevaptan sonra ortak kısa adın en yüksek puanlısını tek gol olarak kaydeder', () => {
     const round = open(); const active = start(round.id)
     expect(answer(round.id, 1, 'Yanlış').outcome).toBe('wrong')
-    const ambiguous = answer(round.id, 1, 'Arda')
-    expect(ambiguous.outcome).toBe('ambiguous')
-    expect(ambiguous.state.questions[0].deadline).toBe(active.questions[0].deadline)
     const request = crypto.randomUUID()
-    const result = answer(round.id, 1, 'ARDA GULER', request)
+    const result = answer(round.id, 1, 'Arda', request)
+    expect(result.outcome).toBe('goal')
+    expect(result.state.questions[0].deadline).toBe(active.questions[0].deadline)
     expect(result.state.total_points).toBe(100)
     expect(result.state.status).toBe('in_progress')
     expect(result.state.questions[1].prompt).toBeNull()
-    expect(answer(round.id, 1, 'ARDA GULER', request).duplicate).toBe(true)
+    expect(answer(round.id, 1, 'Arda', request).duplicate).toBe(true)
     expect(answer(round.id, 1, 'Rüştü Reçber').state.total_points).toBe(100)
-    expect(db.sql('select count(*) from doksana_game.submissions;')).toBe('3')
+    expect(db.sql('select count(*) from doksana_game.submissions;')).toBe('2')
   })
 
   it('beş soruda 500 toplamı ve tek nihai özet üretir', () => {

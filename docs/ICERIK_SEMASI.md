@@ -12,7 +12,7 @@
 
 ## Yayın koşulları
 
-`publication_issues(uuid)` eksikleri Türkçe listeler. Yayın için kapsam, tam cevap kümesi, kaynak ve alias inceleme bayrakları açık olmalı; her cevap kademe, gerekçe, güven ve sabit yön taşımalı; en az bir cevap 100 puan almalı. Her cevaba kanıt bağlanmalı ve kanonik yazım onaylanmalı. Ek yazımlar kabul veya belirsiz olarak incelenmeli ya da çıkarılmalıdır. Aynı soru içinde farklı cevaplara giden normalize yazım, bütün karşılıkları açıkça belirsiz işaretlenmedikçe yayın engelidir. Belirsiz yazım `approved` olamaz; sonraki oyun RPC’si bu anahtarda tam ad isteyecektir. Beş kademenin tamamını doldurmak gerekmez.
+`publication_issues(uuid)` eksikleri Türkçe listeler. K45 ile kaynak/inceleme onayı ayrı yayın şartı değildir; teknik kademe, gerekçe, güven, sabit yön, kanonik yazım ve en az bir 100 puanlık cevap koşulu korunur. Çakışan alias'lar `ambiguous` metadata'sıyla saklanır ve `approved` olamaz. K47 ile oyun/önizleme bu adaylar arasında en yüksek puanı seçer; tam doğru isim önceliklidir. Kısa adlar ve yazım toleransı [ortak eşleştirme kuralıyla](ESNEK_ESLESTIRME.md) değerlendirilir. Beş kademenin tamamını doldurmak gerekmez.
 
 Doğrudan `status = 'published'` yazımı da aynı trigger kontrolünden geçer. Yayımlanmış sürümün metni, kapsamı, cevabı, alias’ı veya kanıtı değiştirilemez; yeni revizyon oluşturulur. Çocuk kayıtları, yayın işlemiyle aynı ebeveyn satırını kilitler. İçerik düzeltmesinin geçmiş sonuçlara uygulanması bu aşamada yoktur; K26/K29 kapsamındaki sonuç revizyonu genel yayından önce ayrı zorunlu dilimde geliştirilecektir. [10. aşama paneli](YONETIM_PANELI.md) taslak düzenleme, yeni revizyon ve yayın kilidini uygular; geçmiş puanı sıradan düzenlemeyle değiştirmez.
 

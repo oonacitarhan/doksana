@@ -2,7 +2,7 @@ import{useEffect,useState}from'react'
 import type{AdminVersion,Draft,Answer,Action}from'../../shared/admin'
 import{parseDraft}from'../../shared/admin'
 import{request}from'../api'
-const initialAnswer=():Answer=>({id:crypto.randomUUID(),kind:'futbolcu',entity_name:'',display_name:'',tier:null,rationale:null,confidence:null,side:null,spellings:[],sources:[]})
+const initialAnswer=():Answer=>({id:crypto.randomUUID(),kind:'futbolcu',entity_name:'',display_name:'',tier:null,rationale:null,confidence:null,side:null,spellings:[],sources:[],short_forms:null})
 export default function VersionEditor({version,disabled,command,onDirty}:{version:AdminVersion;disabled:boolean;onDirty:(dirty:boolean)=>void;command:(action:Action,payload:Record<string,unknown>)=>Promise<void>}){
   const[draft,setDraft]=useState<Draft>(()=>parseDraft(version,false)),[dirty,setDirty]=useState(false)
   const[error,setError]=useState(''),[sample,setSample]=useState(''),[preview,setPreview]=useState(''),[previewBusy,setPreviewBusy]=useState(false)
@@ -21,8 +21,9 @@ export default function VersionEditor({version,disabled,command,onDirty}:{versio
   async function match(){
     setPreviewBusy(true);setPreview('')
     try{const{value}=await request('/api/yonetim/eslestirme',{versionId:version.id,text:sample});
-      const result=value as{normalized:string;outcome:string;matches:{answer:string;points:number|null}[]}
-      setPreview(`${result.normalized} → ${result.outcome==='goal'?'Kabul':result.outcome==='ambiguous'?'Belirsiz; tam ad istenir':'Eşleşme yok'}${result.matches.map(a=>` · ${a.answer} (${a.points??'atanmadı'} puan)`).join('')}`)
+      const result=value as{normalized:string;outcome:string;matches:{answer:string;points:number|null;selected:boolean;match_kind:string;distance:number}[]}
+      const kinds:Record<string,string>={exact:'Tam cevap',alias:'Tanımlı yazım',short:'Kısa ad',fuzzy:'Yakın yazım'}
+      setPreview(`${result.normalized} → ${result.outcome==='goal'?'Kabul':'Eşleşme yok'}${result.matches.map(a=>` · ${a.selected?'Seçilen: ':''}${a.answer} (${a.points??'atanmadı'} puan · ${kinds[a.match_kind]}${a.distance?` · ${a.distance} hata`:''})`).join('')}`)
     }catch(error){setPreview(error instanceof Error?error.message:'Önizleme açılamadı.')}finally{setPreviewBusy(false)}
   }
   return<section className="version-editor" aria-labelledby="version-title"><h2 id="version-title">{version.key}</h2>
@@ -44,6 +45,8 @@ export default function VersionEditor({version,disabled,command,onDirty}:{versio
           <label>Nadirlik gerekçesi<textarea maxLength={2000} value={a.rationale??''} onChange={e=>answer(n,{...a,rationale:e.target.value||null})}/></label>
           <label>Gerekçeye güven<select value={a.confidence??''} onChange={e=>answer(n,{...a,confidence:e.target.value?e.target.value as Answer['confidence']:null})}><option value="">Atanmadı</option><option value="low">Düşük</option><option value="medium">Orta</option><option value="high">Yüksek</option></select></label>
           <label>Sabit kale yönü<select value={a.side??''} onChange={e=>answer(n,{...a,side:e.target.value?e.target.value as Answer['side']:null})}><option value="">Atanmadı</option><option value="left">Sol</option><option value="right">Sağ</option></select></label>
+          <label className="check"><input type="checkbox" checked={a.short_forms==null} onChange={e=>answer(n,{...a,short_forms:e.target.checked?null:[]})}/>Kısa adları otomatik üret</label>
+          {a.short_forms==null?<p>Ad/soyad ve kulüp adındaki anlamlı kelimeler kabul edilir. Spor, sportif, faaliyetler gibi genel kelimeler tek başına kabul edilmez.</p>:<label>Elle kabul edilen kısa adlar<textarea maxLength={2419} value={a.short_forms.join('\n')} onChange={e=>answer(n,{...a,short_forms:e.target.value.split('\n')})}/><span>Her satıra bir ad, en fazla 20 ad. Boş bırakmak otomatik kısa adları kapatır. Tam cevap ve ayrıca tanımladığın alias yazımları korunur.</span></label>}
           <fieldset><legend>Yazım ve alias ({a.spellings.length}/20)</legend>
             {a.spellings.map((s,i)=><div className="spelling" key={i}>
               <label>Yazım<input required maxLength={200} value={s.spelling} onChange={e=>answer(n,{...a,spellings:a.spellings.map((old,j)=>j===i?{...old,spelling:e.target.value}:old)})}/></label>
@@ -65,7 +68,7 @@ export default function VersionEditor({version,disabled,command,onDirty}:{versio
       {!version.issues.length&&<p>Yayına hazır. Günlük beşliyi planladığında soru sabitlenir.</p>}
 
     </section>
-    <section className="match-preview"><h3>Türkçe / ASCII eşleşme önizlemesi</h3><p>Yalnız kaydedilmiş sürüm; oyunla aynı DB normalleştirmesi ve kabul/belirsiz yazım kuralları.</p>
+    <section className="match-preview"><h3>Cevap eşleşme önizlemesi</h3><p>Kayıtlı sürüm ve oyun aynı kuralları kullanır. Tam cevap önceliklidir; aynı eşleşme düzeyinde en yüksek puan seçilir. Yakın yazımda 4–7 harf için 1, 8 ve üzeri için 2 hata kabul edilir. Üç harf ve altında yazım doğru olmalıdır.</p>
       <label>Denenecek yazım<input maxLength={120} value={sample} onChange={e=>setSample(e.target.value)}/></label><button disabled={disabled||dirty||previewBusy||!sample.trim()} onClick={()=>void match()}>Eşleşmeyi dene</button><p role="status">{preview}</p>
     </section>
   </section>

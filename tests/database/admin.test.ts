@@ -82,14 +82,14 @@ it('yeni soru eksik taslak başlar; eski veya farklı sorunun cevabı taslağa t
   expect(()=>command('save',{id:created.id,expected:0,document:{...detail,answers:[other]},reason:'Başka cevabı taşıma'})).toThrow(/geçersiz/)
   expect(read('detail',version).answers.some((a:{id:string})=>a.id===other.id)).toBe(true)
 })
-it('hazır taslak takvim planlanır; DB önizlemesi Türkçe/ASCII ve belirsiz alias kurallarını kullanır',()=>{
+it('hazır taslak takvim planlanır; DB önizlemesi Türkçe/ASCII ve en yüksek puan kuralını kullanır',()=>{
   grant();const copy=clone(),day=db.sql("select ((clock_timestamp() at time zone 'Europe/Istanbul')::date+3)::text;")
   const ids=[copy.id,...Array.from({length:4},(_,n)=>`90000000-0000-4000-8000-00000000000${n+2}`)]
   const publication=command('schedule',{id:null,expected:null,day,version_ids:ids,is_demo:true,scoring_version:'draft-v1',reason:'Taslak takvim denemesi'})
   expect(command('plan',{id:publication.id,expected:1,reason:'Hazır soruyu planla'}).id).toBe(publication.id)
   const preview=(text:string)=>JSON.parse(db.sql(`select public.doksana_admin_preview('${owner}','${copy.id}','${text}');`))
   expect(preview('ARDA GULER')).toEqual(preview('Arda Güler'))
-  expect(preview('Arda')).toMatchObject({outcome:'ambiguous'})
+  expect(preview('Arda')).toMatchObject({outcome:'goal',matches:[{answer:'Arda Güler',points:100,selected:true},{answer:'Arda Turan',points:40,selected:false}]})
   expect(preview('Bilinmeyen')).toMatchObject({outcome:'wrong'})
 })
 it('iki yönetici aynı taslağı eşzamanlı kaydederse yalnız güncel revizyonu alan yazma başarılı olur',async()=>{

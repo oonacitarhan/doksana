@@ -16,3 +16,13 @@ it('kaynakta HTTPS ve izinli cevap alanları gerekir; ölçülmüş popülerlik 
   expect(()=>parseDraft({...draft,sources:[{...source,url:'https://user:pass@example.com/'}]})).toThrow()
   expect(parseDraft({...draft,sources:[{...source,url:'https://example.com/'}]}).sources).toHaveLength(1)
 })
+it('kısa adlarda otomatik/null ve boş elle liste ayrılır; sayı ve metin sınırları korunur',()=>{
+  const answer={id:crypto.randomUUID(),kind:'kulüp',entity_name:'Fatihspor',display_name:'Fatihspor',tier:5,rationale:'Sentetik',confidence:'low',side:'left',spellings:[],sources:[]}
+  const parse=(short_forms:unknown)=>parseDraft({...draft,answers:[{...answer,short_forms}]}).answers[0].short_forms
+  expect(parse(null)).toBeNull()
+  expect(parse([])).toEqual([])
+  expect(parse(['  Fatih  ',''])).toEqual(['Fatih'])
+  expect(()=>parse(Array(21).fill('Fatih'))).toThrow()
+  expect(()=>parse(['x'.repeat(121)])).toThrow()
+  expect(()=>parse([10])).toThrow()
+})

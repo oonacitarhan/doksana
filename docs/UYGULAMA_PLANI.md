@@ -86,6 +86,7 @@ Bu tablo doğrudan kullanıcının notları ve açıklama sorularına verdiği y
 | K44 | Kullanıcının açıkça belirttiği doğrulanmış Google hesabına hosted yönetici yetkisi verilir; kişisel hesap tanımları Git’e yazılmaz. Yetkisiz `/yonetim` ve alt yol ziyaretleri gerçek HTTP 404 alır; API rol denetimi korunur. |
 | K45 | Yönetimde kaynaklar ve inceleme onayı gösterilmez; bütün mevcut sorular onaylanmış kabul edilir. Yeni soruda ayrı onay/kilitleme ve yeni revizyon akışı yoktur. Teknik olarak eksiksiz soru doğrudan seçilir; günlük beşli planlandığında kullanılan içerik sabitlenir. Takvim tüm soru sayfalarını yükler. Kaynak kayıtları korunur fakat yayın için zorunlu değildir. |
 | K46 | 7 Kasım 2026: `/yonetim` alanına yöneticiye özel gösterge paneli eklenir. Kayıtlı/misafir oyuncular, günlük yeni kayıtlar, açılan/başlanan/tamamlanan oyunlar, toplam ve soru başına puan/başarı ölçülür; tarih seçimi İstanbul gününe göredir. K40'ın 30 günlük misafir temizliği korunur; mevcut kayıt sayıları silinmiş geçmişi kapsayan ömür boyu sayaç gibi sunulmaz. [Tanımlar ve yayın sırası](GOSTERGE_PANELI.md). |
+| K47 | 7 Kasım 2026: anlamlı kısa isimler ve sınırlı yazım hataları kabul edilir; genel “sportif/faaliyetler/spor” kelimeleri tek başına kabul edilmez. Tam doğru cevap önceliklidir. Aynı eşleşme düzeyinde birden fazla cevap varsa en yüksek puan seçilir. 1–3 harfte yakın yazım yok; 4–7 harfte 1, 8+ harfte 2 hata sınırı vardır. Kısa adlar cevap bazında yönetilebilir; yıl/sayısal bölüm ve geçmiş sonuçlar korunur. [Kurallar](ESNEK_ESLESTIRME.md). |
 | K44 | 6 Kasım 2026: Uygulama için 50 soru hazırlanacak; soru başına en az 10–15 geçerli cevap isteniyor. Yalnız kadro soruları kullanılmayacak; takım cevaplı sorular da yer alacak. Bu teslimde alt eşik 15 seçildi. Nadirlikler 20/40/60/80/100 editoryal tahmin olarak atanır; ölçülmüş oyuncu frekansı gibi sunulmaz. |
 
 ## 2 İlk sürümün sınırları ve kabul ölçütleri
@@ -181,7 +182,7 @@ Bu yeni puanlar ölçülmüş popülerlik değildir. Her cevapta editoryal gerek
 - “Gol atmak” sorularında seri penaltılar ve kendi kalesine goller açıkça dışarıda tutulur; seri penaltı sorusu ayrıca adlandırılır.
 - Transfer ve kulüp sorularında altyapı, rezerv takım, kiralık dönem ve resmî maç şartı açıkça belirtilir.
 - Bir sonuç eşit paylaşılmışsa bütün hak sahipleri kabul edilir.
-- İsim veya soyad tek başına birden çok geçerli kişiye gidiyorsa sistem sessizce birini seçmez.
+- K47 ile isim veya soyad birden çok geçerli kişiye uyarsa aynı eşleşme düzeyindeki en yüksek puanlı cevap seçilir; kabul edilen tam isim gösterilir.
 
 ### Kaynak kaydı
 
@@ -445,11 +446,11 @@ Görünen metin korunacak; karşılaştırma için ayrı bir anahtar üretilecek
 
 ### Kısa ad ve yabancı isimler
 
-Bir kısa yazım o soru içinde tek kişiye gidiyorsa kabul edilmesi öneriliyor. “Arda” bir soruda yalnız Arda Turan’a, başka bir soruda yalnız Arda Güler’e karşılık gelebilir. İkisinin de geçerli olduğu soruda “Ad ve soyadını yaz” geri bildirimi verilir; cevap sessizce seçilmez.
+K47 ile anlamlı kısa adlar kabul edilir. “Arda” iki geçerli cevaba uyuyorsa en yüksek puanlısı seçilir; “Arda Turan” tam doğru yazıldığında bu cevap önceliklidir. Spor/sportif/faaliyetler gibi genel kelimeler tek başına kabul edilmez. Kısa adlar cevap bazında otomatik üretilir veya elle tanımlanır.
 
-“Alex”, “Fernandão”, “Vágner Love”, “Kazım Kazım”, “Colin Kazım-Richards” ve kulüp kısaltmaları editör onaylı alias kayıtlarıyla ele alınacak. Harf çevrimi farklı bir varlıkla çakışırsa otomatik kabul yok.
+“Alex”, “Fernandão”, “Vágner Love”, “Kazım Kazım”, “Colin Kazım-Richards” ve kulüp kısaltmaları normalize ad ve kayıtlı alias'larla ele alınır. K47 uyarınca aynı düzeyde birden fazla cevap varsa en yüksek puan seçilir; eşitlik sabit kuralla çözülür.
 
-İlk sürüm için genel, geniş yazım-hatası benzerliğiyle otomatik gol vermek önerilmiyor. Önce kesin normalize eşleşme ve doğrulanmış alias’lar uygulanacak. Sonradan eklenen yazım toleransı ayrı veri ve testlerle geliştirilecek. Oyunun canlı cevabını karara bağlamak için dil modeli kullanılmayacak.
+K47 ile tam eşleşme ve kısa adlardan sonra kontrollü yazım toleransı kullanılır: girdi/hedefin kısası 4–7 karakterde 1, her ikisi 8+ karakterde 2 hata. Üç harf ve altında, yıllarda ve değişen sayısal bölümlerde tolerans yoktur. Oyun ve önizleme aynı sunucu fonksiyonunu kullanır; dil modeli kullanılmaz. Geçmiş istekler/puanlar yeni kuralla yeniden yorumlanmaz. [Teknik kurallar](ESNEK_ESLESTIRME.md).
 
 ## 11 Giriş, misafir oyunu ve cihazlar arası senkronizasyon
 
