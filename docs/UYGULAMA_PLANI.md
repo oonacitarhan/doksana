@@ -697,6 +697,9 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 
 7 Kasım 2026 GitHub yetkisi: Environment kod gönderebilir ve PR açabilir. PR kabulü/birleştirmesi kullanıcı tarafından yapılır; ajan birleştirme yapmaz.
 
+7 Kasım 2026 dağıtım tercihi: Kullanıcı PR’ı birleştirdikten sonra `main` push çalışmasındaki bütün doğrulamalar başarılıysa arayüz ve Worker otomatik Cloudflare’e dağıtılır. PR kabulü/birleştirmesi kullanıcıdadır. Uygulama sırları mevcut Worker’da korunur; veritabanı migration’ları bu akışta otomatik uygulanmaz.
+
+
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 
 Plan hazırlanırken mevcut **documentation-and-adrs**, **incremental-implementation**, **postgresql-table-design**, **security-and-hardening** ve **git-workflow-and-versioning** becerileri kullanıldı. Mimariyi kaydetme, küçük doğrulanabilir adımlar, transaction/indeks tasarımı ve sunucu oturum sınırları bu incelemelerden yararlandı. Bunlar kullanıcının kabul etmediği yeni ürün kararları oluşturmaz.
