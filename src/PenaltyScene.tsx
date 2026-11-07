@@ -44,7 +44,7 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
     style={rarity ? { '--rarity-color': rarity.color } as CSSProperties : undefined}>
     <div className="penalty-pitch">
     <svg className="scene-svg" viewBox="0 0 640 340" role="img" aria-labelledby={titleId}>
-      <title id={titleId}>{view.position}. penaltı · {view.title} · {view.description}</title>
+      <title id={titleId}>{`${view.position}. penaltı · ${view.title} · ${view.description}`}</title>
       <GoalBackground />
       {view.target && <circle className="goal-target" cx={view.target.x} cy={view.target.y} r="21" fill="#ffd166" fillOpacity=".18" stroke="#ffd166" strokeOpacity=".45" />}
       {moving && <path className="shot-trail" d={`M320 300Q${(320 + destination.x) / 2} ${Math.min(225, destination.y - 24)} ${destination.x} ${destination.y}`}

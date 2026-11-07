@@ -188,6 +188,7 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## 7 Kasım 2026: K49 — mobil giriş ve nadirlik
 
+- PR #26 sonrası main kontrolünde sahne testi başarısız oldu: SVG `title` içindeki parçalı React çocukları statik çıktıda boş başlık ürettiği için bölge/yön açıklaması yoktu. Başlık tek metin ifadesine çevrildi; mevcut bölge/puan beklentisi korunur. Önceki dağıtım bu başarısızlık nedeniyle çalışmadı. Düzeltmede statik kontrol yapılır; K48 gereği PR öncesi test paketi çalıştırılmaz.
 - Aynı PR'daki kullanıcı düzeltmesi: hazır soru ekranındaki teşvik/hazırlık metinleri kaldırıldı; boş soru satırı da kaldırılarak alan sahneye bırakıldı. Başlat düğmesi ve süre açıklaması formda korunur. TypeScript, hedefli ESLint ve diff kontrolü geçti; test paketi çalıştırılmadı.
 - Oyuncu ekranından kapsam açıklaması kaldırıldı; yönetim/API alanı korunur. Tek input tur boyunca bağlı kalır; gönderimde/soru geçişinde kaldırılmaz veya salt okunur yapılmaz. Odağı ağdan önce kullanıcı hareketinde almak ve `visualViewport` tabanlı mobil odak görünümü soru/sahne/cevap/gönderimi aynı ekranda tutar. Küçült süreyi durdurmaz.
 - İlk girişte beş nadirlik kademesi ve 20–100 puan ilişkisi anlatılır. Golde büyük puan, nadirlik etiketi/göstergesi, kanonik ad, kısa kutlama ve konfeti vardır; sistemin azaltılmış hareket tercihi korunur. Sunucu puanı, süre ve eşleştirme değişmez; migration veya yeni bağımlılık yoktur.
