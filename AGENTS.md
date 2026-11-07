@@ -13,6 +13,7 @@
 
 - Erkek futbolu: Süper Lig, kulüplerinin Avrupa maçları, Türk futbolcuların yurt dışı kariyerleri ve Türkiye millî takımı. Vatandaşlık veya millî temsil kapsamını isim/kökenden çıkarma; planın K10–K13 sınırlarını uygula.
 - Günlük 5 soru, soru başına 30 saniye; her yeni soruyu oyuncu başlatır. Yanlış cevap sonrası kalan sürede tekrar denenebilir. Her doğru cevap kesin gol olur.
+- K47: tam cevap öncelikli, ardından anlamlı kısa ad/alias ve kontrollü yazım toleransı kullanılır. Aynı eşleşme düzeyindeki birden fazla adaydan en yüksek puan seçilir. Genel kelimeler tek başına kabul edilmez; üç harf ve altı, yıl ve sayısal bölümler için korumalar vardır. Eski gönderim/puan yeniden yorumlanmaz. Ayrıntılar [eşleştirme rehberinde](docs/ESNEK_ESLESTIRME.md).
 - Her yayımlanmış soruda en az bir 100 puanlık cevap bulunur; tüm kademeler zorunlu değildir. Sağ/sol cevap sürümünde sabittir. Nadirlik önceden belirlenir; kademeler 20/40/60/80/100 puandır. Nadirlik değişikliği gelecek yayınlara uygulanır; canlı kullanıcı oranı günlük puanı değiştirmez. En nadir cevap üst köşeye gider.
 - Gün `Europe/Istanbul` ile belirlenir. Resmî tur 00.00’da kapanır; bitmeyen sorular 0 puandır. Ek ağ toleransı yoktur; süreyi atomik DB işlemindeki güncel sunucu saati denetler. Türkçe/ASCII yazımlar kabul edilir; fiziksel ölçüler metrik tutulur.
 - Günde tek resmî tur; yenileme veya cihaz değişimi yeni süre vermez. Google ile giriş cihazlar arası devam ve arşiv sağlar; misafir günlük oyun açıktır. Arşiv tekrarları sınırsızdır ve resmî sonucu değiştirmez.

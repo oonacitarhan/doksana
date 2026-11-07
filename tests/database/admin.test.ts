@@ -89,7 +89,7 @@ it('hazır taslak takvim planlanır; DB önizlemesi Türkçe/ASCII ve belirsiz a
   expect(command('plan',{id:publication.id,expected:1,reason:'Hazır soruyu planla'}).id).toBe(publication.id)
   const preview=(text:string)=>JSON.parse(db.sql(`select public.doksana_admin_preview('${owner}','${copy.id}','${text}');`))
   expect(preview('ARDA GULER')).toEqual(preview('Arda Güler'))
-  expect(preview('Arda')).toMatchObject({outcome:'ambiguous'})
+  expect(preview('Arda')).toMatchObject({outcome:'goal',matches:[{answer:'Arda Güler',points:100,selected:true},{answer:'Arda Turan',points:40,selected:false}]})
   expect(preview('Bilinmeyen')).toMatchObject({outcome:'wrong'})
 })
 it('iki yönetici aynı taslağı eşzamanlı kaydederse yalnız güncel revizyonu alan yazma başarılı olur',async()=>{

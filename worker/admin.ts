@@ -37,7 +37,7 @@ admin.get('/yonetim/isletim',async c=>{
 })
 admin.get('/yonetim/durum',async c=>{await call(c,'doksana_admin_read',{p_view:'status',p_id:null,p_cursor:null});return c.json({admin:true})})
 admin.get('/yonetim/sorular',async c=>c.json(parseVersionPage(await call(c,'doksana_admin_read',{p_view:'list',p_id:null,p_cursor:cursor(c,'after','key')}))))
-admin.get('/yonetim/sorular/:id',async c=>{const id=c.req.param('id');if(!uuidPattern.test(id))throw new GameError(400,'Soru kimliği geçersiz.');return c.json(parseAdminVersion(await call(c,'doksana_admin_read',{p_view:'detail',p_id:id,p_cursor:null})))})
+admin.get('/yonetim/sorular/:id',async c=>{const id=c.req.param('id');if(!uuidPattern.test(id))throw new GameError(400,'Soru kimliği geçersiz.');return c.json(parseAdminVersion(await call(c,'doksana_admin_matching_detail',{p_id:id})))})
 admin.get('/yonetim/takvim',async c=>c.json(parseCalendar(await call(c,'doksana_admin_read',{p_view:'calendar',p_id:null,p_cursor:cursor(c,'before','day')}))))
 admin.get('/yonetim/gunluk',async c=>c.json(parseAudit(await call(c,'doksana_admin_read',{p_view:'audit',p_id:null,p_cursor:cursor(c,'before','audit')}))))
 admin.post('/yonetim/komut',async c=>{
@@ -54,7 +54,8 @@ admin.post('/yonetim/eslestirme',async c=>{
   if(!isRecord(value)||typeof value.normalized!=='string'||!['goal','wrong','ambiguous'].includes(String(value.outcome))||!Array.isArray(value.matches)||value.matches.length>100)throw new Error('Geçersiz önizleme.')
   return c.json({normalized:value.normalized,outcome:value.outcome as string,matches:value.matches.map(v=>{
     if(!isRecord(v)||typeof v.answer!=='string'||v.answer.length>200||!(v.points===null||typeof v.points==='number'&&v.points>=20&&v.points<=100&&v.points%20===0)||!(v.side===null||v.side==='left'||v.side==='right'))throw new Error('Geçersiz eşleme satırı.')
-    return{answer:v.answer,points:v.points as number|null,side:v.side as string|null}
+    if(typeof v.selected!=='boolean'||!['exact','alias','short','fuzzy'].includes(String(v.match_kind))||!Number.isInteger(v.distance)||Number(v.distance)<0||Number(v.distance)>2)throw new Error('Geçersiz eşleşme kararı.')
+    return{answer:v.answer,points:v.points as number|null,side:v.side as string|null,selected:v.selected,match_kind:String(v.match_kind),distance:Number(v.distance)}
   })})
 })
 export default admin

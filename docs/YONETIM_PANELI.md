@@ -6,7 +6,7 @@
 
 - Kaynaklar, kaynak bağları ve inceleme onayı alanları panelde gösterilmez. Önceden saklanan kaynaklar silinmez. Kaynak eklemek yayın koşulu değildir.
 - Yeni revizyon oluşturma ve ayrı soru doğrulama/kilitleme işlemi kapalıdır. Mevcut 50 soru onaylanmış kabul edilir.
-- Soru/cevap/puan/yön ve yazımlar kaydedilir. Kanonik yazım otomatik eklenir; tek cevaba giden yazımlar kabul edilir, çakışan yazımlar belirsiz olur ve tam ad ister.
+- Soru/cevap/puan/yön ve yazımlar kaydedilir. K47 ile tam cevap önceliklidir; kısa ad veya yakın yazım birden fazla cevaba uyarsa aynı eşleşme düzeyinde en yüksek puan seçilir. Kısa adlar cevap başına otomatik veya elle ayarlanır. [Kurallar](ESNEK_ESLESTIRME.md).
 - Puan/yön veya gerekli cevap gibi teknik eksiği olmayan soru doğrudan yayına hazırdır. Boş cevaplı bir soru oynanabilir sayılmaz; eksikler kayıtlı soru durumunda gösterilir.
 - Yayın takvimi bütün soru sayfalarını yükler; yalnız ilk 20 veya önceden açılan sorularla sınırlı değildir. Beş farklı soru ve İstanbul günü seçilir. Resmî yayın varsayılandır.
 - Beşli kaydedilip planlandığında seçilen soru içerikleri otomatik sabitlenir. Soruyu daha önce tek tek kilitlemek gerekmez. Planlanan/yayımlanan içerik ve eski puanlar değişmez.
