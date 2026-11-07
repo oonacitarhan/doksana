@@ -36,7 +36,6 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const [busy, setBusy] = useState(true)
   const [uncertain, setUncertain] = useState(false)
   const [feedback, setFeedback] = useState<AttemptFeedback | null>(null)
-  const [motion, setMotion] = useState<'system' | 'reduced'>('system')
   const pending = useRef<{ answer: string; position: number; requestId: string } | null>(null)
   const finishing = useRef(false)
   const input = useRef<HTMLInputElement>(null)
@@ -205,13 +204,13 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     {!busy && <button onClick={reconnect}>Yeniden kontrol et</button>}
   </div>
 
-  return <section className="game-panel" data-motion={motion} aria-labelledby="game-title">
+  return <section className="game-panel" aria-labelledby="game-title">
     <span className="badge">{archiveRound ? (state?.is_demo ? 'SENTETİK ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
     <Title id="game-title">{state?.status === 'completed' ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${current?.position ?? 1} / 5`}</Title>
-    <p className="game-description">{archiveRound ? 'Bu deneme resmî puanını değiştirmez. Her soruyu sen başlatırsın.' : state?.is_demo ? 'Örnek kadrolarla yerel deneme. Kamu sıralamasına yazılmaz.'
-      : 'Her gün tek resmî tur. Her soruyu sen başlatırsın.'}</p>
+    {(archiveRound || state?.is_demo) && <p className="game-description">{archiveRound ? 'Bu deneme resmî puanını değiştirmez.'
+      : 'Örnek kadrolarla yerel deneme. Kamu sıralamasına yazılmaz.'}</p>}
     {state && <>
-      <p className="game-date">{new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long' }).format(new Date(state.opens_at))} · İstanbul günü</p>
+      <p className="game-date">{new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long' }).format(new Date(state.opens_at))}</p>
       <ol className="question-progress" aria-label="Beş sorunun durumu">
         {state.questions.map((q) => <li key={q.position} aria-current={q.position === current?.position ? 'step' : undefined}
           className={q.status === 'goal' ? 'scored' : q.status === 'expired' ? 'missed' : ''}>
@@ -220,16 +219,11 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       </ol>
       <p className="total-score">Toplam <strong>{state.total_points} / 500</strong></p>
     </>}
-    <label className="motion-control">Hareket
-      <select value={motion} onChange={(event) => setMotion(event.target.value === 'reduced' ? 'reduced' : 'system')}>
-        <option value="system">Sistem ayarı</option><option value="reduced">Azaltılmış</option>
-      </select>
-    </label>
     <div className="penalty-play">
     <PenaltyScene view={view} />
     <div className="question-controls">
     {current?.status === 'ready' && <>
-      <p>Hazır olduğunda başlat. 30 saniyen var; yanlış cevapta yeniden deneyebilirsin.</p>
+      <p>30 saniyen var; yanlış cevapta yeniden deneyebilirsin.</p>
       <button className="primary" disabled={busy} onClick={() => void start()}>{current.position}. soruyu başlat</button>
     </>}
     {current?.status === 'active' && <>
@@ -254,9 +248,8 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       <ul className="result-list">{state.questions.map((q) => <li key={q.position}>
         {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
       </li>)}</ul>
-      <p>Tur tamamlandı. Sayfayı yenilemek sonucu veya süreleri değiştirmez.</p>
       {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
-        : <p>Yeni oyun İstanbul saatiyle 00.00’da.</p>}
+        : <p>Yeni oyun 00.00’da.</p>}
     </>}
     </div>
     </div>
