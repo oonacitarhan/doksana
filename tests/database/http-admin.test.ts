@@ -39,7 +39,7 @@ it('misafir ve sıradan Google hesabı panelden içerik/cevap okuyamaz; rol API�
   const d=device()
   expect((await d.request('/api/yonetim/sorular')).status).toBe(401)
   await login(d)
-  for(const path of ['/api/yonetim/durum','/api/yonetim/sorular',`/api/yonetim/sorular/${version}`,'/api/yonetim/takvim','/api/yonetim/gunluk']){
+  for(const path of ['/api/yonetim/durum','/api/yonetim/dashboard','/api/yonetim/sorular',`/api/yonetim/sorular/${version}`,'/api/yonetim/takvim','/api/yonetim/gunluk']){
     const response=await d.request(path);expect(response.status).toBe(403);expect(await response.text()).not.toMatch(/Arda|answer|token|player_id|SELECT|ERROR/)
   }
   expect((await d.request('/api/yonetim/komut','POST',body('role_grant',{user_id:user,reason:'Kaçak rol'}))).status).toBe(400)
@@ -84,4 +84,24 @@ it('işletim raporunu yalnız güncel yönetici rolüyle verir ve rol iptalinden
   expect(JSON.stringify(report)).not.toMatch(/owner_hash|user_id|token|answer/)
   game.db.sql(`select doksana_admin.set_member('${user}',false,'Sentetik işletim rol iptali');`)
   expect((await d.request('/api/yonetim/isletim')).status).toBe(403)
+})
+
+it('dashboard kimlik bilgisi sızdırmaz; tarih ve yetkiyi sunucuda denetler',async()=>{
+  const d=device()
+  expect((await d.request('/api/yonetim/dashboard')).status).toBe(401)
+  await login(d);grant()
+  const response=await d.request('/api/yonetim/dashboard')
+  expect(response.status).toBe(200)
+  expect(response.headers.get('Cache-Control')).toBe('no-store')
+  const data=await response.json()
+  expect(data.totals).toMatchObject({registered_users:1,guest_players:0,games_started:0})
+  expect(data.questions).toEqual([]) // Yerel sentetik yayın istatistiklere katılmaz.
+  expect(data.scores).toEqual({total:0,average:null,minimum:null,maximum:null})
+  expect(JSON.stringify(data)).not.toMatch(/owner_hash|session_hash|user_id|player_id|token|normalized_key/)
+  expect((await d.request('/api/yonetim/dashboard?day=2026-01-01')).status).toBe(200)
+  for(const query of ['day=2026-02-30','day=2999-01-01','day=0000-01-01','day=2026-01-01&day=2026-01-02','player_id=other']) {
+    expect((await d.request(`/api/yonetim/dashboard?${query}`)).status).toBe(400)
+  }
+  game.db.sql(`select doksana_admin.set_member('${user}',false,'Dashboard yetki iptali');`)
+  expect((await d.request('/api/yonetim/dashboard')).status).toBe(403)
 })

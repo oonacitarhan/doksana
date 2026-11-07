@@ -6,6 +6,7 @@ import{accountIdentity}from'./session'
 import{GameError,input,rpc,type GameEnv}from'./http'
 import{uuidPattern,isRecord}from'../shared/game'
 import{validDay}from'../shared/day'
+import{parseDashboard}from'../shared/dashboard'
 import{parseAdminCommand,parseAdminVersion,parseVersionPage,parseCalendar,parseAudit}from'../shared/admin'
 async function account(c:Context<GameEnv>){const hash=await accountIdentity(c);if(!hash)throw new GameError(401,'Google ile giriş yapın.');return hash}
 async function call(c:Context<GameEnv>,method:string,parameters:Record<string,unknown>){
@@ -24,6 +25,11 @@ function cursor(c:Context<GameEnv>,key:'after'|'before',kind:'key'|'day'|'audit'
   return value
 }
 const admin=new Hono<GameEnv>()
+admin.get('/yonetim/dashboard',async c=>{
+  const query=new URL(c.req.url).searchParams,day=query.get('day')
+  if([...query.keys()].some(key=>key!=='day')||query.getAll('day').length>1||day!==null&&(!validDay(day)||day<'0001-01-01'))throw new GameError(400,'Gösterge paneli tarihi geçersiz.')
+  return c.json(parseDashboard(await call(c,'doksana_admin_dashboard',{p_day:day})))
+})
 admin.get('/yonetim/isletim',async c=>{
   const warning=Number(c.env.DB_SIZE_WARNING_BYTES??400000000)
   if(!Number.isSafeInteger(warning)||warning<100000000)throw new GameError(503,'Kota uyarısı ayarı geçersiz.')
