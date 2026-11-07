@@ -188,6 +188,7 @@ Soru havuzu hâlâ inceleme verisidir: 35 soru, 346 geçerli cevap kaydı, 37 ka
 
 ## 7 Kasım 2026: K49 — mobil giriş ve nadirlik
 
+- Aynı PR'daki kullanıcı düzeltmesi: hazır soru ekranındaki teşvik/hazırlık metinleri kaldırıldı; boş soru satırı da kaldırılarak alan sahneye bırakıldı. Başlat düğmesi ve süre açıklaması formda korunur. TypeScript, hedefli ESLint ve diff kontrolü geçti; test paketi çalıştırılmadı.
 - Oyuncu ekranından kapsam açıklaması kaldırıldı; yönetim/API alanı korunur. Tek input tur boyunca bağlı kalır; gönderimde/soru geçişinde kaldırılmaz veya salt okunur yapılmaz. Odağı ağdan önce kullanıcı hareketinde almak ve `visualViewport` tabanlı mobil odak görünümü soru/sahne/cevap/gönderimi aynı ekranda tutar. Küçült süreyi durdurmaz.
 - İlk girişte beş nadirlik kademesi ve 20–100 puan ilişkisi anlatılır. Golde büyük puan, nadirlik etiketi/göstergesi, kanonik ad, kısa kutlama ve konfeti vardır; sistemin azaltılmış hareket tercihi korunur. Sunucu puanı, süre ve eşleştirme değişmez; migration veya yeni bağımlılık yoktur.
 - K48 gereği test paketi çalıştırılmadı. TypeScript ve hedefli ESLint geçti. Sentetik Chromium görsel incelemesinde 390×430/375×320 alanlarda temel öğeler sığdı; iki gol sonrası aynı input ve odak korundu, kapsam/yatay taşma/konsol hatası görülmedi. Fiziksel telefon klavyesi henüz doğrulanmadı. Güncellenen sahne testi main sonrası çalışacak. [Ayrıntılar](PENALTI_DENEYIMI.md).

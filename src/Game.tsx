@@ -228,15 +228,11 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       </ol>
       <p className="total-score">Toplam <strong key={state.total_points}>{state.total_points} / 500</strong></p></div>
     </>}
-    <div className="penalty-play">
-    <div className="question-card" aria-live="polite" aria-atomic="true">
-    {current?.status === 'ready' && <>
-      <p className="question">{current.position === 1 ? 'İlk soruya hazır mısın?' : view.kind === 'goal' ? 'Sıradaki gol senin.' : 'Yeni soru, yeni şans.'}</p>
-      <p className="ready-note">{current.position === 1 ? 'Soruyu başlat, nadir bir cevap bul.' : 'Sonraki soruya hazır mısın?'} 30 saniyen başlatınca başlayacak.</p>
-    </>}
+    <div className={`penalty-play${current?.status === 'ready' ? ' is-ready' : ''}`}>
+    {current?.status !== 'ready' && <div className="question-card" aria-live="polite" aria-atomic="true">
     {current?.status === 'active' && <p className="question">{current.prompt}</p>}
     {state?.status === 'completed' && <p className="question">Beş vuruş tamamlandı. İşte maçın.</p>}
-    </div>
+    </div>}
     <PenaltyScene view={view} />
     {state?.status === 'in_progress' && <form className="answer-form" onSubmit={(event) => {
       event.preventDefault()

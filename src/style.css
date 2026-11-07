@@ -60,7 +60,6 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px so
 .match-summary { margin-bottom:18px; }
 .question-card { min-width:0; }
 .question-card .question { margin:0; }
-.question-card .ready-note { color:#b0c1ce; font-size:14px; margin:10px 0 0; }
 .game-feedback { display:flex; align-items:center; gap:8px; }
 .game-feedback .game-message { flex:1; }
 .game-panel[data-last-goal=true] .total-score strong { animation:score-arrival .6s ease-out both; }
