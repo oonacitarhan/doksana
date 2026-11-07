@@ -693,7 +693,12 @@ Alan adı, kullanılacak Cloudflare hesabının sahipliği, üretim yönetici he
 
 6 Kasım 2026 içerik tercihi: **K44 kabul edildi.** 50 soruluk yeni paket, her soruda en az 15 cevap hedefi ve takım cevaplı içerik ağırlığıyla hazırlanır. Editoryal nadirlik atanması yetkilendirildi; bu, ölçülmüş frekans veya otomatik yayın onayı değildir. Teslim: [50 soru](../research/SORU_HAVUZU_50.md), [JSON](../research/soru_havuzu_50.json).
 
+7 Kasım 2026 arayüz tercihi: Oyun içi hareket seçicisi, İstanbul günü/saati ibareleri, soruyu başlatma hatırlatması, günlük tek tur açıklaması ve tur sonundaki yenileme açıklaması kaldırılır. Sonuç haritası yalnız gol noktalarını gösterir; soru numaraları çizilmez. Tarihler ve sistemin azaltılmış hareket tercihi korunur.
+
+7 Kasım 2026 GitHub yetkisi: Environment kod gönderebilir ve PR açabilir. PR kabulü/birleştirmesi kullanıcı tarafından yapılır; ajan birleştirme yapmaz.
+
 7 Kasım 2026 dağıtım tercihi: Kullanıcı PR’ı birleştirdikten sonra `main` push çalışmasındaki bütün doğrulamalar başarılıysa arayüz ve Worker otomatik Cloudflare’e dağıtılır. PR kabulü/birleştirmesi kullanıcıdadır. Uygulama sırları mevcut Worker’da korunur; veritabanı migration’ları bu akışta otomatik uygulanmaz.
+
 
 ## 19 Kullanılan beceriler, araçlar ve kaynak haritası
 

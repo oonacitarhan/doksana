@@ -61,7 +61,7 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
     <figcaption className="shot-caption" role="status" aria-live="polite" aria-atomic="true">
       <span className="shot-number">{view.position}. PENALTI</span>
       <p className="shot-verdict">{view.title}</p>
-      <p className="shot-description">{view.description}</p>
+      {view.description && <p className="shot-description">{view.description}</p>}
     </figcaption>
   </figure>
 }
@@ -70,14 +70,12 @@ export function ShotMap({ questions }: { questions: QuestionState[] }) {
   const titleId = useId()
   return <figure className="shot-map">
     <svg viewBox="0 0 640 340" role="img" aria-labelledby={titleId}>
-      <title id={titleId}>Beş penaltının kale haritası. Numaralar soru sırasıdır; yalnız goller işaretlidir.</title>
+      <title id={titleId}>Beş penaltının kale haritası. Yalnız goller işaretlidir.</title>
       <GoalBackground />
-      {goalGroups(questions).map(({ target, positions }) => <g key={`${target.x}:${target.y}`}>
+      {goalGroups(questions).map(({ target }) => <g key={`${target.x}:${target.y}`}>
         <circle cx={target.x} cy={target.y} r="7" fill="#ffd166" stroke="#0b1420" strokeWidth="2" />
-        <rect x={target.x - (positions.length * 18 + 8)} y={target.y + 15} width={positions.length * 36 + 16} height="40" rx="6" fill="#0b1420" />
-        <text x={target.x} y={target.y + 44} textAnchor="middle" fill="#ffd166" fontSize="32" fontWeight="800">{positions.join(' · ')}</text>
       </g>)}
     </svg>
-    <figcaption>Beş penaltının haritası · Numaralar soru sırasıdır.</figcaption>
+    <figcaption>Beş penaltının haritası</figcaption>
   </figure>
 }

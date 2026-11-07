@@ -31,7 +31,7 @@ export default function Leaderboard(){
   function reload(event?:FormEvent){event?.preventDefault();setBusy(true);setSelected(date);setRevision(n=>n+1)}
   return<section className="leaderboard" aria-labelledby="leaderboard-title"><p className="eyebrow">GÜNLÜK FUTBOL HAFIZASI</p>
     <h1 id="leaderboard-title">Bugünün<br/><em>skor tabelası.</em></h1>
-    <form className="rank-date" onSubmit={reload}><label htmlFor="rank-day">İstanbul günü</label><input id="rank-day" type="date" required value={date} onChange={event=>setDate(event.target.value)} disabled={busy}/>
+    <form className="rank-date" onSubmit={reload}><label htmlFor="rank-day">Gün</label><input id="rank-day" type="date" required value={date} onChange={event=>setDate(event.target.value)} disabled={busy}/>
       <button disabled={busy} type="submit">Göster</button><button type="button" disabled={busy} onClick={()=>{setBusy(true);setSelected('');setRevision(n=>n+1)}}>Bugün</button></form>
     {busy&&<p role="status">Sıralama yükleniyor…</p>}{error&&<p role="alert">{error}</p>}
     {!busy&&board&&!error&&(!board.available?<p>{board.reason==='demo'?'Sentetik denemeler kamu sıralamasına eklenmez.':'Bu gün için yayımlanmış sıralama yok.'}</p>:!board.ready?<p>Gün sonu sonuçları kesinleştiriliyor. Yeniden yükleyebilirsin.</p>:<>
