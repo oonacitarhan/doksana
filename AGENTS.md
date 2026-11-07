@@ -32,6 +32,7 @@
 
 ## Küçük adımlar, doğrulama ve GitHub
 
+- 7 Kasım 2026 kullanıcı yetkisi: Bu environment kodu `oonacitarhan/doksana` deposuna gönderebilir ve PR açabilir. PR kabulü/birleştirmesi yalnız kullanıcıya aittir; ajan PR birleştiremez.
 - Kullanıcının isteğiyle her tamamlanan mantıksal adım: değişiklik → uygun doğrulama → odaklı commit → GitHub push. Push sonucunu kontrol et; başarısızsa gönderilmiş gibi raporlama.
 - Uygulama kodu için kısa ömürlü dal açılıyorsa `codex/` önekini kullan. İlgisiz düzenlemeleri aynı adıma ekleme; kullanıcının değişikliklerini silme.
 - Test/build komutlarını mevcut proje yapılandırmasından öğren; henüz uygulama iskeleti yokken varmış gibi `npm test` veya başarılı build raporlama.
