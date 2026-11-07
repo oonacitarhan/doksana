@@ -45,6 +45,26 @@ export function goalGroups(questions: QuestionState[]) {
   return [...groups.values()]
 }
 
+/** Yalnız harita çizimi: her gol ayrı kalır; gerçek hedef koordinatı değiştirilmez. */
+export function shotMapMarkers(questions: QuestionState[]) {
+  const shots = goalGroups(questions).flatMap(({ target, positions }) => [...positions].sort((a, b) => a - b).map((position, repeat) => ({ target, position, repeat })))
+    .sort((a, b) => a.repeat - b.repeat || a.position - b.position)
+  const placed: { target: GoalTarget; position: number; x: number; y: number }[] = []
+  const offsets = [[0, 0]]
+  for (const radius of [24, 48, 72]) offsets.push(
+    [radius, 0], [-radius, 0], [0, radius], [0, -radius],
+    [radius, radius], [-radius, radius], [radius, -radius], [-radius, -radius])
+  for (const shot of shots) {
+    const point = offsets.map(([dx, dy]) => ({
+      x: Math.max(100, Math.min(540, shot.target.x + dx)),
+      y: Math.max(64, Math.min(224, shot.target.y + dy)),
+    })).find(candidate => placed.every(marker => Math.hypot(candidate.x - marker.x, candidate.y - marker.y) >= 24))
+    if (!point) throw new Error('Penaltı haritasında boş nokta bulunamadı.')
+    placed.push({ target: shot.target, position: shot.position, ...point })
+  }
+  return placed.sort((a, b) => a.position - b.position)
+}
+
 export function penaltyView(state: GameState | null, options: {
   feedback?: AttemptFeedback | null; submitting?: boolean; uncertain?: boolean
 } = {}): PenaltyView {

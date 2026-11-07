@@ -234,7 +234,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     {state?.status === 'completed' && <p className="question">Beş vuruş tamamlandı. İşte maçın.</p>}
     </div>}
     <PenaltyScene view={view} />
-    {state?.status === 'in_progress' && <form className="answer-form" onSubmit={(event) => {
+    {state?.status === 'in_progress' && <form className="answer-form" autoComplete="off" onSubmit={(event) => {
       event.preventDefault()
       if (current?.status === 'ready') void start()
       else void submit()
@@ -242,7 +242,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
         <div className="game-score"><span role={current?.status === 'active' ? 'timer' : undefined} aria-label={current?.status === 'active' ? 'Kalan süre' : 'Soru süresi'}>{current?.status === 'active' ? remaining : 30} sn</span>
           <span>{uncertain ? 'Yanıt bekleniyor' : busy ? 'Kontrol ediliyor…' : current?.status === 'active' ? 'Nadir cevabı bul.' : 'Süre başlatınca başlar.'}</span></div>
         <label className="sr-only" htmlFor="answer">Cevabın</label>
-        <input ref={input} id="answer" type="text" inputMode="text" enterKeyHint="send" autoComplete="off"
+        <input ref={input} id="answer" name="game-answer" type="search" inputMode="text" enterKeyHint="send" autoComplete="off" aria-autocomplete="none"
           autoCapitalize="words" autoCorrect="off" spellCheck={false} maxLength={120} value={answer}
           placeholder={current?.status === 'active' ? 'Cevabını yaz…' : 'Soruyu başlat, sonra yaz…'}
           aria-invalid={view.kind === 'wrong'} aria-describedby="game-feedback play-input-hint"

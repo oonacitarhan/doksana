@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import PenaltyScene from './PenaltyScene'
+import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { goalTarget } from './penalty'
 import type { PenaltyView } from './penalty'
+import type { QuestionState } from '../shared/game'
 
 describe('Penaltı sahnesinin görünür sonucu', () => {
   it('sunucudaki golü metin, puan ve sabit hedefle birlikte gösterir', () => {
@@ -26,5 +27,15 @@ describe('Penaltı sahnesinin görünür sonucu', () => {
     expect(markup).not.toContain('goal-target')
     expect(markup).not.toContain('Gol!')
     expect(markup).not.toContain('goal-celebration')
+  })
+
+  it('aynı hedefte beş golü beş ayrı işaretle çizer; süre dolan soruya gol eklemez', () => {
+    const questions: QuestionState[] = [1, 2, 3, 4, 5].map(position => ({ position, status: 'goal',
+      prompt: null, scope_note: null, started_at: null, deadline: null, points: 100, revision: 1,
+      answer: 'Sentetik', tier: 5, side: 'left' }))
+    expect(renderToStaticMarkup(<ShotMap questions={questions} />).match(/class="shot-map-marker"/g)).toHaveLength(5)
+    const mixed = questions.map(q => q.position < 3 ? { ...q, status: 'expired' as const, tier: null, side: null, points: 0 } : q)
+    expect(renderToStaticMarkup(<ShotMap questions={mixed} />).match(/class="shot-map-marker"/g)).toHaveLength(3)
+    expect(renderToStaticMarkup(<ShotMap questions={[]} />)).not.toContain('class="shot-map-marker"')
   })
 })

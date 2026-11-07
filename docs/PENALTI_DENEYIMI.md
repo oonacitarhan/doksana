@@ -1,5 +1,15 @@
 # Penaltı deneyimi — 6. aşama
 
+## 7 Kasım 2026 düzeltmesi — K52
+
+Tabela artık her harfi eşit 5×7 hücreden ve tek hücrelik harf aralığından birleştirir; eski dar D (4 sütun) düzeltildi. Kaleci çizimleri `keeperPixels.ts` içinde aynı 48×36 hücre ve zemin referansını kullanır. Baş/gövde/uzuvlar birlikte yönlenir; bekleme, çömelme, itiş, iki elle uzanma ve yana iniş kareleri 720 ms içinde gösterilir. Gölge yerde kalır. Sol atlayış aynı karelerin aynasıdır. Azaltılmış harekette yalnız iniş karesi ve topun son konumu görünür. Top hareketi ve izi aynı 12 noktayı kullanır; eski hareketin üst direğin üzerine taşıp izden ayrılması giderildi.
+
+Harita `goalGroups` verisini tek işarete indirgemez: `shotMapMarkers` her gol için ayrı işaret oluşturur. Önce farklı hedefler yerleştirilir; tekrarlar yakında, en az 24 SVG birimi aralıkla ve kale içinde çizilir. Sonuç beş golse aynı hedefte bile beş nokta vardır; sıfır puanlı/süresi dolan soruya sahte gol eklenmez. Sunucu hedefi korunur; yalnız çizim konumu kaydırılır. Görünür soru numarası eklenmedi; işaret başlığında soru/bölge/yön bulunur. Nokta yerleşimi soru dizisinin sırasından bağımsızdır.
+
+Kullanıcının iPhone Chrome ekranındaki gri bölüm yerel otomatik doldurma/klavye araç çubuğudur; tarayıcı ilk yanıtta yanlışlıkla Safari diye adlandırılmıştı. Önerileri azaltmak için cevap alanı `type="search"`, `name="game-answer"`, `inputMode="text"`, `enterKeyHint="send"`, `autocomplete="off"`, `aria-autocomplete="none"` kullanır; formda da autocomplete kapalıdır. Alan hâlâ aynı DOM düğümüdür. Yerel çubuğu CSS ile gizleme veya klavyeyi bozabilecek readonly/fokus hileleri yoktur. Gerçek iPhone Chrome'da çubuğa etkisi henüz doğrulanmadı; kaldırıldığı iddia edilmez.
+
+K48 gereği test paketi çalıştırılmadı. TypeScript/ESLint statik incelemesi ve sentetik Chromium görsel incelemesi yapılır. Harita regresyonları aynı hedefte beş gol, yakın merkezler, iki taraf/tüm kademeler, sıra bağımsızlığı ve gol olmayan soruların dışlanması için güncellendi; main sonrası çalışırlar.
+
 ## 7 Kasım 2026 güncellemesi — K51, pixel art
 
 Kullanıcının kabul ettiği retro futbol yönü uygulandı. Koyu gece stadyumu, sarı vurgu ve beş nadirlik rengi korunur. `PixelPitch.tsx` sahneyi 160×85 hücrelik ızgarada çizer: basamaklı saha çizgileri, tribün, projektörler, kare file ve piksel DOKSANA tabelası. Sonuç haritası aynı arka planı kullanır; hedefler sunucudan gelen eski 640×340 koordinat sisteminde kalır.

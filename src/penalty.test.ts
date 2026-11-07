@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState, QuestionState } from '../shared/game'
-import { goalTarget, goalGroups, penaltyView } from './penalty'
+import { goalTarget, goalGroups, penaltyView, shotMapMarkers } from './penalty'
 
 const ready = (position: number): QuestionState => ({ position, status: 'ready', prompt: null, scope_note: null,
   started_at: null, deadline: null, points: 0, revision: 0, answer: null, tier: null, side: null })
@@ -70,5 +70,23 @@ describe('Sunucu sonucundan penaltı görünümü', () => {
     expect(groups).toHaveLength(1)
     expect(groups[0].positions).toEqual([1, 2])
     expect(groups[0].target).toEqual(goalTarget(5, 'left'))
+  })
+
+  it('beş gol aynı köşeye gitse de ayrı görünür; yakın merkezler ve sınırlar çakışmaz', () => {
+    for (const side of ['left', 'right'] as const) for (const tier of [1, 2, 3, 4, 5]) {
+      const questions = [1, 2, 3, 4, 5].map(position => ({ ...active, position, status: 'goal' as const, tier, side, points: tier * 20 }))
+      // Sol/sağ 20 puan hedefleri birbirine en yakın iki farklı bölgedir.
+      for (const mixed of [false, true]) {
+        const input = questions.map(q => mixed && q.position > 2 ? { ...q, side: side === 'left' ? 'right' as const : 'left' as const } : q)
+        const markers = shotMapMarkers(input)
+        expect(markers).toHaveLength(5)
+        expect(shotMapMarkers([...input].reverse())).toEqual(markers)
+        for (const [index, marker] of markers.entries()) {
+          expect(marker.target).toEqual(goalTarget(tier, input[index].side))
+          expect(marker.x >= 100 && marker.x <= 540 && marker.y >= 64 && marker.y <= 224).toBe(true)
+          expect(markers.slice(index + 1).every(other => Math.hypot(marker.x - other.x, marker.y - other.y) >= 24)).toBe(true)
+        }
+      }
+    }
   })
 })

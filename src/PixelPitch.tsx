@@ -1,7 +1,8 @@
 import { useId } from 'react'
+import { keeperFrames } from './keeperPixels'
 
 // Özgün piksel çizimleri. Aynı renkli komşu hücreler tek SVG yolunda birleşir.
-function spritePaths(rows: string[]) {
+function spritePaths(rows: readonly string[]) {
   const paths: Record<string, string> = {}
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length;) {
@@ -18,108 +19,29 @@ const palette: Record<string, string> = {
   o: '#091522', h: '#2c2434', s: '#d9906b', l: '#ffd0a0', r: '#d72638',
   R: '#ff5c68', d: '#8e2441', w: '#f4edda', g: '#a0b5bf', b: '#253b51', y: '#ffd166',
 }
-const ready = spritePaths([
-  '..........oooo..........',
-  '.........ohhhho.........',
-  '.........ohhhho.........',
-  '.........osllso.........',
-  '.........oslllo.........',
-  '..........osso..........',
-  '.........odrrdo.........',
-  '.......oorrRRrroo.......',
-  '......orrrrRRrrrro......',
-  '.....owwrrowworrwwo.....',
-  '....owworoowwoorowwo....',
-  '...oyworoorrRroorowyo...',
-  '...oyyo..orrRro..oyyo...',
-  '....oo...odrrdo...oo....',
-  '.........oddddo.........',
-  '.........owwwwo.........',
-  '........owwggwwo........',
-  '........owwoowwo........',
-  '.......owwo..owwo.......',
-  '.......owwo..owwo.......',
-  '.......oggo..oggo.......',
-  '......obbo....obbo......',
-  '......obbo....obbo......',
-  '.....owwbo....obwwo.....',
-  '.....ooooo....ooooo.....',
-])
-const set = spritePaths([
-  '........................',
-  '........................',
-  '..........oooo..........',
-  '.........ohhhho.........',
-  '.........ohhhho.........',
-  '.........osllso.........',
-  '.........oslllo.........',
-  '..........osso..........',
-  '........oodrrdoo........',
-  '......oorrrRRrrroo......',
-  '....oowwrrrRRrrrwwoo....',
-  '..ooywwwroowworwwwyoo...',
-  '..oyyooorrrRRrrroooyyo..',
-  '...oo...odrrrdo....oo...',
-  '........odddddo.........',
-  '.......owwwwwwwo........',
-  '......owwgooogwwo.......',
-  '.....owwgo...ogwwo......',
-  '.....owwo.....owwo......',
-  '......oggo...oggo.......',
-  '......obbo...obbo.......',
-  '.....obbbo...obbbo......',
-  '....owwwbo...obwwwo.....',
-  '....oooooo...oooooo.....',
-])
-// Tüm atlayış aynı sprite'ın yatay aynasıdır; hedefe göre rastgele çizim yoktur.
-const dive = spritePaths([
-  '....................................',
-  '..............................oyyo..',
-  '............................oowwyo..',
-  '...........................owwwoo...',
-  '..................oooo....owwwo.....',
-  '.................ohhhho..owwwo......',
-  '.................ohhhho.orrrro......',
-  '..............oo.osllloorrRro.......',
-  '...........oowwro.ossoorrRRro.......',
-  '.........oowwrrrroorrrrRRRro........',
-  '....ooooowwwgrrrrRRRRrrrrdo.........',
-  '..oowwggwwwggoooddddddddoo..........',
-  '.obbbgooooooo...oorrrroo............',
-  '.obboo............owwwo.............',
-  '..oo...............owwwoo...........',
-  '....................owwyyoo.........',
-  '.....................ooyyyo.........',
-  '.......................ooo..........',
-])
+const poses = Object.entries(keeperFrames).map(([name, rows]) => ({ name, paths: spritePaths(rows) }))
 const ball = spritePaths([
   '..oooo..', '.owwwwo.', 'owwggwwo', 'owgoogwo',
   'owgoogwo', 'owwggwwo', '.owwwwo.', '..oooo..',
 ])
-const word = spritePaths([
-  'www...www..w...w..www...www..w...w..www.',
-  'w..w.w...w.w..w..w.....w...w.ww..w.w...w',
-  'w..w.w...w.w.w...w.....w...w.w.w.w.w...w',
-  'w..w.w...w.ww.....www..wwwww.w..ww.wwwww',
-  'w..w.w...w.w.w.......w.w...w.w...w.w...w',
-  'w..w.w...w.w..w......w.w...w.w...w.w...w',
-  'www...www..w...w..www..w...w.w...w.w...w',
-])
+// Her harf aynı 5×7 hücre kutusundadır; harf arası tek hücre boşluk vardır.
+const letters: Record<string, string[]> = {
+  D: ['wwww.', 'w...w', 'w...w', 'w...w', 'w...w', 'w...w', 'wwww.'],
+  O: ['.www.', 'w...w', 'w...w', 'w...w', 'w...w', 'w...w', '.www.'],
+  K: ['w...w', 'w..w.', 'w.w..', 'ww...', 'w.w..', 'w..w.', 'w...w'],
+  S: ['.wwww', 'w....', 'w....', '.www.', '....w', '....w', 'wwww.'],
+  A: ['.www.', 'w...w', 'w...w', 'wwwww', 'w...w', 'w...w', 'w...w'],
+  N: ['w...w', 'ww..w', 'w.w.w', 'w..ww', 'w...w', 'w...w', 'w...w'],
+}
+const word = spritePaths(Array.from({ length: 7 }, (_, row) => [...'DOKSANA'].map(letter => letters[letter][row]).join('.')))
 function Pixels({ paths }: { paths: [string, string][] }) {
   return paths.map(([color, d]) => <path key={color} d={d} fill={palette[color]} />)
 }
 
 export function PixelKeeper({ side }: { side: 'left' | 'right' }) {
-  return <>
-    <path d="M284 232h72v4h-72zM296 236h48v4h-48z" fill="#0b2630" />
-    <g transform="translate(272 136) scale(4)">
-      <g className="keeper-frame keeper-ready"><Pixels paths={ready} /></g>
-      <g className="keeper-frame keeper-set"><Pixels paths={set} /></g>
-    </g>
-    <g className="keeper-frame keeper-dive" transform={side === 'right' ? 'translate(248 160) scale(4)' : 'translate(392 160) scale(-4 4)'}>
-      <Pixels paths={dive} />
-    </g>
-  </>
+  return <g transform={side === 'right' ? 'translate(224 100) scale(4)' : 'translate(416 100) scale(-4 4)'}>
+    {poses.map(pose => <g key={pose.name} className={`keeper-frame keeper-${pose.name}`}><Pixels paths={pose.paths} /></g>)}
+  </g>
 }
 
 export function PixelBall() {
@@ -158,7 +80,7 @@ export default function PixelPitch() {
     <path d="M10 7h1v17h-1zM149 7h1v17h-1z" fill="#526577" />
     <path d="M6 4h10v5H6zM144 4h10v5h-10z" fill="#253b51" />
     <path d="M7 5h2v2H7zM10 5h2v2h-2zM13 5h2v2h-2zM145 5h2v2h-2zM148 5h2v2h-2zM151 5h2v2h-2z" fill="#f4edda" />
-    <g transform="translate(60 3)" opacity=".65"><Pixels paths={word} /></g>
+    <g transform="translate(59.5 3)" opacity=".65"><Pixels paths={word} /></g>
     <path d="M23 14h114v44H23z" fill="#102630" />
     <path d="M27 18h106v39H27z" fill="#173842" />
     <path d="M23 14h114v44H23z" fill={`url(#${id}-net)`} />
