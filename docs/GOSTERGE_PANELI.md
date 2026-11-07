@@ -35,6 +35,12 @@ Toplamlar mevcut tur/soru kayıtlarını toplulaştırır; ayrı analitik bağı
 
 Yeni frontend kullanılmadan önce migration uygulanmalıdır. Değişiklik eski frontend ile uyumludur. [Bulut geliştirme rehberindeki](BULUT_GELISTIRME.md) temiz kaynak, şifreli yedek/ayrı PG17 restore provası ve checksum korumalı migration akışı kullanılır. Kod PR'ını yalnız kullanıcı birleştirir; main doğrulaması sonrasında mevcut otomatik dağıtım çalışır. Dashboard'un yokluğunda diğer yönetim sekmeleri çalışmayı sürdürür.
 
+## Canlı veritabanı hazırlığı — 7 Kasım 2026
+
+Kullanıcının açık onayıyla `228ba40` kaynağından migration 22 uygulandı. Öncesinde `.local/https-backup-2026-11-07T09-11-49.121Z.json` şifreli uygulama yedeği alındı; diskten çözülerek ayrı PostgreSQL 17 üzerinde şema, veri, sequence ve anonim erişim kontrolüyle geri yüklendi. Yedek Git dışında ve 0600 iznindedir. Migration transaction'ı ve bütün checksum kayıtları doğrulandı; DB/depo 22/22 durumunda.
+
+Canlı sorgunun beş sorulu bugünkü yanıtı aynı uygulama sözleşmesinden geçti. Rapor fonksiyonu ve indeks mevcut; anonim ve normal Auth rollerinde doğrudan çağrı kapalı, yalnız service role çağrısı ve içeride güncel yönetici kontrolü açık. Oyun, hesap ve puan kayıtları değiştirilmedi. Bu işlem frontend dağıtımı değildir; PR #23 kullanıcı tarafından birleştirilmelidir.
+
 ## Doğrulama
 
 71 hızlı test, lint/tür/üretim derlemesi ve 139 gerçek PostgreSQL/HTTP/migration/yük testi geçti. Yeni testler yönetici olmayanın ve rolü iptal edilenin reddini, İstanbul kayıt sınırlarını, aynı turu hesaba taşımada çift sayım olmamasını, sıfır puan/boş gün ayrımını, başlamayan/yarım/bitmiş turları ve sentetik yayınların dışlanmasını kapsar. Migration zinciri PostgreSQL 17 testlerinde de uygulanır.
