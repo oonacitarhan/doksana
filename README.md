@@ -78,6 +78,7 @@ Telefondan devam edilebilen ortam, HTTPS DB komutları ve canlı sağlık erişi
 ## İnceleme belgeleri
 
 - [Ayrıntılı tam yığın uygulama planı](docs/UYGULAMA_PLANI.md): kabul edilen ürün kararları, kabul edilen mimari, veri modeli, API, Türkçe cevap eşleme, güvenlik, maliyet, ölçekleme ve aşamalı geliştirme.
+- [Yeni 50 soru ve cevap anahtarları](research/SORU_HAVUZU_50_YENI.md): K54; farklı kupalar, kulüpler, millî takım ve yurt dışı kariyerleri. [JSON paketi](research/soru_havuzu_50_yeni.json) ve ayrı D54 taslaklarını hazırlayan 25. migration; otomatik günlük yayın yok.
 - [35 kaynaklı soru ve geçerli cevapların tamamı](research/SORU_HAVUZU_35.md): soru metinleri, kapsam sınırları, kanıtlar ve editör notları.
 - [Soru havuzunun JSON karşılığı](research/soru_havuzu_35.json): inceleme verisi; henüz puanlanmış veya yayıma hazır içerik değil.
 - [Kabul edilen mimari kararı](docs/decisions/0001-tam-yigin-onerisi.md): React/Vite, Cloudflare Workers ve Supabase seçeneğinin gerekçesi.

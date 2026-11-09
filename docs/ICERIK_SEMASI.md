@@ -1,6 +1,8 @@
 # İçerik şeması ve yerel doğrulama
 
-Güncel havuz K50 ile [50 soru / 1608 cevap](../research/SORU_HAVUZU_50.md) ve 2025–26 sonu sınırıdır. Aşağıdaki 35/346 ve 50/1541 sayıları önceki aktarım kayıtlarıdır. [24. migration ve içerik değişiklikleri](SORU_GUNCELLEMESI_2025_26.md) önceki sürümleri koruyarak yeni taslaklar hazırlar; otomatik yayın yapmaz.
+Yeni editoryal paket K54 ile [50 soru / 1420 cevap](../research/SORU_HAVUZU_50_YENI.md) içerir. [25. migration](../supabase/migrations/202611090025_varied_question_pool.sql), K50 havuzu bulunan kurulumlara ayrı D54 taslakları ekler; eski soru/yayın ve günlük takvim değişmez. Canlı aktarım bu belge değişikliğiyle yapılmış sayılmaz.
+
+Önceki K50 havuzu [50 soru / 1608 cevap](../research/SORU_HAVUZU_50.md) olarak korunur. Aşağıdaki 35/346 ve 50/1541 sayıları daha eski aktarım kayıtlarıdır. [24. migration ve içerik değişiklikleri](SORU_GUNCELLEMESI_2025_26.md) önceki sürümleri koruyarak yeni taslaklar hazırlar; otomatik yayın yapmaz.
 
 3. adım, içerik kayıtlarını ve yayın koşullarını hazırlar. Oyuncu, tur, gönderim, Google oturumu ve günlük beşli sonraki adımlardadır.
 
