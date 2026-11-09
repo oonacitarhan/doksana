@@ -1,5 +1,5 @@
 import{it,expect}from'vitest'
-import{parseDraft,parseAdminCommand}from'../shared/admin'
+import{parseDraft,parseAdminCommand,parseCalendar}from'../shared/admin'
 const draft={prompt:'Sentetik soru',scope_note:'Sentetik kapsam',editor_note:'',checks:{scope:false,answers:false,aliases:false,evidence:false},answers:[],sources:[]}
 it('içerik komutu kimlik/puan enjekte ettirmez; metin ve koleksiyon sınırlarını korur',()=>{
   expect(parseDraft(draft)).toEqual(draft)
@@ -25,4 +25,17 @@ it('kısa adlarda otomatik/null ve boş elle liste ayrılır; sayı ve metin sı
   expect(()=>parse(Array(21).fill('Fatih'))).toThrow()
   expect(()=>parse(['x'.repeat(121)])).toThrow()
   expect(()=>parse([10])).toThrow()
+})
+it('beşli değişiminde yalnız hedef, revizyon ve beş farklı soru kabul eder',()=>{
+  const requestId=crypto.randomUUID(),payload={id:crypto.randomUUID(),expected:2,version_ids:Array.from({length:5},()=>crypto.randomUUID()),reason:'Yeni beşli seçimi'}
+  const parse=(body:unknown)=>parseAdminCommand({requestId,action:'replace',payload:body})
+  expect(parse(payload).payload).toEqual(payload)
+  for(const invalid of [{...payload,expected:0},{...payload,id:null},{...payload,version_ids:payload.version_ids.slice(1)},{...payload,version_ids:Array(5).fill(payload.version_ids[0])},{...payload,day:'2026-11-09'},{...payload,is_demo:false}])expect(()=>parse(invalid)).toThrow()
+})
+it('eski takvim yanıtında değiştirmeyi kapalı tutar; yeni uygunluk alanlarını doğrular',()=>{
+  const item={id:crypto.randomUUID(),play_date:'2026-11-09',revision:1,scoring_version:'v1',is_demo:false,phase:'live',questions:[]}
+  const parse=(value:unknown)=>parseCalendar({items:[value],next:null}).items[0]
+  expect(parse(item)).toMatchObject({can_replace:false,replacement_blocked_reason:null})
+  expect(parse({...item,can_replace:true,replacement_blocked_reason:null}).can_replace).toBe(true)
+  expect(()=>parse({...item,can_replace:'true'})).toThrow()
 })

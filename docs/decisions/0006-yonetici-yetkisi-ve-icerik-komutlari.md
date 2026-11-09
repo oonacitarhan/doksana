@@ -18,6 +18,10 @@ Komutlar actor + request UUID makbuzuyla tek etkilidir. Gerekçe, eski/yeni değ
 
 Takvim taslağı beş farklı soruyu bağlar; planlama doğrulanmış sürümleri ve günü kilitler. Planlandı/yayında/arşiv görünümü İstanbul açılış/kapanışından türetilir. Geçmiş güne yeni yayın, aynı güne ikinci kayıt veya prototype içeriği gerçek yayına katma reddedilir. Liste, takvim ve audit 20 kayıtla sayfalanır; yönetim gövdesi 128 KiB ile sınırlıdır.
 
+9 Kasım 2026, K55 eklemesi: Kullanıcının bugünün beşlisini değiştirememe bildirimi üzerine, hiçbir ilk soru başlamamış gün için seçim değiştirme yolu eklenir. Soru sürümleri değişmez; günlük seçim ve açılmış hazır turlar yeni sürümlere aynı transaction'da geçer. Tarih, yayın türü, puanlama sürümü ve tur kimlikleri sabittir. Başlamış/bitmiş oyun veya geçmiş gün varsa komut reddedilir. Kısa ömürlü özel izin tablosu yalnız komutun backend/transaction eşleşmesine izin verir; servis rolü bu tabloya veya özel yardımcıya erişemez. Normal yayın trigger'ları ve sonradan düzenleme yasağı diğer bütün yollarda sürer.
+
+İlk başlangıç yalnız yayın kimliğini içeren kalıcı işaret bırakır; oyuncu hesabının/turunun silinmesi günün kilidini açmaz. Marker yazımı yayın satırını kilitlemez; değiştirme işleminin yayın→tur kilit sırasıyla döngü oluşturulmaz. Migration, mevcut başlangıçların işaretlenmesi ve trigger kurulumu arasında soru tablosunun yazma kilidini tutar.
+
 ## Sonuçlar ve bedeller
 
 - Tek yönetici rolü mevcut panel kapsamını karşılar; editör/yayıncı gibi ayrı roller eklenmedi. Rol verme uygulamadan yapılamaz; DB sahibi işlemi ve audit kaydı gerekir.
