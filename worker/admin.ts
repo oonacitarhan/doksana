@@ -13,7 +13,7 @@ async function call(c:Context<GameEnv>,method:string,parameters:Record<string,un
   try{return await rpc(c,method,{p_hash:await account(c),...parameters})}
   catch(error){
     if(error instanceof GameError&&error.status===403)throw new GameError(403,'Yönetici yetkisi yok veya kayıt bulunamadı.')
-    if(error instanceof GameError&&error.status===409)throw new GameError(409,'Kayıt değişmiş, kilitli veya yayın koşulları eksik. Son durumu yeniden yükleyin.')
+    if(error instanceof GameError&&error.status===409)throw new GameError(409,parameters.p_action==='replace'?'Beşli değişmiş, bir oyun başlamış veya yayın koşulları eksik. Yönetimi yeniden yükleyin.':'Kayıt değişmiş, kilitli veya yayın koşulları eksik. Son durumu yeniden yükleyin.')
     if(error instanceof GameError&&error.status===400)throw new GameError(400,'İçerik alanları, tarih veya sentetik yayın seçimi geçersiz.')
     throw error
   }

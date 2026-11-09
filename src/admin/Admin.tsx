@@ -37,7 +37,7 @@ export default function Admin(){
     try{
       const {value}=await request('/api/yonetim/komut',command),result=value as{id:string;editor_revision:number}
       setPending(null);setRevision(n=>n+1);setMessage('İşlem kaydedildi.')
-      if(command.action==='schedule'||command.action==='plan')setTab('calendar')
+      if(command.action==='schedule'||command.action==='plan'||command.action==='replace')setTab('calendar')
       else{await open(result.id);setTab('questions');if(command.action==='create')setNewQuestion({key:'',topic:'',pool_group:'primary',prompt:'',scope_note:''})}
     }catch(e){
       report(e)
