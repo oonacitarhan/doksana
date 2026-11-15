@@ -1,0 +1,559 @@
+[
+  {
+    "id": "D57-01",
+    "url": "https://en.wikipedia.org/wiki/Nihat_Kahveci",
+    "html_sha256": "830d0ff75894950e1d777201a03ce6f252606f1c82640eb71e96566c916c4890",
+    "incelenen_kayit": "Yalnız İspanya en üst ligindeki A takım lig maçları.",
+    "cevaplar": [
+      "Real Sociedad",
+      "Villarreal"
+    ]
+  },
+  {
+    "id": "D57-02",
+    "url": "https://en.wikipedia.org/wiki/Tugay_Kerimo%C4%9Flu",
+    "html_sha256": "a5c68fe773ae75fae5e03d77740e0d24f257df9bc76f222dfe8315c549032d3b",
+    "incelenen_kayit": "İngiltere ve İskoçya A takım lig maçları.",
+    "cevaplar": [
+      "Blackburn Rovers",
+      "Rangers"
+    ]
+  },
+  {
+    "id": "D57-03",
+    "url": "https://en.wikipedia.org/wiki/Tuncay_%C5%9Eanl%C4%B1",
+    "html_sha256": "5977bc8cb8378ce3f1f0641da0b632cf4e3ed9517ae5c8010e349f0fb102c67b",
+    "incelenen_kayit": "Kiralık dönemler dahil, A takım lig maçları.",
+    "cevaplar": [
+      "Middlesbrough",
+      "Stoke City",
+      "Bolton Wanderers"
+    ]
+  },
+  {
+    "id": "D57-04",
+    "url": "https://en.wikipedia.org/wiki/Hakan_%C5%9E%C3%BCk%C3%BCr",
+    "html_sha256": "b80d4bbb081b15484aeaa30fa3a62564e13b37198d921bcfc59590a22610e31e",
+    "incelenen_kayit": "İtalya en üst ligindeki A takım maçları.",
+    "cevaplar": [
+      "Inter",
+      "Torino",
+      "Parma"
+    ]
+  },
+  {
+    "id": "D57-05",
+    "url": "https://en.wikipedia.org/wiki/Arda_Turan",
+    "html_sha256": "d983c491fc6a588cce463a99f50b7b83c93456ba01601c7275686d4fa049c23d",
+    "incelenen_kayit": "Yalnız futbolcu olarak A takım lig maçları.",
+    "cevaplar": [
+      "Barcelona",
+      "Atlético Madrid"
+    ]
+  },
+  {
+    "id": "D57-06",
+    "url": "https://en.wikipedia.org/wiki/Emre_Bel%C3%B6zo%C4%9Flu",
+    "html_sha256": "a74c9913124440a6390795983f89277855d837b4de440f0c16dc2ca2ba9604e9",
+    "incelenen_kayit": "Futbolcu olarak A takım lig maçları; teknik direktörlük dahil değil.",
+    "cevaplar": [
+      "Inter",
+      "Newcastle United",
+      "Atlético Madrid"
+    ]
+  },
+  {
+    "id": "D57-07",
+    "url": "https://en.wikipedia.org/wiki/Y%C4%B1ld%C4%B1ray_Ba%C5%9Ft%C3%BCrk",
+    "html_sha256": "20b6d05d6696410edcfff79b323b60b7f45246d8ec7aa882f2e15a3727480090",
+    "incelenen_kayit": "Yalnız Almanya en üst ligi; Wattenscheid’in alt lig maçları dahil değil.",
+    "cevaplar": [
+      "Bayer Leverkusen",
+      "Hertha Berlin",
+      "Stuttgart",
+      "Bochum"
+    ]
+  },
+  {
+    "id": "D57-08",
+    "url": "https://en.wikipedia.org/wiki/Nuri_%C5%9Eahin",
+    "html_sha256": "bec03066a87074f8792137ffba10e927b67b0492efffc2f89ca3b795624670e1",
+    "incelenen_kayit": "Rezerv takım hariç; kiralık dönemler dahil.",
+    "cevaplar": [
+      "Borussia Dortmund",
+      "Real Madrid",
+      "Liverpool",
+      "Werder Bremen",
+      "Feyenoord"
+    ]
+  },
+  {
+    "id": "D57-09",
+    "url": "https://en.wikipedia.org/wiki/Hamit_Alt%C4%B1ntop",
+    "html_sha256": "38be716e58d4696590f2a9d86d875ffd602a4957a2b0c58c68111f861dc88efc",
+    "incelenen_kayit": "Yalnız Almanya en üst ligi; Wattenscheid dahil değil.",
+    "cevaplar": [
+      "Bayern Münih",
+      "Schalke 04",
+      "Darmstadt 98"
+    ]
+  },
+  {
+    "id": "D57-10",
+    "url": "https://en.wikipedia.org/wiki/Hakan_%C3%87alhano%C4%9Flu",
+    "html_sha256": "c430c19c6047142be1d91cd31f4e4af34f5a70cb2e4d94eb86923b849e22eb6d",
+    "incelenen_kayit": "2025-26 sezonu sonuna kadar A takım lig maçları.",
+    "cevaplar": [
+      "Inter",
+      "Milan"
+    ]
+  },
+  {
+    "id": "D57-11",
+    "url": "https://en.wikipedia.org/wiki/Sergen_Yal%C3%A7%C4%B1n",
+    "html_sha256": "47c06beb62b464942fd5e8a462e4cb6f5d11b10c8c779fe4ae3544006fe42309",
+    "incelenen_kayit": "Futbolcu olarak en üst lig maçları; tescilli olup oynamadığı Siirt ve alt ligler hariç.",
+    "cevaplar": [
+      "Beşiktaş",
+      "Galatasaray",
+      "Fenerbahçe",
+      "Trabzonspor",
+      "İstanbulspor"
+    ]
+  },
+  {
+    "id": "D57-12",
+    "url": "https://en.wikipedia.org/wiki/Okan_Buruk",
+    "html_sha256": "347bc6b4662b88c06cbee0ab1f902a9c828e1da7122394c768c8b40dccf00bc1",
+    "incelenen_kayit": "A takım lig maçları. İstanbul Büyükşehir Belediyespor, bugünkü Başakşehir ile tek cevap.",
+    "cevaplar": [
+      "Galatasaray",
+      "Beşiktaş",
+      "Inter",
+      "Başakşehir"
+    ]
+  },
+  {
+    "id": "D57-13",
+    "url": "https://en.wikipedia.org/wiki/Fatih_Tekke",
+    "html_sha256": "f9c92739344be9cba207ced3ff8d962b4ea3ef9f96919acea56f0beb7cda5ff0",
+    "incelenen_kayit": "Futbolcu olarak Rusya en üst ligindeki maçlar.",
+    "cevaplar": [
+      "Zenit",
+      "Rubin Kazan"
+    ]
+  },
+  {
+    "id": "D57-14",
+    "url": "https://en.wikipedia.org/wiki/Mevl%C3%BCt_Erdin%C3%A7",
+    "html_sha256": "4f6e3d618772f449d3498b3649986a0ae289aab894e201047df673af620ba111",
+    "incelenen_kayit": "Yalnız Fransa en üst ligindeki A takım maçları; Besançon’da lig maçına çıkmadı.",
+    "cevaplar": [
+      "Paris Saint-Germain",
+      "Saint-Étienne",
+      "Rennes",
+      "Sochaux",
+      "Metz",
+      "Guingamp"
+    ]
+  },
+  {
+    "id": "D57-15",
+    "url": "https://en.wikipedia.org/wiki/Burak_Y%C4%B1lmaz",
+    "html_sha256": "737cc54453471e3da078ecfff035c4521042bcad5c2cb4734b39098e55e0f0f4",
+    "incelenen_kayit": "Futbolcu olarak A takım lig maçları; Çin dahil.",
+    "cevaplar": [
+      "Lille",
+      "Beijing Guoan",
+      "Fortuna Sittard"
+    ]
+  },
+  {
+    "id": "D57-16",
+    "url": "https://en.wikipedia.org/wiki/Cenk_Tosun",
+    "html_sha256": "61b6f07594bff83b00fa238554309cf49a9a5ccf3fb2f02966873ef6dbd1818c",
+    "incelenen_kayit": "İngiltere en üst ligi; kiralık dönem dahil.",
+    "cevaplar": [
+      "Everton",
+      "Crystal Palace"
+    ]
+  },
+  {
+    "id": "D57-17",
+    "url": "https://en.wikipedia.org/wiki/Alpay_%C3%96zalan",
+    "html_sha256": "eaa5054bc688e2383919eac9cce9b09b67380ca9cff51d45c1a7df80d063d921",
+    "incelenen_kayit": "Futbolcu olarak A takım lig maçları; Almanya’da ikinci lig maçları da dahil.",
+    "cevaplar": [
+      "Aston Villa",
+      "Köln",
+      "Urawa Red Diamonds",
+      "Incheon United"
+    ]
+  },
+  {
+    "id": "D57-18",
+    "url": "https://en.wikipedia.org/wiki/R%C3%BC%C5%9Ft%C3%BC_Re%C3%A7ber",
+    "html_sha256": "7e1c7e82be0cc75b893ab607ba04b91d8aeb0b37e5cdfe9b100383d60b93fa9b",
+    "incelenen_kayit": "Türkiye en üst ligindeki maçlar; Burdurgücü ve Barcelona dahil değil.",
+    "cevaplar": [
+      "Fenerbahçe",
+      "Beşiktaş",
+      "Antalyaspor"
+    ]
+  },
+  {
+    "id": "D57-19",
+    "url": "https://en.wikipedia.org/wiki/Hasan_%C5%9Ea%C5%9F",
+    "html_sha256": "f4699e7c9f4a456fe30ed3e0ce45e4f415608381b7a5e995c29381f1b226b790",
+    "incelenen_kayit": "A takım lig maçları; teknik ekip görevleri dahil değil.",
+    "cevaplar": [
+      "Galatasaray",
+      "MKE Ankaragücü",
+      "Adana Demirspor"
+    ]
+  },
+  {
+    "id": "D57-20",
+    "url": "https://en.wikipedia.org/wiki/Semih_%C5%9Eent%C3%BCrk",
+    "html_sha256": "c3ec5e33afc35cba671fc32bd3e5ec6d5973b090210daca533d3c264bf1cb0fb",
+    "incelenen_kayit": "Profesyonel lig maçları ve kiralık dönemler dahil.",
+    "cevaplar": [
+      "Fenerbahçe",
+      "Başakşehir",
+      "Antalyaspor",
+      "Eskişehirspor",
+      "İzmirspor"
+    ]
+  },
+  {
+    "id": "D57-21",
+    "url": "https://en.wikipedia.org/wiki/List_of_Turkish_football_champions",
+    "html_sha256": "554411a75bd6b231a10a3415f54e02a2c5322d6461935b182755fb7245db8037",
+    "incelenen_kayit": "1959 başlangıcından 2025-26 sonuna kadar. 1959 öncesi ulusal turnuvalar dahil değil.",
+    "cevaplar": [
+      "Galatasaray",
+      "Fenerbahçe",
+      "Beşiktaş",
+      "Trabzonspor",
+      "Bursaspor",
+      "Başakşehir"
+    ]
+  },
+  {
+    "id": "D57-22",
+    "url": "https://en.wikipedia.org/wiki/Football_records_and_statistics_in_Turkey",
+    "html_sha256": "6e2538f5ddb512bf986918d40d5bbf08343d267e38af6938531a94556b7d48fe",
+    "incelenen_kayit": "1985-86 Galatasaray ve 1991-92 Beşiktaş; normal sezonun tamamı. Şampiyon olma şartı yok.",
+    "cevaplar": [
+      "Galatasaray",
+      "Beşiktaş"
+    ]
+  },
+  {
+    "id": "D57-23",
+    "url": "https://en.wikipedia.org/wiki/Double_%28association_football%29",
+    "html_sha256": "cff5f64353bf4f4dcb33e37197bc1c0d8e6bcb90685a93d076523a36caaafd43",
+    "incelenen_kayit": "2025-26 sezonu sonuna kadar aynı sezondaki iki kupa.",
+    "cevaplar": [
+      "Galatasaray",
+      "Fenerbahçe",
+      "Beşiktaş",
+      "Trabzonspor"
+    ]
+  },
+  {
+    "id": "D57-24",
+    "url": "https://en.wikipedia.org/wiki/Balkans_Cup",
+    "html_sha256": "39ad7043e3a8cbc045f35e9fb7461a20d3a21df57d6ddd6f113c619cb7668e52",
+    "incelenen_kayit": "1961-1994 kulüpler turnuvası. Eskişehirspor finalisttir, kazanan değildir. Millî takımlar Balkan Kupası hariç.",
+    "cevaplar": [
+      "Fenerbahçe",
+      "Samsunspor",
+      "Sarıyer"
+    ]
+  },
+  {
+    "id": "D57-25",
+    "url": "https://en.wikipedia.org/wiki/2002_FIFA_World_Cup",
+    "html_sha256": "73fbba7556ae1a57d729cd04d15e9566fb123736b0b36abc1dcf2a67e6dbf1a6",
+    "incelenen_kayit": "Yalnız 2002 finalleri; uzatmada kazanılan Senegal maçı dahil. Kosta Rika beraberliği hariç.",
+    "cevaplar": [
+      "Japonya",
+      "Güney Kore",
+      "Senegal",
+      "Çin"
+    ]
+  },
+  {
+    "id": "D57-26",
+    "url": "https://en.wikipedia.org/wiki/Turkey_at_the_FIFA_World_Cup",
+    "html_sha256": "f59ad60d98c843024b1d1a1d7e207e98c58b4159474cdea12e2cff126a3d47ba",
+    "incelenen_kayit": "1954 ve 2002 finalleri. Elemeler ve 2026 turnuvası dahil değil.",
+    "cevaplar": [
+      "Hakan Şükür",
+      "İlhan Mansız",
+      "Hasan Şaş",
+      "Ümit Davala",
+      "Emre Belözoğlu",
+      "Bülent Korkmaz",
+      "Lefter Küçükandonyadis",
+      "Suat Mamat",
+      "Burhan Sargun",
+      "Mustafa Ertan",
+      "Erol Keskin"
+    ]
+  },
+  {
+    "id": "D57-27",
+    "url": "https://en.wikipedia.org/wiki/UEFA_Euro_2008_knockout_stage",
+    "html_sha256": "37bb2ed668f83b9fc2cb5f4f3a0e59b4eceaeea3cf5bdc892131fc9bec9ab627",
+    "incelenen_kayit": "20 Haziran 2008 çeyrek finalinin seri penaltıları; maç içi gol ayrı.",
+    "cevaplar": [
+      "Arda Turan",
+      "Semih Şentürk",
+      "Hamit Altıntop"
+    ]
+  },
+  {
+    "id": "D57-28",
+    "url": "https://en.wikipedia.org/wiki/UEFA_Euro_2024",
+    "html_sha256": "b66ef8cd86cae9d043d97e93222ab95851741dc2bc4ef6e5c7305057ae73e0e2",
+    "incelenen_kayit": "Yalnız 2024 finalleri. Kendi kalesine goller cevap koşulunu sağlamaz.",
+    "cevaplar": [
+      "Arda Güler",
+      "Kerem Aktürkoğlu",
+      "Hakan Çalhanoğlu",
+      "Cenk Tosun",
+      "Merih Demiral",
+      "Mert Müldür",
+      "Samet Akaydın"
+    ]
+  },
+  {
+    "id": "D57-29",
+    "url": "https://en.wikipedia.org/wiki/2003_FIFA_Confederations_Cup",
+    "html_sha256": "c06c2e9f4195bac486be3544ef7e70b7705900650220b65240bdf3b21d313428",
+    "incelenen_kayit": "Okan Yılmaz 3, Tuncay Şanlı 3 ve Gökdeniz Karadeniz 2 gol.",
+    "cevaplar": [
+      "Tuncay Şanlı",
+      "Gökdeniz Karadeniz",
+      "Okan Yılmaz"
+    ]
+  },
+  {
+    "id": "D57-30",
+    "url": "https://en.wikipedia.org/wiki/2000_UEFA_Cup_final",
+    "html_sha256": "f97fb0156d821fd2bd092fb0df8d26ee6c560401da7145571b7f44784f9f3f5a",
+    "incelenen_kayit": "17 Mayıs 2000 Arsenal finali; normal süre ve uzatma 0-0.",
+    "cevaplar": [
+      "Hakan Şükür",
+      "Ümit Davala",
+      "Gheorghe Popescu",
+      "Ergün Penbe"
+    ]
+  },
+  {
+    "id": "D57-31",
+    "url": "https://en.wikipedia.org/wiki/2000_UEFA_Super_Cup",
+    "html_sha256": "926c77d4f13b389dbe7c098a0d3390a336a09c372154e735d3dc5c847098e9e5",
+    "incelenen_kayit": "25 Ağustos 2000 Real Madrid maçı; yalnız ilk 11, sonradan girenler hariç.",
+    "cevaplar": [
+      "Cláudio Taffarel",
+      "Gheorghe Hagi",
+      "Gheorghe Popescu",
+      "Bülent Korkmaz",
+      "Emre Belözoğlu",
+      "Okan Buruk",
+      "Ümit Davala",
+      "Hakan Ünsal",
+      "Suat Kaya",
+      "Mário Jardel",
+      "Capone"
+    ]
+  },
+  {
+    "id": "D57-32",
+    "url": "https://en.wikipedia.org/wiki/1993%E2%80%9394_Galatasaray_S.K._season",
+    "html_sha256": "de4063c4598d0152cb43646c0278c3145f9e3da6e52dd1e1fe96217985a712f8",
+    "incelenen_kayit": "20 Ekim 1993 Old Trafford. Hakan Şükür’ün kendi kalesine golü hariç.",
+    "cevaplar": [
+      "Arif Erdem",
+      "Kubilay Türkyılmaz"
+    ]
+  },
+  {
+    "id": "D57-33",
+    "url": "https://en.wikipedia.org/wiki/2007%E2%80%9308_Fenerbah%C3%A7e_S.K._season",
+    "html_sha256": "328260e5f9c9b75d9d57e4330ad3ea8ae71f35202adbd07d86507d57126d5445",
+    "incelenen_kayit": "2 Nisan 2008 Şampiyonlar Ligi çeyrek final ilk maçı; Deivid’in kendi kalesine golü ayrı.",
+    "cevaplar": [
+      "Deivid",
+      "Colin Kazım-Richards"
+    ]
+  },
+  {
+    "id": "D57-34",
+    "url": "https://en.wikipedia.org/wiki/2016%E2%80%9317_Be%C5%9Fikta%C5%9F_J.K._season",
+    "html_sha256": "f94f0572948e12d87416eeff02773b276888d9ca27b983e120c2f4b037bbbd35",
+    "incelenen_kayit": "19 Ekim 2016 Şampiyonlar Ligi. Adriano 12, Aboubakar 38 ve 86. dakika.",
+    "cevaplar": [
+      "Vincent Aboubakar",
+      "Adriano Correia"
+    ]
+  },
+  {
+    "id": "D57-35",
+    "url": "https://en.wikipedia.org/wiki/Ond%C5%99ej_%C4%8Cel%C5%AFstka",
+    "html_sha256": "9e0795ab23de8a1fe16f6512e588f319a76294013914cc8fc543784e794508b9",
+    "incelenen_kayit": "14 Eylül 2011 Şampiyonlar Ligi, Inter 0-1 Trabzonspor.",
+    "cevaplar": [
+      "Ondřej Čelůstka"
+    ]
+  },
+  {
+    "id": "D57-36",
+    "url": "https://en.wikipedia.org/wiki/Turkey_at_the_FIFA_World_Cup",
+    "html_sha256": "f59ad60d98c843024b1d1a1d7e207e98c58b4159474cdea12e2cff126a3d47ba",
+    "incelenen_kayit": "29 Haziran 2002, Güney Kore 2-3 Türkiye.",
+    "cevaplar": [
+      "Hakan Şükür",
+      "İlhan Mansız"
+    ]
+  },
+  {
+    "id": "D57-37",
+    "url": "https://en.wikipedia.org/wiki/2002_FIFA_World_Cup",
+    "html_sha256": "73fbba7556ae1a57d729cd04d15e9566fb123736b0b36abc1dcf2a67e6dbf1a6",
+    "incelenen_kayit": "Turnuvanın 16 kişilik All-Star seçimi; tahmin veya basının ayrı ilk 11 listeleri değil.",
+    "cevaplar": [
+      "Rüştü Reçber",
+      "Hasan Şaş",
+      "Alpay Özalan"
+    ]
+  },
+  {
+    "id": "D57-38",
+    "url": "https://en.wikipedia.org/wiki/Hamit_Alt%C4%B1ntop",
+    "html_sha256": "38be716e58d4696590f2a9d86d875ffd602a4957a2b0c58c68111f861dc88efc",
+    "incelenen_kayit": "3 Eylül 2010, EURO 2012 elemesi.",
+    "cevaplar": [
+      "Kazakistan"
+    ]
+  },
+  {
+    "id": "D57-39",
+    "url": "https://en.wikipedia.org/wiki/List_of_Turkish_football_champions",
+    "html_sha256": "554411a75bd6b231a10a3415f54e02a2c5322d6461935b182755fb7245db8037",
+    "incelenen_kayit": "2025-26 sonuna kadar. Tanju: Samsunspor, Galatasaray, Fenerbahçe. Burak: Trabzonspor, Galatasaray. Aynı sezon iki kulüpte oynamak yeterli değil.",
+    "cevaplar": [
+      "Burak Yılmaz",
+      "Tanju Çolak"
+    ]
+  },
+  {
+    "id": "D57-40",
+    "url": "https://en.wikipedia.org/wiki/Tuncay_%C5%9Eanl%C4%B1",
+    "html_sha256": "5977bc8cb8378ce3f1f0641da0b632cf4e3ed9517ae5c8010e349f0fb102c67b",
+    "incelenen_kayit": "8 Aralık 2004 Şampiyonlar Ligi, Fenerbahçe 3-0 Manchester United.",
+    "cevaplar": [
+      "Tuncay Şanlı"
+    ]
+  },
+  {
+    "id": "D57-41",
+    "url": "https://en.wikipedia.org/wiki/2000_UEFA_Cup_final",
+    "html_sha256": "f97fb0156d821fd2bd092fb0df8d26ee6c560401da7145571b7f44784f9f3f5a",
+    "incelenen_kayit": "83. dakikada Hakan Ünsal, 95. dakikada Ahmet Yıldırım ve Hasan Şaş. Kullanılmayan yedekler hariç.",
+    "cevaplar": [
+      "Hasan Şaş",
+      "Hakan Ünsal",
+      "Ahmet Yıldırım"
+    ]
+  },
+  {
+    "id": "D57-42",
+    "url": "https://en.wikipedia.org/wiki/2002_FIFA_World_Cup_Group_C",
+    "html_sha256": "9a82a1bb5b2c56898a571a01b2c04508c790e35821cc6f4453103871241d62af",
+    "incelenen_kayit": "3 Haziran 2002 grup maçı. İkinci sarıdan ihraç dahil.",
+    "cevaplar": [
+      "Hakan Ünsal",
+      "Alpay Özalan"
+    ]
+  },
+  {
+    "id": "D57-43",
+    "url": "https://en.wikipedia.org/wiki/UEFA_Euro_2024",
+    "html_sha256": "b66ef8cd86cae9d043d97e93222ab95851741dc2bc4ef6e5c7305057ae73e0e2",
+    "incelenen_kayit": "Samet: Portekiz, Mert: Hollanda maçı. Rakip kaleye goller ayrı tutulur.",
+    "cevaplar": [
+      "Mert Müldür",
+      "Samet Akaydın"
+    ]
+  },
+  {
+    "id": "D57-44",
+    "url": "https://en.wikipedia.org/wiki/2000_UEFA_Cup_final",
+    "html_sha256": "f97fb0156d821fd2bd092fb0df8d26ee6c560401da7145571b7f44784f9f3f5a",
+    "incelenen_kayit": "17 Mayıs 2000 Arsenal finalinde sahaya çıkan kaleci. Yedek kaleci hariç.",
+    "cevaplar": [
+      "Cláudio Taffarel"
+    ]
+  },
+  {
+    "id": "D57-45",
+    "url": "https://en.wikipedia.org/wiki/2000_UEFA_Cup_final",
+    "html_sha256": "f97fb0156d821fd2bd092fb0df8d26ee6c560401da7145571b7f44784f9f3f5a",
+    "incelenen_kayit": "17 Mayıs 2000 Arsenal finali, uzatmada 94. dakika.",
+    "cevaplar": [
+      "Gheorghe Hagi"
+    ]
+  },
+  {
+    "id": "D57-46",
+    "url": "https://en.wikipedia.org/wiki/UEFA_Euro_2024",
+    "html_sha256": "b66ef8cd86cae9d043d97e93222ab95851741dc2bc4ef6e5c7305057ae73e0e2",
+    "incelenen_kayit": "Yalnız 2024 finalleri; Portekiz 3-0, Hollanda 2-1.",
+    "cevaplar": [
+      "Portekiz",
+      "Hollanda"
+    ]
+  },
+  {
+    "id": "D57-47",
+    "url": "https://en.wikipedia.org/wiki/2002_FIFA_World_Cup",
+    "html_sha256": "73fbba7556ae1a57d729cd04d15e9566fb123736b0b36abc1dcf2a67e6dbf1a6",
+    "incelenen_kayit": "Türkiye, Brezilya ile grup maçında ve yarı finalde karşılaştı. Diğer rakiplerle birer kez oynadı.",
+    "cevaplar": [
+      "Brezilya"
+    ]
+  },
+  {
+    "id": "D57-48",
+    "url": "https://en.wikipedia.org/wiki/UEFA_Euro_2008_knockout_stage",
+    "html_sha256": "37bb2ed668f83b9fc2cb5f4f3a0e59b4eceaeea3cf5bdc892131fc9bec9ab627",
+    "incelenen_kayit": "25 Haziran 2008 Almanya 3-2 Türkiye; yalnız Türk takımının golleri.",
+    "cevaplar": [
+      "Semih Şentürk",
+      "Uğur Boral"
+    ]
+  },
+  {
+    "id": "D57-49",
+    "url": "https://en.wikipedia.org/wiki/2000_UEFA_Cup_final",
+    "html_sha256": "f97fb0156d821fd2bd092fb0df8d26ee6c560401da7145571b7f44784f9f3f5a",
+    "incelenen_kayit": "17 Mayıs 2000 Galatasaray-Arsenal finali. Ray Parlour penaltısını gole çevirdi.",
+    "cevaplar": [
+      "Patrick Vieira",
+      "Davor Šuker"
+    ]
+  },
+  {
+    "id": "D57-50",
+    "url": "https://en.wikipedia.org/wiki/2000_UEFA_Super_Cup",
+    "html_sha256": "926c77d4f13b389dbe7c098a0d3390a336a09c372154e735d3dc5c847098e9e5",
+    "incelenen_kayit": "25 Ağustos 2000, Real Madrid 1-2 Galatasaray; Raúl penaltıdan attı.",
+    "cevaplar": [
+      "Raúl"
+    ]
+  }
+]

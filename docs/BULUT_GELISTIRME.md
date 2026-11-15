@@ -52,6 +52,8 @@ Kapsam dışı FK/döngüler, desteklenmeyen ilişki türleri, migration kaynakl
 
 ## Canlı sağlık kontrolü ve tarayıcı güveni
 
+K56/K57: Otomatik takvim için migration 27, 50 yeni D57 sorusu için migration 28 gerekir. Kod main'e birleşip tam doğrulama geçtikten sonra aynı şifreli yedek/PG17 geri yükleme yoluyla `npm run db:https -- --apply` kullanılır. Pipeline otomatik migration çalıştırmaz. 10 dakikalık mevcut Cloudflare görevi `doksana_auto_schedule` RPC'sini çağırır; her çağrı en yakın boş günü doldurur. İlk kurulumdaki boş günler sırayla tamamlanır; mevcut takvim değiştirilmez. Eksik veya teknik olarak geçersiz havuzda boş yayın oluşturulmaz; bakım raporunda `schedule`, `processed: 0`, `remaining: true` görülür. Yeni servis/anahtar gerekmez.
+
 `GET https://doksana.app/api/health` → 200, `{"status":"ok","service":"doksana"}` ve `Cache-Control: no-store` beklenir. DB için `db:https` ayrı çalıştırılır.
 
 Cloudflare `http_config_settings` kuralı yalnız aşağıdaki ifade için `bic: false` uygular:
