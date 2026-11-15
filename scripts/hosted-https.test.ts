@@ -38,3 +38,22 @@ it('migration geçmişine aradan dosya eklenmesi ve SQL alıntı sınırları ko
   const encoded=literal(sql),tag=encoded.slice(0,encoded.indexOf('$',1)+1)
   expect(encoded).toBe(tag+sql+tag)
 })
+
+it('büyük yedek snapshot’ı tek yanıtta alır; normal SQL ve yazma için 8 MiB sınırını korur',async()=>{
+  const data='[{"rows":"'+'x'.repeat(8*1024*1024)+'"}]'
+  const fetcher=vi.fn<typeof fetch>().mockImplementation(async()=>new Response(data))
+  const query=managementQuery('a'.repeat(20),'token',fetcher)
+  await expect(query('select snapshot',true)).rejects.toThrow('8 MiB')
+  const rows=await query('select snapshot',true,{responseLimit:'backup'})
+  expect(String(rows[0].rows).length).toBe(8*1024*1024)
+  await expect(query('begin;commit;',false,{responseLimit:'backup'})).rejects.toThrow(/salt okunur/)
+  expect(fetcher).toHaveBeenCalledTimes(2)
+})
+
+it('yedek yanıtı da 32 MiB’de kesilir; sınırsız bellek veya otomatik tekrar açılmaz',async()=>{
+  const cancel=vi.fn();let chunks=0
+  const body=new ReadableStream<Uint8Array>({pull(controller){controller.enqueue(new Uint8Array(1024*1024));if(++chunks===40)controller.close()},cancel})
+  const fetcher=vi.fn<typeof fetch>().mockResolvedValue(new Response(body))
+  await expect(managementQuery('a'.repeat(20),'token',fetcher)('select snapshot',true,{responseLimit:'backup'})).rejects.toThrow('32 MiB')
+  expect(cancel).toHaveBeenCalledOnce();expect(fetcher).toHaveBeenCalledOnce()
+})
