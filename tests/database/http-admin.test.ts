@@ -98,7 +98,7 @@ it('işletim raporunu yalnız güncel yönetici rolüyle verir ve rol iptalinden
   const response=await d.request('/api/yonetim/isletim')
   expect(response.status).toBe(200)
   const report=await response.json()
-  expect(report.tasks).toHaveLength(4);expect(report.database_bytes).toBeGreaterThan(0)
+  expect(report.tasks).toHaveLength(5);expect(report.database_bytes).toBeGreaterThan(0)
   expect(report.storage_warning_bytes).toBe(400000000);expect(report.deletion_available).toBe(false)
   expect(JSON.stringify(report)).not.toMatch(/owner_hash|user_id|token|answer/)
   game.db.sql(`select doksana_admin.set_member('${user}',false,'Sentetik işletim rol iptali');`)

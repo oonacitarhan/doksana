@@ -11,6 +11,7 @@
 
 ## Korunacak oyun ve içerik kuralları
 
+- K56/K57: 15 Kasım 2026 talebiyle günlük beşli artık otomatik seçilip yayımlanır. İstanbul gününden başlayarak yedi gün ilerisine kadar boş takvim günleri mevcut 10 dakikalık görevle doldurulur. Kaydedilmiş taslak, plan, başlamış gün ve geçmiş sonuç korunur; elle değiştirme yetkisi sürer. En son teknik olarak hazır sürüm, farklı havuz grupları ve en uzun süredir kullanılmayan sorular önceliklidir. Sentetik içerik gerçek yayına alınmaz. Yeni 50 soru D57 kimlikleriyle ayrı paketlenir; mevcut kimlikler yeniden yazılmaz. Bu karar, günlük seçimi kullanıcıya bırakan önceki kaydın yerine geçer.
 - Erkek futbolu: Süper Lig, kulüplerinin Avrupa maçları, Türk futbolcuların yurt dışı kariyerleri ve Türkiye millî takımı. Vatandaşlık veya millî temsil kapsamını isim/kökenden çıkarma; planın K10–K13 sınırlarını uygula.
 - Günlük 5 soru, soru başına 30 saniye. K53 ile ilk soru kullanıcı dokunuşuyla başlar; sonraki sorular sonuç sunumundan sonra otomatik başlar. Yanlış cevap sonrası kalan sürede tekrar denenebilir. Her doğru cevap kesin gol olur.
 - K49: soru kapsamı oyuncu arayüzünde gösterilmez; içerik/API/yönetim kaydı korunur. Tur boyunca cevap alanı aynı DOM düğümüyle kalır; gönderim ve sorular arasında klavye odağı korunur. Mobil görünür alanda soru, sahne ve gönderim birlikte yer alır. İlk girişte nadirlik–puan ilişkisi, golde sunucunun puan/kademesi belirgin gösterilir; azaltılmış hareket tercihi korunur.
