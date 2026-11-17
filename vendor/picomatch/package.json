@@ -1,0 +1,34 @@
+{
+  "name": "@doksana/picomatch",
+  "description": "Doksana için picomatch 4.0.7 güvenlik geri taşıması (GHSA-fc5q-39xc-vjpf).",
+  "version": "4.0.7",
+  "homepage": "https://github.com/micromatch/picomatch",
+  "author": "Jon Schlinkert (https://github.com/jonschlinkert)",
+  "funding": "https://github.com/sponsors/jonschlinkert",
+  "repository": "micromatch/picomatch",
+  "bugs": {
+    "url": "https://github.com/micromatch/picomatch/issues"
+  },
+  "license": "MIT",
+  "files": [
+    "index.js",
+    "posix.js",
+    "lib"
+  ],
+  "sideEffects": false,
+  "main": "index.js",
+  "engines": {
+    "node": ">=12"
+  },
+  "keywords": [
+    "glob",
+    "match",
+    "picomatch"
+  ],
+  "private": true,
+  "doksanaSecurityPatch": {
+    "advisory": "GHSA-fc5q-39xc-vjpf",
+    "source": "https://github.com/micromatch/picomatch/pull/254",
+    "commit": "c63a5bf4e61dbdb81bc41e97dc2616c30acce337"
+  }
+}

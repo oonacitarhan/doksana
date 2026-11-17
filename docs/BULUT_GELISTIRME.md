@@ -2,6 +2,12 @@
 
 7 Kasım 2026. Geliştirme bulut checkout'unda yapılabilir; telefondan devam etmek için bilgisayardaki dosyalara yeniden erişmek gerekmez. Her görev zaten yalıtılmıştır; kullanıcı açıkça istemedikçe ek Git worktree oluşturulmaz.
 
+Bağımlılık güvenliği: Resmî düzeltmesi henüz yayımlanmayan picomatch açığı için
+[yerel kaynak yaması ve zorunlu kontroller](BAGIMLILIK_GUVENLIGI.md) kullanılır.
+`npm run check` önce paket bütünlüğünü, tüketicilerin yamalı kaynağa bağlanmasını
+ve saldırı süre sınırını denetler. `npm audit --audit-level=high` ayrıca korunur;
+yerel fork'u değerlendirmediği için tek başına yeterli güvenlik kanıtı değildir.
+
 ## Ortam ve yayın
 
 Node.js 24, npm 11.19.0, Docker ve lockfile ile kurulan bağımlılıklar kullanılır. Yerel oyun `npm run dev:game`; hızlı kontroller `npm run check`; PostgreSQL/HTTP/yük testleri `npm run test:db` ile çalışır.
