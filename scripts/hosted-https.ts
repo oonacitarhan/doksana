@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 import type { Migration } from './hosted-migrations.ts'
 
-export type Query = (sql: string, readOnly: boolean) => Promise<Record<string, unknown>[]>
+export type Query = (sql: string, readOnly: boolean, options?: { responseLimit: 'backup' }) => Promise<Record<string, unknown>[]>
 const schemas = ['doksana_content', 'doksana_game', 'doksana_auth', 'doksana_admin', 'doksana_ops', 'doksana_migrations']
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 export function literal(value: string) {
@@ -109,7 +109,7 @@ export function checkHistory(items: Migration[], applied: { filename: string; ch
 
 export async function captureBackup(query: Query, items: Migration[], project: string): Promise<Backup> {
   const catalog = (await query('set local search_path=\'\'; ' + catalogSql, true))[0].catalog as Catalog
-  const snapshot = (await query(snapshotSql(catalog), true))[0].snapshot as Snapshot
+  const snapshot = (await query(snapshotSql(catalog), true, { responseLimit: 'backup' }))[0].snapshot as Snapshot
   if (canonical(catalog) !== canonical(snapshot.catalog)) throw new Error('Yedek sırasında şema değişti; tekrar dene.')
   const ledger = snapshot.tables.find(t => t.schema === 'doksana_migrations' && t.name === 'applied')
   if (!ledger) throw new Error('Migration kaydı yedekte yok.')
@@ -173,7 +173,9 @@ export function decryptBackup(input: string, key: string): Backup {
 
 export function managementQuery(project: string, token: string, fetcher: typeof fetch = fetch): Query {
   if (!/^[a-z]{20}$/.test(project) || !token) throw new Error('Supabase proje/token ayarı geçersiz.')
-  return async (sql, readOnly) => {
+  return async (sql, readOnly, options) => {
+    if (options?.responseLimit === 'backup' && !readOnly) throw new Error('Büyük yanıt bütçesi yalnız salt okunur yedek için kullanılabilir.')
+    const maxBytes = (options?.responseLimit === 'backup' ? 32 : 8) * 1024 * 1024
     let response: Response
     try {
       response = await fetcher(`https://api.supabase.com/v1/projects/${project}/database/query`,{
@@ -188,7 +190,7 @@ export function managementQuery(project: string, token: string, fetcher: typeof 
     for (;;) {
       const {done,value}=await reader.read(); if(done) break
       size+=value.length
-      if(size>8*1024*1024) { await reader.cancel(); throw new Error('SQL yanıtı 8 MiB sınırını aşıyor; özel yedek yolu gerekli.') }
+      if(size>maxBytes) { await reader.cancel(); throw new Error('SQL yanıtı '+maxBytes/1024/1024+' MiB sınırını aşıyor; özel yedek yolu gerekli.') }
       parts.push(value)
     }
     try {

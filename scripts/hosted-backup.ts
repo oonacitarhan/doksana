@@ -17,7 +17,7 @@ export async function verifyInTemporaryDatabase(backup: Backup) {
     const differences=Object.keys(catalog).filter(key => canonical(catalog[key]) !== canonical(backup.snapshot.catalog[key]))
     if (differences.length) { stage += ' (' + differences.join(',') + ')';throw new Error('catalog') }
     stage = 'veri ve sequence karşılaştırması'
-    const restored = JSON.parse(db.sql(snapshotSql(catalog))) as Snapshot
+    const restored = JSON.parse(db.sql(snapshotSql(catalog), 32)) as Snapshot
     if (canonical(restored) !== canonical(backup.snapshot)) {
       const changed=restored.tables.filter(t => backup.snapshot.tables.find(old => old.schema===t.schema&&old.name===t.name)?.rows !== t.rows).map(t=>t.schema+'.'+t.name)
       stage += ' (' + changed.join(',') + (canonical(restored.sequences)!==canonical(backup.snapshot.sequences) ? '; sequences' : '') + ')'

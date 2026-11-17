@@ -11,6 +11,7 @@ beforeEach(()=>db.sql("truncate doksana_game.daily_publications cascade;truncate
 const schedule=()=>JSON.parse(db.sql('select public.doksana_auto_schedule();'))
 function seed(){
   db.sql("select doksana_admin.clone_version(id) from (select distinct on(question_key) id,question_key,revision from doksana_content.question_versions order by question_key,revision desc) latest;update doksana_content.question_versions set prompt='Sentetik seçim sorusu '||question_key where status='draft';update doksana_content.questions set pool_group='auto-test-'||key;")
+  db.sql("insert into doksana_content.entities(kind,canonical_name) select 'futbolcu','Sentetik Oyuncu '||lpad(n::text,2,'0') from generate_series(1,11)n on conflict(kind,canonical_name) do nothing;insert into doksana_content.answers(question_version_id,entity_id,display_name,rarity_tier,rarity_rationale,rarity_confidence,goal_side) select v.id,e.id,e.canonical_name,5,'Sentetik test verisi','low','left' from doksana_content.question_versions v cross join doksana_content.entities e where v.status='draft' and e.canonical_name like 'Sentetik Oyuncu %' on conflict(question_version_id,entity_id) do nothing;select doksana_admin.prepare_question(id) from doksana_content.question_versions where status='draft';")
 }
 it('sentetik havuzu dışlar ve yeterli soru yokken boş takvim bırakmaz',()=>{
   expect(schedule()).toMatchObject({processed:0,remaining:true,busy:false})
@@ -42,6 +43,13 @@ it('günde birden fazla kadro sorusu kullanmaz; yetersiz çeşitlilikte boş yay
   db.sql("update doksana_content.question_versions set prompt='Kadrodan bir futbolcu yaz.' where status='draft';")
   expect(schedule()).toMatchObject({processed:0,remaining:true})
   expect(db.sql('select count(*) from doksana_game.daily_publications;')).toBe('0')
+})
+it('14 cevaplı soruyu seçmez; 15 cevap eşiği sağlanınca günü yayımlar',()=>{
+  seed()
+  db.sql("delete from doksana_content.answer_spellings where answer_id in(select a.id from doksana_content.answers a join doksana_content.question_versions v on v.id=a.question_version_id where v.question_key='DEMO-01' and v.status='draft' and a.display_name='Sentetik Oyuncu 11');delete from doksana_content.answers a using doksana_content.question_versions v where v.id=a.question_version_id and v.question_key='DEMO-01' and v.status='draft' and a.display_name='Sentetik Oyuncu 11';")
+  expect(schedule()).toMatchObject({processed:0,remaining:true})
+  db.sql("insert into doksana_content.answers(question_version_id,entity_id,display_name,rarity_tier,rarity_rationale,rarity_confidence,goal_side) select v.id,e.id,e.canonical_name,5,'Sentetik test verisi','low','left' from doksana_content.question_versions v cross join doksana_content.entities e where v.question_key='DEMO-01' and v.status='draft' and e.canonical_name='Sentetik Oyuncu 11';select doksana_admin.prepare_question(id) from doksana_content.question_versions where status='draft';")
+  expect(schedule().processed).toBe(1)
 })
 it('anonim ve kullanıcı rolleri otomatik yayın RPC’sine erişemez',()=>{
   for(const role of ['anon','authenticated'])expect(()=>db.sql(`set role ${role};select public.doksana_auto_schedule();`)).toThrow(/permission denied/)
