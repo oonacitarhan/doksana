@@ -1,0 +1,24 @@
+--- picomatch-4.0.7/lib/parse.js
++++ doksana-picomatch/lib/parse.js
+@@ -543,2 +543,7 @@
+-
+-    if ((token.type === 'plus' || token.type === 'star') && analysis.risky) {
++    const bodyTokens = tokens.slice(token.tokensIndex + 2);
++    // Local hardening: a nested group can hide a wildcard from the flat-branch
++    // rewrite (e.g. +(@(*a))). Treat it as literal, like upstream's risky groups.
++    const nestedRepeat = opts.maxExtglobRecursion !== false &&
++      bodyTokens.some(part => part.extglob || part.type === 'paren' || part.type === 'globstar');
++
++    if ((token.type === 'plus' || token.type === 'star') && (analysis.risky || nestedRepeat)) {
+@@ -568 +573,10 @@
+-    let output = token.close + (opts.capture ? ')' : '');
++    // A single wildcard branch is closed under concatenation: P*S repeated
++    // one or more times still matches P*S. Remove the outer repeat instead of
++    // nesting its unbounded quantifier around the wildcard's own quantifier.
++    const singleWildcard = opts.maxExtglobRecursion !== false &&
++      (token.type === 'plus' || token.type === 'star') &&
++      splitTopLevel(body).length === 1 &&
++      bodyTokens.some(part => part.type === 'star' && !part.extglob) &&
++      bodyTokens.every(part => !part.extglob && !part.suffix &&
++        (part.type === 'text' || part.type === 'star' || part.type === 'qmark' || part.type === 'bracket'));
++    let output = (singleWildcard ? (token.type === 'star' ? ')?' : ')') : token.close) + (opts.capture ? ')' : '');

@@ -5,7 +5,8 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default tseslint.config(
-  { ignores: ['dist/**', '.wrangler/**'] },
+  // Üçüncü taraf CommonJS kaynağı kendi biçiminde tutulur; hash ve güvenlik kontrolü ayrıdır.
+  { ignores: ['dist/**', '.wrangler/**', 'vendor/**'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
