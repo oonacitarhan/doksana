@@ -27,18 +27,18 @@ async function loadConnection(archiveRound: string | undefined, isAlive: () => b
   return { available: true, state: parseGameState(response.value), elapsed: response.elapsed }
 }
 
-export default function Game({ archiveRound }: { archiveRound?: string }) {
+export default function Game({ archiveRound, initial }: { archiveRound?: string; initial?: { state?: GameState; feedback?: AttemptFeedback | null; message?: string } }) {
   const Title = archiveRound ? 'h1' : 'h2'
-  const [available, setAvailable] = useState(false)
-  const [state, setState] = useState<GameState | null>(null)
-  const latest = useRef<GameState | null>(null)
+  const [available, setAvailable] = useState(Boolean(initial?.state))
+  const [state, setState] = useState<GameState | null>(initial?.state ?? null)
+  const latest = useRef<GameState | null>(initial?.state ?? null)
   const timing = useRef({ remaining: 0, received: 0 })
   const [remaining, setRemaining] = useState(0)
   const [answer, setAnswer] = useState('')
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(true)
+  const [message, setMessage] = useState(initial?.message ?? '')
+  const [busy, setBusy] = useState(!initial?.state)
   const [uncertain, setUncertain] = useState(false)
-  const [feedback, setFeedback] = useState<AttemptFeedback | null>(null)
+  const [feedback, setFeedback] = useState<AttemptFeedback | null>(initial?.feedback ?? null)
   const [engaged, setEngaged] = useState(false)
   const [transition, setTransition] = useState<RoundTransition | null>(null)
   const starting = useRef(false)
@@ -278,7 +278,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
         <input ref={input} id="answer" name="game-answer" type="search" inputMode="text" enterKeyHint="send" autoComplete="off" aria-autocomplete="none"
           autoCapitalize="words" autoCorrect="off" spellCheck={false} maxLength={120} value={answer}
           placeholder={transition ? 'Sonucun…' : current?.status === 'active' ? 'Cevabını yaz…' : 'Soruyu başlat, sonra yaz…'}
-          aria-invalid={view.kind === 'wrong'} aria-describedby="game-feedback play-input-hint"
+          aria-invalid={view.kind === 'wrong' || view.kind === 'ambiguous'} aria-describedby="game-feedback play-input-hint"
           onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false }}
           onKeyDown={(event) => {
             if (event.key !== 'Enter') return

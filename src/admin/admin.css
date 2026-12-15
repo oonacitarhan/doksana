@@ -1,12 +1,14 @@
 .admin { max-width:64rem; margin:2rem auto 4rem; text-align:left; }
 .admin h1 { font-size:clamp(2rem,6vw,3.5rem); }
 .admin p, .admin li { line-height:1.65; overflow-wrap:anywhere; }
-.admin nav, .admin-actions { display:flex; flex-wrap:wrap; gap:.7rem; margin:1rem 0; }
+.admin [role="tablist"], .admin-actions { display:flex; flex-wrap:wrap; gap:.7rem; margin:1rem 0; }
 .admin button { min-height:44px; margin:.35rem .35rem .35rem 0; border:1px solid #718598; background:#173044; color:#f3f4f6; border-radius:8px; padding:.6rem 1rem; font:inherit; font-size:.85rem; cursor:pointer; }
-.admin button[aria-current], .admin button[type=submit] { background:#ffd166; color:#0b1420; border-color:#ffd166; }
+.admin [role="tab"][aria-selected="true"], .admin button[type=submit] { background:#ffd166; color:#0b1420; border-color:#ffd166; }
 .admin button:disabled { opacity:.5; cursor:default; }
 .admin :focus-visible { outline:3px solid #ffd166; outline-offset:3px; }
 .admin label { display:grid; gap:.4rem; margin:.8rem 0; font-size:.85rem; }
+.admin .a11y-field { margin:.8rem 0; }
+.admin .a11y-field > label { margin:0; }
 .admin input, .admin select, .admin textarea { min-height:44px; min-width:0; width:100%; padding:.7rem; background:#0b1420; color:#f3f4f6; border:1px solid #718598; border-radius:8px; font:inherit; color-scheme:dark; }
 .admin textarea { min-height:100px; resize:vertical; }
 .admin .check { display:flex; align-items:flex-start; gap:.7rem; }
