@@ -20,3 +20,6 @@
 .account-delete input { width:100%; min-width:0; min-height:44px; padding:.65rem; font:inherit; color:#f3f4f6; background:#0b1420; border:1px solid #718598; border-radius:8px; }
 .account-delete button { min-height:44px; padding:.75rem 1rem; font:inherit; color:#ffe8e8; background:#301b22; border:1px solid #b86c6c; border-radius:8px; cursor:pointer; }
 .account-delete button:disabled { opacity:.5; cursor:default; }
+.account-delete-error { display:grid; gap:.65rem; justify-items:start; }
+.account-delete-error p { margin:0; }
+.account-delete .account-delete-retry { color:#f3f4f6; background:#172b3e; border-color:#718598; }
