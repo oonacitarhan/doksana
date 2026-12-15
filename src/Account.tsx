@@ -3,6 +3,7 @@ import { isRecord } from '../shared/game'
 import './account.css'
 import Profile from './Profile'
 import DeleteAccount from './DeleteAccount'
+import { Link } from './router'
 import './leaderboard.css'
 
 type Status = { signedIn: boolean; googleAvailable: boolean; provider: 'google' | null }
@@ -35,9 +36,9 @@ export default function Account({ page = false, compact = false }: { page?: bool
       {message && <p role="status">{message}</p>}
       {params.get('tur') === 'hesap_korundu' && <p>Hesabında bugünün turu zaten vardı. Hesabındaki tur korundu; misafir puanı eklenmedi.</p>}
       {error && <p role="alert">{error}</p>}
-      {status?.signedIn ? compact ? <a className="account-link" href="/hesap">Hesabım</a> : (
+      {status?.signedIn ? compact ? <Link className="account-link" href="/hesap">Hesabım</Link> : (
         <div className="account-actions"><span className="account-connected">Google hesabın bağlı</span>
-          {!page && <a href="/hesap">Hesabım</a>}
+          {!page && <Link href="/hesap">Hesabım</Link>}
           <form action="/api/auth/cikis" method="post"><button className="text-button" type="submit">Çıkış yap</button></form>
         </div>
       ) : status?.googleAvailable || expired ? (
@@ -51,7 +52,7 @@ export default function Account({ page = false, compact = false }: { page?: bool
       {expired && <form action="/api/auth/cikis" method="post"><button className="text-button" type="submit">Oturumu kapat ve misafir olarak devam et</button></form>}
       {page && <><p className="account-note">Hesabında bugünün resmî turu varsa o tur korunur. Yoksa bu cihazdaki misafir turun süre ve sonuçlarıyla hesabına taşınır.</p>
         <p className="account-note">Çıkış yalnız bu cihazın oturumunu kapatır. Diğer cihazlarda hesabın açık kalır.</p>
-        <a className="back-to-game" href="/">Günlük maça dön →</a></>}
+        <Link className="back-to-game" href="/">Günlük maça dön →</Link></>}
     </section>
   )
 }

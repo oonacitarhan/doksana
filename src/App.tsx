@@ -1,55 +1,80 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import Game from './Game'
 import Account from './Account'
 import Archive from './Archive'
+import ErrorBoundary from './ErrorBoundary'
 import Leaderboard from './Leaderboard'
+import NotFound from './NotFound'
 import RarityGuide from './RarityGuide'
+import { Link, matchRoute, usePathname } from './router'
 import { uuidPattern } from '../shared/game'
 import './archive.css'
 
-const Admin = lazy(() => import('./admin/Admin'))
+function createLazyAdmin() {
+  return lazy(() => import('./admin/Admin'))
+}
 
 export default function App() {
-  const path = window.location.pathname
-  const adminPage = path === '/yonetim'
-  const accountPage = path === '/hesap'
-  const leaderboardPage = path === '/siralama'
-  const archivePage = path === '/arsiv'
-  const round = path.startsWith('/arsiv/tur/') ? path.slice('/arsiv/tur/'.length) : null
+  const path = usePathname()
+  const route = matchRoute(path)
+  const [AdminView, setAdminView] = useState(createLazyAdmin)
+  const accountPage = route.kind === 'account'
+  const leaderboardPage = route.kind === 'leaderboard'
+  const archiveActive = route.kind === 'archive' || route.kind === 'archive-round'
+
   return (
     <main className="stadium">
       <header className="masthead">
-        <div className="brand"><a className="wordmark" href="/" aria-label="Doksana ana sayfa">doksana<span>.</span></a>
+        <div className="brand"><Link className="wordmark" href="/" aria-label="Doksana ana sayfa">doksana<span>.</span></Link>
           <span className="edition">GÜNLÜK FUTBOL BİLMECESİ</span></div>
         {!accountPage && <Account compact />}
       </header>
 
       <nav className="page-nav" aria-label="Ana menü">
-        <a href="/" aria-current={path==='/'?'page':undefined}>Günlük maç</a>
-        <a href="/arsiv" aria-current={path.startsWith('/arsiv')?'page':undefined}>Arşiv</a>
-        <a href="/siralama" aria-current={leaderboardPage?'page':undefined}>Sıralama</a>
-        <a href="/hesap" aria-current={accountPage?'page':undefined}>Hesabım</a>
+        <Link href="/" aria-current={route.kind === 'home' ? 'page' : undefined}>Günlük maç</Link>
+        <Link href="/arsiv" aria-current={archiveActive ? 'page' : undefined}>Arşiv</Link>
+        <Link href="/siralama" aria-current={leaderboardPage ? 'page' : undefined}>Sıralama</Link>
+        <Link href="/hesap" aria-current={accountPage ? 'page' : undefined}>Hesabım</Link>
       </nav>
-      {adminPage ? <><Suspense fallback={<p>Yönetim yükleniyor…</p>}><Admin /></Suspense></> : accountPage ? <Account page /> : leaderboardPage ? <><Leaderboard /></> : archivePage ? <><Archive /></> : round !== null ? <>
-        <section className="archive-play" aria-label="Arşiv antrenmanı"><p><a href="/arsiv">← Arşive dön</a></p>
-          {uuidPattern.test(round)?<Game archiveRound={round}/>:<p>Arşiv turu bulunamadı.</p>}
-        </section>
-      </> : <>
-      <section className="hero" aria-labelledby="title">
-        <p className="eyebrow">BİLDİĞİN FUTBOL. BEKLENMEDİK CEVAPLAR.</p>
-        <h1 id="title">Futbol hafızanı<br /><em>doksana gönder.</em></h1>
-        <p className="intro">Her gün beş soru. Her doğru cevap gol.<br />Cevabın ne kadar nadirse puanın o kadar yüksek.</p>
+      <ErrorBoundary
+        resetKey={path}
+        onReset={() => {
+          if (route.kind === 'admin') setAdminView(() => createLazyAdmin())
+        }}
+      >
+        {route.kind === 'admin' ? (
+          <Suspense fallback={<p>Yönetim yükleniyor…</p>}><AdminView /></Suspense>
+        ) : route.kind === 'account' ? (
+          <Account page />
+        ) : route.kind === 'leaderboard' ? (
+          <Leaderboard />
+        ) : route.kind === 'archive' ? (
+          <Archive />
+        ) : route.kind === 'archive-round' ? (
+          <section className="archive-play" aria-label="Arşiv antrenmanı">
+            <p><Link href="/arsiv">← Arşive dön</Link></p>
+            {uuidPattern.test(route.roundId) ? <Game key={route.roundId} archiveRound={route.roundId} /> : <p>Arşiv turu bulunamadı.</p>}
+          </section>
+        ) : route.kind === 'home' ? (
+          <section className="hero" aria-labelledby="title">
+            <p className="eyebrow">BİLDİĞİN FUTBOL. BEKLENMEDİK CEVAPLAR.</p>
+            <h1 id="title">Futbol hafızanı<br /><em>doksana gönder.</em></h1>
+            <p className="intro">Her gün beş soru. Her doğru cevap gol.<br />Cevabın ne kadar nadirse puanın o kadar yüksek.</p>
 
-        <div className="rules" aria-label="Oyunun temel kuralları">
-          <p><strong>5</strong><span>günlük soru</span></p>
-          <p><strong>30 <small>sn</small></strong><span>her soru için</span></p>
-          <p><strong>500</strong><span>en yüksek puan</span></p>
-        </div>
+            <div className="rules" aria-label="Oyunun temel kuralları">
+              <p><strong>5</strong><span>günlük soru</span></p>
+              <p><strong>30 <small>sn</small></strong><span>her soru için</span></p>
+              <p><strong>500</strong><span>en yüksek puan</span></p>
+            </div>
 
-        <RarityGuide />
-        <p className="content-cutoff">Sorular 2025–26 sezonu sonuna kadarki bilgileri kapsar.</p>
-        <Game />
-      </section></>}
+            <RarityGuide />
+            <p className="content-cutoff">Sorular 2025–26 sezonu sonuna kadarki bilgileri kapsar.</p>
+            <Game />
+          </section>
+        ) : (
+          <NotFound />
+        )}
+      </ErrorBoundary>
 
       <footer>Türk futbolundan beş soru. <span>Her gün yeni bir maç.</span></footer>
     </main>

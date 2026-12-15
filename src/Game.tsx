@@ -1,4 +1,5 @@
 import { request, ApiError } from './api'
+import { Link } from './router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
@@ -300,7 +301,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       <ul className="result-list">{state.questions.map((q) => <li key={q.position}>
         {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
       </li>)}</ul>
-      {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
+      {archiveRound ? <p><Link href="/arsiv">Yeni deneme için arşive dön →</Link></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
         : <p>Yeni oyun 00.00’da.</p>}
     </div>}
     </div>
