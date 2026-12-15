@@ -1,8 +1,8 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
+import { MANAGED_SCHEMAS, MIGRATION_LOCK_KEY, forwardHistoryGuardSql, migrationBootstrapSql, prepareMigrations } from './hosted-migrations.ts'
 import type { Migration } from './hosted-migrations.ts'
 
 export type Query = (sql: string, readOnly: boolean, options?: { responseLimit: 'backup' }) => Promise<Record<string, unknown>[]>
-const schemas = ['doksana_content', 'doksana_game', 'doksana_auth', 'doksana_admin', 'doksana_ops', 'doksana_migrations']
 const hash = (value: string) => createHash('sha256').update(value).digest('hex')
 export function literal(value: string) {
   let tag = '$doksana_' + hash(value).slice(0, 16) + '$'
@@ -11,7 +11,7 @@ export function literal(value: string) {
 }
 const ident = (value: string) => '"' + value.replaceAll('"', '""') + '"'
 const relation = (schema: string, name: string) => ident(schema) + '.' + ident(name)
-const scope = '(' + schemas.map(literal).join(',') + ')'
+const scope = '(' + MANAGED_SCHEMAS.map(literal).join(',') + ')'
 
 export function canonical(value: unknown): string {
   if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']'
@@ -21,39 +21,22 @@ export function canonical(value: unknown): string {
 
 /** Tek transaction; API bağlantı havuzunda session kilidi bırakmaz. */
 export function httpsMigrationsSql(items: Migration[]) {
-  if (!items.length) throw new Error('Migration listesi boş.')
-  const names = new Set<string>()
-  for (const item of items) {
-    if (!/^\d{12}_[a-z0-9_]+\.sql$/.test(item.name) || names.has(item.name) || !/^begin;/i.test(item.sql.trim()) || !/commit;\s*$/i.test(item.sql)) throw new Error('Migration dosyası geçersiz.')
-    names.add(item.name)
-  }
-  const blocks = items.map(item => {
-    const checksum = hash(item.sql)
-    const body = item.sql.trim().replace(/^begin;/i, '').replace(/commit;\s*$/i, '')
+  const prepared = prepareMigrations(items)
+  const blocks = prepared.map(({ name, sql, checksum }) => {
+    const body = sql.trim().replace(/^begin;/i, '').replace(/commit;\s*$/i, '')
     const block = `begin
-      if exists(select 1 from doksana_migrations.applied where filename=${literal(item.name)} and checksum<>${literal(checksum)}) then raise exception 'Migration checksum değişmiş.'; end if;
-      if not exists(select 1 from doksana_migrations.applied where filename=${literal(item.name)}) then
+      if exists(select 1 from doksana_migrations.applied where filename=${literal(name)} and checksum<>${literal(checksum)}) then raise exception 'Migration checksum değişmiş.'; end if;
+      if not exists(select 1 from doksana_migrations.applied where filename=${literal(name)}) then
         execute ${literal(body)};
-        insert into doksana_migrations.applied(filename,checksum) values(${literal(item.name)},${literal(checksum)});
+        insert into doksana_migrations.applied(filename,checksum) values(${literal(name)},${literal(checksum)});
       end if;
     end;`
-    return 'do '+literal(block)+';'
+    return 'do ' + literal(block) + ';'
   })
   return `begin;
-    select pg_advisory_xact_lock(hashtextextended('doksana:migrations',4195));
-    do $bootstrap$ begin
-      if to_regclass('doksana_migrations.applied') is null then
-        if exists(select 1 from pg_namespace where nspname in ${scope}) then raise exception 'Mevcut şemanın migration geçmişi bilinmiyor.'; end if;
-        create schema doksana_migrations;
-        create table doksana_migrations.applied(filename text primary key,checksum text not null check(checksum~'^[a-f0-9]{64}$'),applied_at timestamptz not null default clock_timestamp());
-        alter table doksana_migrations.applied enable row level security;
-        revoke all on schema doksana_migrations from public,anon,authenticated,service_role;
-        revoke all on doksana_migrations.applied from public,anon,authenticated,service_role;
-      end if;
-    end; $bootstrap$;
-    do $history$ begin
-      if exists(select 1 from doksana_migrations.applied where filename not in (${[...names].map(literal).join(',')})) then raise exception 'DB migration geçmişi bu sürümden ileride.'; end if;
-    end; $history$;
+    select pg_advisory_xact_lock(${MIGRATION_LOCK_KEY});
+    ${migrationBootstrapSql()}
+    ${forwardHistoryGuardSql(prepared.map(item => item.name))}
     ${blocks.join('\n')}
     notify pgrst,'reload schema';
     commit;`
