@@ -8,6 +8,7 @@ it('içerik komutu kimlik/puan enjekte ettirmez; metin ve koleksiyon sınırlar�
   const requestId=crypto.randomUUID()
   expect(parseAdminCommand({requestId,action:'create',payload:{key:'Q36',topic:'Konu',pool_group:'primary',prompt:'Soru',scope_note:'Kapsam',reason:'Yeni soru'}})).toMatchObject({action:'create'})
   expect(()=>parseAdminCommand({requestId,action:'role_grant',payload:{user_id:'other'}})).toThrow()
+  expect(()=>parseAdminCommand({requestId,action:'clone',payload:{id:crypto.randomUUID(),reason:'Kapalı revizyon'}})).toThrow()
   expect(()=>parseAdminCommand({requestId,action:'create',payload:{key:'Q36',topic:'Konu',pool_group:'primary',prompt:'Soru',scope_note:'Kapsam',reason:'Yeni soru',user_id:'other'}})).toThrow()
 })
 it('kaynakta HTTPS ve izinli cevap alanları gerekir; ölçülmüş popülerlik uydurulamaz',()=>{

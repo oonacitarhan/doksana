@@ -72,7 +72,8 @@ it('komut yanıtı kaybolsa aynı istek tek sürüm oluşturur; bozuk tarih ve f
   expect(game.db.sql('select count(*) from doksana_content.question_versions;')).toBe(count)
   expect((await d.request('/api/yonetim/takvim?before=2026-02-30')).status).toBe(400)
   expect((await d.request('/api/yonetim/sorular?user_id=other')).status).toBe(400)
-  expect((await d.request('/api/yonetim/komut','POST',JSON.stringify({requestId:crypto.randomUUID(),action:'clone',payload:{id:version,reason:'Fazla alan'},user_id:user}))).status).toBe(400)
+  expect((await d.request('/api/yonetim/komut','POST',JSON.stringify({requestId:crypto.randomUUID(),action:'plan',payload:{id:version,expected:0,reason:'Fazla alan'},user_id:user}))).status).toBe(400)
+  expect((await d.request('/api/yonetim/komut','POST',body('clone',{id:version,reason:'Kapalı revizyon'}))).status).toBe(400)
 })
 it('takvimden başlamamış beşli değiştirilir; ilk sorudan sonra HTTP 409 ve kilit nedeni döner',async()=>{
   const d=device();await login(d);grant()
