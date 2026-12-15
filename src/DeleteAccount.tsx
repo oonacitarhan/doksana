@@ -28,7 +28,7 @@ export default function DeleteAccount() {
     <p>Silme isteği tüm cihaz oturumlarını kapatır. Sağlayıcıya ulaşılamazsa işlem bağlantı gelince yeniden denenir. Yedek kopyaları en fazla 7 günlük saklama süresi dolunca kaldırılır.</p>
     {available?<form onSubmit={event=>{event.preventDefault();void remove()}}>
       <label>Onaylamak için HESABIMI SİL yaz<input value={confirmation} onChange={event=>setConfirmation(event.target.value)} autoComplete="off" disabled={busy}/></label>
-      <button type="submit" disabled={busy||confirmation!=='HESABIMI SİL'}>{busy?'Silme isteği gönderiliyor…':'Hesabımı kalıcı olarak sil'}</button>
+      <button className="btn-danger" type="submit" disabled={busy||confirmation!=='HESABIMI SİL'} aria-busy={busy||undefined}>{busy?'Silme isteği gönderiliyor…':'Hesabımı kalıcı olarak sil'}</button>
     </form>:<p>Bu ortamda hesap silme henüz açılmadı.</p>}
     {error&&<p role="alert">{error}</p>}
   </details>

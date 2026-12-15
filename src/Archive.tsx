@@ -60,13 +60,13 @@ export default function Archive() {
         </div>)}</dl>
         <div className="archive-actions">
           {day.active_round_id&&<a className="continue-practice" href={`/arsiv/tur/${day.active_round_id}`}>Yarım antrenmana devam et</a>}
-          <button type="button" disabled={opening!==null} onClick={()=>void practice(day.play_date)}>
+          <button className="btn-primary" type="button" disabled={opening!==null} aria-busy={opening===day.play_date||undefined} onClick={()=>void practice(day.play_date)}>
             {opening===day.play_date?'Tur açılıyor…':retryDays.includes(day.play_date)?'Aynı açma isteğini yeniden dene':'Yeni antrenman'}
           </button>
         </div>
       </li>)}</ol>
-      {page?.next_before&&<button type="button" disabled={busy} onClick={()=>void more()}>{busy?'Yükleniyor…':'Daha eski günler'}</button>}
-      {message&&!busy&&<button type="button" onClick={()=>{setBusy(true);setRevision(value=>value+1)}}>Listeyi yeniden yükle</button>}
+      {page?.next_before&&<button className="btn-secondary" type="button" disabled={busy} aria-busy={busy||undefined} onClick={()=>void more()}>{busy?'Yükleniyor…':'Daha eski günler'}</button>}
+      {message&&!busy&&<button className="btn-secondary" type="button" onClick={()=>{setBusy(true);setRevision(value=>value+1)}}>Listeyi yeniden yükle</button>}
     </>}
     <p className="archive-note">Yalnız İstanbul’da günü bitmiş yayınlar açılır. Son ve en iyi antrenman özetlerin hesabın boyunca saklanır. Normalize gönderimler 30 gün sonra silinir; daha eski içerik düzeltmelerinde bütün yanlış denemeler yeniden değerlendirilemez.</p>
     <a href="/">Bugünün maçına dön →</a>

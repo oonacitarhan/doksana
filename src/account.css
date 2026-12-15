@@ -4,19 +4,17 @@
 .account-page h1 { margin-bottom: 1.5rem; }
 .account-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1.2rem; }
 .account-actions form { margin: 0; }
-.account-connected { color: #97e1b1; font-size: .85rem; }
+.account-connected { color: var(--accent-success); font-size: .85rem; }
 .account a { color: inherit; text-underline-offset: .2rem; }
 .account-note { font-size: .8rem; line-height: 1.6; opacity: .75; max-width: 34rem; margin: .7rem auto; }
 .account.account-compact { width:auto; max-width:60%; margin:0; text-align:right; }
 .account-compact form { margin:0; }
-.account-compact :is(.google-button,.account-link) { font-size:12px; padding:10px; min-height:42px; }
-.account-compact :is(p,.account-note) { margin:4px 0; font-size:11px; }
-.google-button { background: #fff; color: #17221e; border: 1px solid #d5e0d8; border-radius: .45rem; padding: .7rem 1.1rem; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
-.text-button { border: 0; background: transparent; color: inherit; text-decoration: underline; text-underline-offset: .2rem; font: inherit; font-size: .85rem; cursor: pointer; padding: .4rem; }
+.account-compact :is(.google-button,.account-link) { display:inline-flex; align-items:center; justify-content:center; font-size:12px; padding:10px; min-height:var(--touch-target-min); }
+.account-compact :is(p,.account-note) { margin:var(--space-1) 0; font-size:11px; }
+.google-button { background: #fff; color: #17221e; border: 1px solid #d5e0d8; border-radius: var(--radius-md); padding: .7rem 1.1rem; min-height: var(--touch-target-min); font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
 .back-to-game { display: inline-block; margin-top: 1.5rem; }
-.account-delete { margin:2rem 0; padding:1rem 0; border-top:1px solid #536577; text-align:left; line-height:1.65; }
-.account-delete summary { min-height:44px; cursor:pointer; font-weight:650; }
+.account-delete { margin:2rem 0; padding:1rem 0; border-top:1px solid var(--border-default); text-align:left; line-height:1.65; }
+.account-delete summary { min-height:var(--touch-target-min); cursor:pointer; font-weight:650; }
 .account-delete form, .account-delete label { display:grid; gap:.65rem; }
-.account-delete input { width:100%; min-width:0; min-height:44px; padding:.65rem; font:inherit; color:#f3f4f6; background:#0b1420; border:1px solid #718598; border-radius:8px; }
-.account-delete button { min-height:44px; padding:.75rem 1rem; font:inherit; color:#ffe8e8; background:#301b22; border:1px solid #b86c6c; border-radius:8px; cursor:pointer; }
-.account-delete button:disabled { opacity:.5; cursor:default; }
+.account-delete input { width:100%; min-width:0; min-height:var(--touch-target-min); padding:.65rem; font:inherit; color:var(--text-primary); background:var(--bg-canvas); border:1px solid var(--border-strong); border-radius:var(--radius-md); }
+.account-delete button { min-height:var(--touch-target-min); padding:.75rem 1rem; }
