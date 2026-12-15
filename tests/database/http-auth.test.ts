@@ -89,6 +89,7 @@ it('eşzamanlı istekler tokenı bir kez yeniler; ağ hatası misafire geçirmez
   const initial = provider.rotations
   const results = await Promise.all([a.request('/api/hesap'), a.request('/api/hesap')])
   expect(results.map((r) => r.status)).toEqual([200, 200]); expect(provider.rotations - initial).toBe(1)
+  game.db.sql(`update doksana_auth.sessions set access_expires_at = clock_timestamp() where session_hash = '${hash}';`)
   provider.unavailable(true)
   expect((await a.request('/api/turlar', 'POST')).status).toBe(503)
   expect(game.db.sql('select count(*) from doksana_auth.sessions;')).toBe('2')
