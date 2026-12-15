@@ -1,7 +1,7 @@
 import { parseGameState } from '../shared/game'
 import type { GameState } from '../shared/game'
 import { goalTarget } from './penalty'
-export interface ShareShot { position: number; points: number; x: number | null; y: number | null; region: string }
+interface ShareShot { position: number; points: number; x: number | null; y: number | null; region: string }
 export interface ShareModel { total: number; dateLabel: string; label: string; text: string; url: string; filename: string; shots: ShareShot[] }
 export function shareModel(value: GameState, address: string): ShareModel {
   const state=parseGameState(value)

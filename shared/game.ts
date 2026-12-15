@@ -1,4 +1,4 @@
-export type QuestionStatus = 'ready' | 'active' | 'goal' | 'expired'
+type QuestionStatus = 'ready' | 'active' | 'goal' | 'expired'
 export interface QuestionState {
   position: number
   status: QuestionStatus
@@ -12,7 +12,7 @@ export interface QuestionState {
   tier: number | null
   side: 'left' | 'right' | null
 }
-export interface PublicationInfo {
+interface PublicationInfo {
   publication_id: string
   publication_revision: number
   scoring_version: string
@@ -22,7 +22,7 @@ export interface PublicationInfo {
   closes_at: string
   server_now: string
 }
-export type TodayInfo = { available: false } | ({ available: true; question_count: 5 } & PublicationInfo)
+type TodayInfo = { available: false } | ({ available: true; question_count: 5 } & PublicationInfo)
 export interface GameState extends Omit<PublicationInfo, 'closes_at'> {
   closes_at: string | null
   id: string
@@ -33,8 +33,8 @@ export interface GameState extends Omit<PublicationInfo, 'closes_at'> {
   revision: number
   questions: QuestionState[]
 }
-export type AnswerOutcome = 'wrong' | 'ambiguous' | 'goal' | 'expired' | 'finished'
-export interface AnswerResult { outcome: AnswerOutcome; duplicate: boolean; state: GameState }
+type AnswerOutcome = 'wrong' | 'ambiguous' | 'goal' | 'expired' | 'finished'
+interface AnswerResult { outcome: AnswerOutcome; duplicate: boolean; state: GameState }
 
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export function isRecord(value: unknown): value is Record<string, unknown> {

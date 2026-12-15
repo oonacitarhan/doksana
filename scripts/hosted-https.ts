@@ -59,7 +59,7 @@ export function httpsMigrationsSql(items: Migration[]) {
     commit;`
 }
 
-export type Table = { schema: string; name: string; columns: { name: string; generated: string }[]; dependencies: string[] }
+type Table = { schema: string; name: string; columns: { name: string; generated: string }[]; dependencies: string[] }
 export type Catalog = { tables: Table[]; sequences: { schema: string; name: string }[]; [key: string]: unknown }
 export type Snapshot = { catalog: Catalog; tables: { schema: string; name: string; rows: string }[]; sequences: { schema: string; name: string; last_value: string; is_called: boolean }[] }
 export type Backup = { format: 'doksana-https-backup-v1'; project: string; created_at: string; migrations: Migration[]; snapshot: Snapshot }

@@ -4,7 +4,7 @@ import{parseLeaderboard,parseMyRank}from'../shared/leaderboard'
 import type{Leaderboard as Board,MyRank,RankRow}from'../shared/leaderboard'
 import{request,ApiError}from'./api'
 import'./leaderboard.css'
-export function RankTable({entries}:{entries:RankRow[]}){
+function RankTable({entries}:{entries:RankRow[]}){
   return<div className="rank-scroll"><table className="rank-table"><caption>En fazla 50 oyuncu · Eşit puan, eşit sıra</caption>
     <thead><tr><th scope="col">Sıra</th><th scope="col">Takma ad</th><th scope="col">Puan</th></tr></thead>
     <tbody>{entries.map(row=><tr key={row.nickname}><td>{row.rank}</td><th scope="row">{row.nickname}</th><td>{row.total_points} / 500</td></tr>)}</tbody></table></div>
