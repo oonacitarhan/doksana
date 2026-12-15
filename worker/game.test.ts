@@ -11,7 +11,7 @@ const state = { id: '00000000-0000-4000-8000-000000000001', mode: 'official', is
   closes_at: '2026-11-06T21:00:00Z', server_now: '2026-11-06T12:00:00Z', total_points: 0,
   completed_at: null, revision: 0, questions: Array.from({ length: 5 }, (_, index) => ({ position: index + 1,
     status: 'ready', prompt: null, scope_note: null, started_at: null, deadline: null,
-    points: 0, revision: 0, answer: null, tier: null, side: null })) }
+    points: 0, revision: 0, answer: null, tier: null, side: null, sample_answers: null })) }
 beforeEach(() => stubUpstream(vi.fn()))
 afterEach(() => vi.unstubAllGlobals())
 
@@ -99,6 +99,20 @@ describe('Oyun HTTP sınırı', () => {
     expect(await response.text()).not.toContain('Gelecek soru')
   })
 
+  it('devam eden turda sızan örnek cevapları HTTP sınırında reddeder', async () => {
+    stubUpstream(vi.fn().mockResolvedValue(Response.json({
+      ...state,
+      questions: state.questions.map((q) => q.position === 1
+        ? { ...q, sample_answers: [{ display_name: 'Sızmamalı Oyuncu', tier: 5 }] }
+        : q),
+    })))
+    const response = await app.request('https://doksana.example/api/turlar', {
+      method: 'POST', headers: { Origin: 'https://doksana.example' },
+    }, bindings)
+    expect(response.status).toBe(503)
+    expect(await response.text()).not.toContain('Sızmamalı Oyuncu')
+  })
+
   it('istemciden gün veya yayın sürümü seçmez; soru konumunu 1–5 ile sınırlar', async () => {
     const fetcher = vi.fn(); stubUpstream( fetcher)
     const headers = { Origin: 'https://doksana.example', Cookie: `__Host-doksana_guest=${'a'.repeat(43)}`, 'Content-Type': 'application/json' }
@@ -136,6 +150,57 @@ describe('Beşli yanıt sözleşmesi', () => {
       scope_note: 'Sentetik kapsam', started_at: state.server_now, deadline: '2026-11-06T12:00:30Z' }
     expect(() => parseGameState({ ...state, questions: [active, { ...active, position: 2 }, ...state.questions.slice(2)] })).toThrow()
     expect(() => parseGameState({ ...state, questions: [{ ...active, deadline: '2026-11-07T12:00:30Z' }, ...state.questions.slice(1)] })).toThrow()
+  })
+
+  it('örnek cevapları yalnız tamamlanmış turda kabul eder; devam eden turda reddeder', () => {
+    const samples = [
+      { display_name: 'Hakan Şükür', tier: 1, extra: 'gizli' },
+      { display_name: 'Arda Güler', tier: 5 },
+    ]
+    const completed = {
+      ...state,
+      status: 'completed',
+      completed_at: state.server_now,
+      total_points: 100,
+      questions: state.questions.map((q, index) => ({
+        ...q,
+        status: index === 0 ? 'goal' : 'expired',
+        prompt: `Soru ${q.position}`,
+        scope_note: '2025-26 sezonu dahil.',
+        started_at: '2026-11-06T11:55:00Z',
+        deadline: '2026-11-06T11:55:30Z',
+        points: index === 0 ? 100 : 0,
+        answer: index === 0 ? 'Arda Güler' : null,
+        tier: index === 0 ? 5 : null,
+        side: index === 0 ? 'left' : null,
+        sample_answers: samples,
+      })),
+    }
+    const parsed = parseGameState(completed)
+    expect(parsed.questions[0].sample_answers).toEqual([
+      { display_name: 'Hakan Şükür', tier: 1 },
+      { display_name: 'Arda Güler', tier: 5 },
+    ])
+    expect(() => parseGameState({
+      ...state,
+      questions: state.questions.map((q) => q.position === 1 ? { ...q, sample_answers: [] } : q),
+    })).toThrow()
+    expect(() => parseGameState({
+      ...state,
+      questions: state.questions.map((q) => q.position === 1 ? { ...q, sample_answers: samples } : q),
+    })).toThrow()
+    expect(() => parseGameState({
+      ...completed,
+      questions: completed.questions.map((q) => q.position === 1
+        ? { ...q, sample_answers: [...samples, { display_name: 'Üçüncü', tier: 4 }, { display_name: 'Dördüncü', tier: 4 }] }
+        : q),
+    })).toThrow()
+    expect(() => parseGameState({
+      ...completed,
+      questions: completed.questions.map((q) => q.position === 1
+        ? { ...q, sample_answers: [{ display_name: 'Hatalı', tier: 6 }] }
+        : q),
+    })).toThrow()
   })
 })
 
