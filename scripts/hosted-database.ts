@@ -4,9 +4,9 @@ import { randomBytes, createCipheriv, createHash } from 'node:crypto'
 import { parseEnv } from 'node:util'
 import { checkDeploymentConnections } from './deployment-settings.ts'
 import { loadMigrations, migrationsSql } from './hosted-migrations.ts'
+import { POSTGRES_17_IMAGE } from './database.ts'
 
 // Hosted proje PG17; istemci sabit resmî imajdır. DB parolası Docker argümanına yazılmaz.
-const image='postgres:17-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac'
 const flags=process.argv.slice(2)
 if(flags.some(flag=>!['--apply','--backup'].includes(flag)))throw new Error('Geçersiz DB komutu.')
 const values=parseEnv(readFileSync('.dev.vars','utf8'))
@@ -16,7 +16,7 @@ const url=new URL(connection)
 const pg={PGHOST:url.hostname,PGPORT:url.port||'5432',PGUSER:decodeURIComponent(url.username),PGPASSWORD:decodeURIComponent(url.password),PGDATABASE:url.pathname.slice(1),PGSSLMODE:url.searchParams.get('sslmode')!,PGCONNECT_TIMEOUT:'10'}
 if(Object.values(pg).some(value=>/[\r\n\0]/.test(value)))throw new Error('DB bağlantı alanı geçersiz.')
 function command(tool:'psql'|'pg_dump',args:string[],input?:string){
-  const result=spawnSync('docker',['run','--rm','--interactive','--network','host','--user','postgres','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--pids-limit','64','--memory','256m',...Object.keys(pg).flatMap(key=>['--env',key]),image,tool,...args],{input,env:{...process.env,...pg},encoding:'utf8',timeout:120000,maxBuffer:32*1024*1024})
+  const result=spawnSync('docker',['run','--rm','--interactive','--network','host','--user','postgres','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--pids-limit','64','--memory','256m',...Object.keys(pg).flatMap(key=>['--env',key]),POSTGRES_17_IMAGE,tool,...args],{input,env:{...process.env,...pg},encoding:'utf8',timeout:120000,maxBuffer:32*1024*1024})
   if(result.error||result.status!==0){
     mkdirSync('.local',{recursive:true,mode:0o700});writeFileSync('.local/hosted-db-hata.log',result.stderr||'DB işlemi tamamlanamadı.',{mode:0o600});chmodSync('.local/hosted-db-hata.log',0o600)
     throw new Error('DB işlemi tamamlanamadı; özel hata kaydı .local/hosted-db-hata.log içinde. Parola/bağlantı chate yazılmadı.')
