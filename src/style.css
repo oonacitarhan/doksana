@@ -91,6 +91,15 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px so
 .total-score { display:flex; justify-content:space-between; gap:12px; font-variant-numeric:tabular-nums; }
 .total-score strong { color:#ffd166; }
 .result-list { padding-left:20px; font-size:14px; line-height:1.9; }
+.status-root { display:flex; align-items:center; justify-content:center; padding-block:32px; }
+.status-view { max-width:560px; margin:36px auto 56px; text-align:center; }
+.status-card { border:1px solid #536577; border-radius:16px; padding:clamp(24px,5vw,40px); background:#101f2d; text-align:center; width:100%; max-width:560px; }
+.status-card .wordmark { margin:0 0 12px; }
+.status-card h1 { font-size:clamp(28px,5vw,44px); margin:10px 0 14px; letter-spacing:-1.2px; }
+.status-copy { color:#c1cdd7; font-size:15px; line-height:1.65; margin:0 auto 24px; max-width:44ch; }
+.status-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
+.status-link { display:inline-flex; align-items:center; justify-content:center; border:1px solid #718598; border-radius:8px; padding:12px 18px; min-height:46px; color:#f3f4f6; background:#172b3e; font-weight:600; }
+.status-link.primary { background:#ffd166; color:#0b1420; border-color:#ffd166; font-weight:800; }
 @media (max-width: 480px) {
   .masthead { padding: 12px 0; }
   .edition { font-size: 8px; letter-spacing:.5px; }

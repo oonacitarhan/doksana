@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isRecord } from '../shared/game'
+import { Link } from './router'
 export default function DeleteAccount() {
   const [available, setAvailable] = useState(false)
   const [confirmation, setConfirmation] = useState('')
@@ -22,7 +23,7 @@ export default function DeleteAccount() {
     } catch { setError('Yanıt alınamadı. İsteğin kaydedilmiş olabilir; hesap sayfasını yenileyerek durumu kontrol et.') }
     finally { setBusy(false) }
   }
-  if(accepted)return <div role="status"><p>Silme isteğin kaydedildi. Tüm cihaz oturumların kapatıldı. Hesabın ve sonuçların düzenli temizlikte silinecek; bu sırada yeniden giriş yapma.</p><a href="/hesap">Hesap durumunu yenile</a></div>
+  if(accepted)return <div role="status"><p>Silme isteğin kaydedildi. Tüm cihaz oturumların kapatıldı. Hesabın ve sonuçların düzenli temizlikte silinecek; bu sırada yeniden giriş yapma.</p><Link href="/hesap">Hesap durumunu yenile</Link></div>
   return <details className="account-delete"><summary>Hesabımı sil</summary>
     <p>Google bağlantın, takma adın, tüm resmî sonuçların ve antrenmanların kalıcı olarak silinir. Google hesabının kendisi silinmez. İşlem geri alınamaz.</p>
     <p>Silme isteği tüm cihaz oturumlarını kapatır. Sağlayıcıya ulaşılamazsa işlem bağlantı gelince yeniden denenir. Yedek kopyaları en fazla 7 günlük saklama süresi dolunca kaldırılır.</p>

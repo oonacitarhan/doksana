@@ -3,6 +3,7 @@ import type{FormEvent}from'react'
 import{parseLeaderboard,parseMyRank}from'../shared/leaderboard'
 import type{Leaderboard as Board,MyRank,RankRow}from'../shared/leaderboard'
 import{request,ApiError}from'./api'
+import{Link}from'./router'
 import'./leaderboard.css'
 export function RankTable({entries}:{entries:RankRow[]}){
   return<div className="rank-scroll"><table className="rank-table"><caption>En fazla 50 oyuncu · Eşit puan, eşit sıra</caption>
@@ -38,7 +39,7 @@ export default function Leaderboard(){
       <p>{board.total_players} uygun resmî sonuç. Aynı puan aynı sırayı paylaşır; hız eşitliği bozmaz.</p>
       {board.entries.length?<RankTable entries={board.entries}/>:<p>Henüz uygun bir resmî sonuç yok.</p>}
       <section className="my-rank" aria-labelledby="my-rank-title"><h2 id="my-rank-title">Senin sıran</h2>
-        {ownBusy?<p>Kontrol ediliyor…</p>:ownError?<p role="status">{ownError}</p>:mine?.eligible?<p><strong>{mine.rank}. sıra</strong> · {mine.nickname} · {mine.total_points} / 500</p>:mine?<p>{mine.reason==='nickname'?<>Listeye katılmak için <a href="/hesap">takma adını seç</a>.</>:mine.reason==='not_finished'?'Bu günün resmî turunu tamamladığında sıran burada görünür.':'Bu sonuç kamu sıralamasına dahil değil.'}</p>:<p>Kendi sıran için <a href="/hesap">Google ile giriş yap</a>.</p>}
+        {ownBusy?<p>Kontrol ediliyor…</p>:ownError?<p role="status">{ownError}</p>:mine?.eligible?<p><strong>{mine.rank}. sıra</strong> · {mine.nickname} · {mine.total_points} / 500</p>:mine?<p>{mine.reason==='nickname'?<>Listeye katılmak için <Link href="/hesap">takma adını seç</Link>.</>:mine.reason==='not_finished'?'Bu günün resmî turunu tamamladığında sıran burada görünür.':'Bu sonuç kamu sıralamasına dahil değil.'}</p>:<p>Kendi sıran için <Link href="/hesap">Google ile giriş yap</Link>.</p>}
       </section></>)}
     {!busy&&<button type="button" onClick={()=>reload()}>Sıralamayı yeniden yükle</button>}
     <p className="rank-note">Yalnız Google hesabı ve seçilmiş takma adı olanların resmî sonuçları listelenir. Antrenmanlar dahil değildir. Eşit puanlı adların alfabetik görünümü sıralarını değiştirmez.</p>

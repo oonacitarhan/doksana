@@ -4,6 +4,7 @@ import type { ArchiveDay, ArchivePage } from '../shared/archive'
 import { parseGameState } from '../shared/game'
 import './archive.css'
 import { request, ApiError } from './api'
+import { Link, navigate } from './router'
 const dateLabel = (day: string) => new Intl.DateTimeFormat('tr-TR', {dateStyle:'long',timeZone:'Europe/Istanbul'}).format(new Date(`${day}T12:00:00Z`))
 export default function Archive() {
   const [days,setDays]=useState<ArchiveDay[]>([])
@@ -42,7 +43,7 @@ export default function Archive() {
     try{
       const state=parseGameState((await request(`/api/arsiv/${day}/turlar`,{requestId},15000)).value)
       if(state.mode!=='practice'||state.play_date!==day)throw new Error('Antrenman yanıtı geçersiz.')
-      if(alive.current)window.location.assign(`/arsiv/tur/${state.id}`)
+      if(alive.current)navigate(`/arsiv/tur/${state.id}`)
     }catch(error){if(alive.current){setMessage(error instanceof Error?error.message:'Tur açılamadı. Aynı isteği yeniden deneyebilirsin.');setRetryDays(current=>current.includes(day)?current:[...current,day])}}
     finally{if(alive.current)setOpening(null)}
   }
@@ -51,7 +52,7 @@ export default function Archive() {
     <p>Her tekrar ayrı bir antrenman. Resmî sonucun değişmez.<br/>Her soruyu sen başlatırsın; soru başına 30 saniyen var.</p>
     {busy&&!page&&<p role="status">Geçmiş günler yükleniyor…</p>}
     {message&&<p role="alert">{message}</p>}
-    {login?<p>Arşive erişmek için <a href="/hesap">Google ile giriş yap</a>.</p>:<>
+    {login?<p>Arşive erişmek için <Link href="/hesap">Google ile giriş yap</Link>.</p>:<>
       {!busy&&page&&days.length===0&&<p>Henüz bitmiş bir yayın günü yok. İlk maç gününden sonra burada olacak.</p>}
       <ol className="archive-days">{days.map(day=><li key={day.play_date}>
         <header><h2><time dateTime={day.play_date}>{dateLabel(day.play_date)}</time></h2>{day.is_demo&&<span className="badge">SENTETİK DENEME</span>}</header>
@@ -59,7 +60,7 @@ export default function Archive() {
           <dt>{label}</dt><dd>{result?`${result.total_points} / 500`:'—'}</dd>
         </div>)}</dl>
         <div className="archive-actions">
-          {day.active_round_id&&<a className="continue-practice" href={`/arsiv/tur/${day.active_round_id}`}>Yarım antrenmana devam et</a>}
+          {day.active_round_id&&<Link className="continue-practice" href={`/arsiv/tur/${day.active_round_id}`}>Yarım antrenmana devam et</Link>}
           <button type="button" disabled={opening!==null} onClick={()=>void practice(day.play_date)}>
             {opening===day.play_date?'Tur açılıyor…':retryDays.includes(day.play_date)?'Aynı açma isteğini yeniden dene':'Yeni antrenman'}
           </button>
@@ -69,6 +70,6 @@ export default function Archive() {
       {message&&!busy&&<button type="button" onClick={()=>{setBusy(true);setRevision(value=>value+1)}}>Listeyi yeniden yükle</button>}
     </>}
     <p className="archive-note">Yalnız İstanbul’da günü bitmiş yayınlar açılır. Son ve en iyi antrenman özetlerin hesabın boyunca saklanır. Normalize gönderimler 30 gün sonra silinir; daha eski içerik düzeltmelerinde bütün yanlış denemeler yeniden değerlendirilemez.</p>
-    <a href="/">Bugünün maçına dön →</a>
+    <Link href="/">Bugünün maçına dön →</Link>
   </section>
 }
