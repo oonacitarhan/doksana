@@ -4,17 +4,28 @@
 .archive { max-width:50rem; margin:2rem auto 4rem; text-align:center; }
 .archive h1 { margin-bottom:1.5rem; }
 .archive>p { line-height:1.7; }
+.archive-feedback { color:#97e1b1; font-size:.9rem; margin:1rem auto; }
+.archive-guest-banner { display:flex; align-items:center; justify-content:space-between; gap:1rem 1.5rem; flex-wrap:wrap; text-align:left; background:#10202d; border:1px solid #ffd16666; border-radius:12px; padding:1.1rem 1.3rem; margin:1.6rem 0; }
+.archive-guest-banner form { margin:0; flex:none; }
+.archive-guest-title { margin:0 0 .3rem; font-weight:700; color:#ffd166; font-size:.95rem; }
+.archive-guest-copy { margin:0; color:#c1cdd7; font-size:.85rem; line-height:1.55; max-width:30rem; }
 .archive-days { list-style:none; padding:0; margin:2rem 0; display:grid; gap:1.2rem; text-align:left; }
 .archive-days>li { background:#10202d; border:1px solid #536577; border-radius:12px; padding:1.3rem; }
 .archive-days header { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
 .archive-days h2 { font-size:1.1rem; margin:0; }
-.archive-days dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; padding:1rem 0; }
+.archive-topics { list-style:none; padding:0; margin:.85rem 0 0; display:flex; flex-wrap:wrap; gap:.45rem; }
+.archive-topics li { background:#172b3e; border:1px solid #3c5468; color:#dbe6ee; border-radius:999px; padding:.28rem .7rem; font-size:.78rem; line-height:1.35; }
+.archive-days dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; padding:1rem 0; margin:0; }
 .archive-days dt { color:#b0c1ce; font-size:.75rem; margin-bottom:.4rem; }
 .archive-days dd { margin:0; font-size:1.1rem; font-weight:700; font-variant-numeric:tabular-nums; }
-.archive-actions { display:flex; align-items:center; flex-wrap:wrap; gap:1rem; }
+.archive-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.8rem 1rem; margin-top:.3rem; }
+.archive-actions-locked { margin-top:1rem; }
+.archive-lock-hint { color:#b0c1ce; font-size:.82rem; }
 .archive-actions button, .archive>button { background:#ffd166; color:#0b1420; border:0; border-radius:8px; padding:.8rem 1rem; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
 .archive-actions button:disabled, .archive>button:disabled { opacity:.55; cursor:wait; }
+.archive-actions button[data-locked=true]:disabled { cursor:not-allowed; }
 .archive .archive-note { color:#b0c1ce; font-size:.8rem; margin:2rem 0; }
 .archive-play { margin:1.2rem auto 3rem; max-width:58rem; }
 .archive-play>p { text-align:center; }
+@media(max-width:480px){.archive-guest-banner{padding:1rem}.archive-guest-banner form,.archive-guest-banner .google-button{width:100%}}
 @media(max-width:400px){.archive-days>li{padding:1rem}.archive-days dl{gap:.5rem}.archive-days dt{font-size:.65rem}.archive-days dd{font-size:.95rem}}

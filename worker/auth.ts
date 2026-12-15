@@ -18,7 +18,7 @@ auth.post('/auth/google', async (c) => {
   if (c.req.header('Content-Type')?.split(';')[0].trim() !== 'application/x-www-form-urlencoded') throw new GameError(400, 'Giriş formu geçersiz.')
   const fields = new URLSearchParams(await c.req.text())
   const path = fields.get('returnTo') ?? '/hesap'
-  if (!['/', '/hesap'].includes(path) || Array.from(fields.keys()).some((key) => key !== 'returnTo') || fields.getAll('returnTo').length > 1) throw new GameError(400, 'Dönüş yolu geçersiz.')
+  if (!['/', '/hesap', '/arsiv'].includes(path) || Array.from(fields.keys()).some((key) => key !== 'returnTo') || fields.getAll('returnTo').length > 1) throw new GameError(400, 'Dönüş yolu geçersiz.')
   const state = randomToken(); const browser = randomToken(); const verifier = randomToken()
   const stateHash = await tokenHash(state)
   const address = c.req.header('CF-Connecting-IP')
@@ -46,7 +46,7 @@ auth.get('/auth/callback', async (c) => {
   try {
     const stateHash = await tokenHash(state); const browserHash = await tokenHash(browser)
     const attempt = await rpc(c, 'doksana_consume_oauth', { p_state_hash: stateHash, p_browser_hash: browserHash })
-    if (!isRecord(attempt) || typeof attempt.verifier_cipher !== 'string' || !['/', '/hesap'].includes(String(attempt.return_path))) throw new Error('Giriş kaydı geçersiz.')
+    if (!isRecord(attempt) || typeof attempt.verifier_cipher !== 'string' || !['/', '/hesap', '/arsiv'].includes(String(attempt.return_path))) throw new Error('Giriş kaydı geçersiz.')
     clearCookie(c, 'oauth')
     if (query.has('error')) return c.redirect('/hesap?giris=iptal', 303)
     const code = query.get('code')
