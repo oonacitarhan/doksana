@@ -16,6 +16,7 @@ beforeEach(() => {
 })
 const open = (id = crypto.randomUUID(), day = yesterday, hash = owner) => JSON.parse(db.sql(`select public.doksana_open_practice('${hash}', '${day}', '${id}');`))
 const list = (hash = owner) => JSON.parse(db.sql(`select public.doksana_archive('${hash}', null);`))
+const preview = (before: string | null = null) => JSON.parse(db.sql(`select public.doksana_archive_preview(${before ? `'${before}'` : 'null'});`))
 const get = (id: string, hash = owner) => JSON.parse(db.sql(`select public.doksana_get_round('${hash}', '${id}');`))
 function finish(id: string, answers: string[]) {
   for (let n = 1; n <= 5; n++) db.sql(`select public.doksana_start_round('${owner}', '${id}', ${n});
@@ -70,8 +71,32 @@ it('süresi dolmuş soruya gol yazmaz; sonraki soru oyuncuyu bekler', () => {
   expect(list().days[0].active_round_id).toBe(round.id)
 })
 it('anon/authenticated RPC veya özel sonuç tablolarını açamaz', () => {
-  for (const role of ['anon','authenticated']) expect(() => db.sql(`set role ${role}; select public.doksana_archive('${owner}',null);`)).toThrow(/permission denied/)
+  for (const role of ['anon','authenticated']) {
+    expect(() => db.sql(`set role ${role}; select public.doksana_archive('${owner}',null);`)).toThrow(/permission denied/)
+    expect(() => db.sql(`set role ${role}; select public.doksana_archive_preview(null);`)).toThrow(/permission denied/)
+  }
   expect(() => db.sql('set role service_role; select * from doksana_game.practice_results;')).toThrow(/permission denied/)
+})
+it('arşiv önizlemesi biten günleri konularıyla döndürür; kişisel alan içermez ve 20 günlük sayfalar', () => {
+  const result = preview()
+  expect(result.days).toHaveLength(1)
+  expect(result.days[0]).toEqual({ play_date: yesterday, is_demo: true, topics: ['Sentetik deneme'] })
+  expect(list().days[0].topics).toEqual(['Sentetik deneme'])
+  const pages = JSON.parse(db.sql(`begin;
+    insert into doksana_game.daily_publications(play_date,scoring_version,is_demo)
+      select '${yesterday}'::date-n,'preview-pagination-test',true from generate_series(1,22)n;
+    insert into doksana_game.daily_questions(publication_id,position,question_version_id)
+      select p.id,q.position,q.question_version_id from doksana_game.daily_publications p cross join
+        (select position,question_version_id from doksana_game.daily_questions where publication_id=(select id from doksana_game.daily_publications where play_date='${yesterday}'))q
+        where p.scoring_version='preview-pagination-test';
+    update doksana_game.daily_publications set status='published' where scoring_version='preview-pagination-test';
+    with first_page as materialized(select public.doksana_archive_preview(null) as page)
+      select jsonb_build_object('first',page,'second',public.doksana_archive_preview((page->>'next_before')::date),
+        'future',public.doksana_archive_preview('2099-01-01')) from first_page;
+    rollback;`))
+  expect(pages.first.days).toHaveLength(20)
+  expect(pages.second.days).toHaveLength(3); expect(pages.second.next_before).toBeNull()
+  expect(pages.future.days[0].play_date).toBe(yesterday)
 })
 it('biten gündeki yarım resmî turu 0 ile kapatır; antrenman golü bu özete karışmaz', () => {
   db.sql(`insert into doksana_game.rounds(guest_id,publication_id,closes_at)
