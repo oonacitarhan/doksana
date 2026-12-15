@@ -1,15 +1,15 @@
 import {isRecord} from './game'
 import {validDay} from './day'
 export interface Profile {nickname:string|null}
-export interface RankRow {rank:number;nickname:string;total_points:number}
+export interface RankRow {rank:number;nickname:string;total_points:number;doksana_goals:number}
 interface BoardDate {play_date:string;server_now:string}
 export type Leaderboard=BoardDate&({available:false;reason:'demo'|'unpublished'}|{available:true;ready:false}|{available:true;ready:true;total_players:number;entries:RankRow[]})
 export type MyRank={play_date:string}&({eligible:false;reason:'demo'|'unpublished'|'nickname'|'not_finished'|'updating'}|({eligible:true}&RankRow))
 const integer=(v:unknown,min=0):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min
 const nickname=(v:unknown):v is string=>typeof v==='string'&&v.length>=3&&v.length<=24
 function rankRow(v:unknown):RankRow{
-  if(!isRecord(v)||!integer(v.rank,1)||!nickname(v.nickname)||!integer(v.total_points)||v.total_points>500||v.total_points%20!==0)throw new Error('Geçersiz sıralama satırı.')
-  return{rank:v.rank,nickname:v.nickname,total_points:v.total_points}
+  if(!isRecord(v)||!integer(v.rank,1)||!nickname(v.nickname)||!integer(v.total_points)||v.total_points>500||v.total_points%20!==0||!integer(v.doksana_goals)||v.doksana_goals>5||v.doksana_goals*100>v.total_points)throw new Error('Geçersiz sıralama satırı.')
+  return{rank:v.rank,nickname:v.nickname,total_points:v.total_points,doksana_goals:v.doksana_goals}
 }
 export function parseProfile(v:unknown):Profile{
   if(!isRecord(v)||!(v.nickname===null||nickname(v.nickname)))throw new Error('Geçersiz profil yanıtı.')
