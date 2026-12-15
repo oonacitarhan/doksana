@@ -60,3 +60,12 @@ export async function input(c: Context<GameEnv>, keys: string[]) {
   if (!isRecord(value) || Object.keys(value).some((key) => !keys.includes(key))) throw new GameError(400, 'Gönderim alanları geçersiz.')
   return value
 }
+
+export function queryParam(c: Context<GameEnv>, key: string, valid: (value: string) => boolean, message: string) {
+  const query = new URL(c.req.url).searchParams
+  const value = query.get(key)
+  if ([...query.keys()].some((k) => k !== key) || query.getAll(key).length > 1 || (value !== null && !valid(value))) {
+    throw new GameError(400, message)
+  }
+  return value
+}
