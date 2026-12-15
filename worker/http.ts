@@ -14,7 +14,12 @@ export type GameBindings = {
   ASSETS?: {fetch(request:Request):Promise<Response>}
   APP_ORIGIN?: string
 }
-export type GameEnv = { Bindings: GameBindings }
+export type GuardState = {
+  networkBucket: string | null
+  loginBucket: string | null
+  executed: boolean
+}
+export type GameEnv = { Bindings: GameBindings; Variables: { guard?: GuardState } }
 export class GameError extends Error {
   constructor(public status: 400 | 401 | 403 | 409 | 429 | 503, message: string) { super(message) }
 }

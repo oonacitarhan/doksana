@@ -1,11 +1,12 @@
-import { actorRate } from './rate-limit'
+import { actorScope, ensureNetworkGuard, executeRequestGuard, rateBucket } from './rate-limit'
 import type { Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { isRecord, uuidPattern } from '../shared/game'
 import { GameError, rpc, type GameEnv } from './http'
-import { cookieName, requiredGuest, tokenPattern } from './guest'
+import { cookieName, resolveGuest, setGuestCookie, tokenPattern } from './guest'
 import { tokenHash, seal, unseal } from './credentials'
 import { config, exchange, verifiedUser, parseTokens, ProviderError, type AuthConfig } from './provider'
+import { verifyAccessToken } from './jwt'
 
 type Session = { user_id: string; owner_hash: string; token_cipher: string; version: number; needs_refresh: boolean }
 const ended = () => new GameError(401, 'Hesap oturumu sona erdi. Google ile yeniden giriş yapın.')
@@ -44,27 +45,45 @@ async function refresh(c: Context<GameEnv>, env: AuthConfig, hash: string, initi
   }
   throw new GameError(503, 'Oturum başka bir istekte yenileniyor. Yeniden deneyin.')
 }
-export async function accountIdentity(c: Context<GameEnv>) {
+export async function accountIdentity(c: Context<GameEnv>, options?: { live?: boolean }) {
   const token = getCookie(c, cookieName(c, 'session'))
-  if (token === undefined) return null
+  if (token === undefined) {
+    await ensureNetworkGuard(c)
+    return null
+  }
   if (!tokenPattern.test(token)) throw ended()
   const env = config(c); const hash = await tokenHash(token)
-  let session = parseSession(await rpc(c, 'doksana_get_session', { p_hash: hash }))
+  const scope = actorScope(c)
+  const actorBucket = await rateBucket(c, scope, hash)
+  const guard = await executeRequestGuard(c, { sessionHash: hash, actorScope: scope, actorBucket })
+  let session = parseSession(guard.session)
   session = await refresh(c, env, hash, session)
   try {
     const tokens = parseTokens(await unseal(env.SESSION_ENCRYPTION_KEY, `session:${hash}`, session.token_cipher))
-    if (await verifiedUser(env, tokens.accessToken) !== session.user_id) throw new ProviderError(true)
+    if (options?.live) {
+      if (await verifiedUser(env, tokens.accessToken) !== session.user_id) throw new ProviderError(true)
+    } else {
+      await verifyAccessToken(env, tokens.accessToken, session.user_id)
+    }
   } catch (error) {
     if (error instanceof ProviderError && error.invalid) throw ended()
     throw new GameError(503, 'Hesap doğrulanamadı. Yeniden deneyin.')
   }
-  await actorRate(c, session.owner_hash)
   return session.owner_hash
 }
 export async function identity(c: Context<GameEnv>, create = false) {
-  const account = await accountIdentity(c)
-  if (account) return account
-  const guest = await requiredGuest(c, create)
-  await actorRate(c, guest)
-  return guest
+  if (getCookie(c, cookieName(c, 'session')) !== undefined) {
+    const account = await accountIdentity(c)
+    if (account) return account
+  }
+  const resolved = await resolveGuest(c, create)
+  if (!resolved) {
+    await ensureNetworkGuard(c)
+    throw new GameError(401, 'Misafir oturumu bulunamadı.')
+  }
+  const scope = actorScope(c)
+  const actorBucket = await rateBucket(c, scope, resolved.hash)
+  await executeRequestGuard(c, { guestHash: resolved.hash, actorScope: scope, actorBucket })
+  if (create) setGuestCookie(c, resolved.token)
+  return resolved.hash
 }

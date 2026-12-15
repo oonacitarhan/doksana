@@ -55,7 +55,7 @@ deletion.post('/hesap/silme', async c => {
   const value = await input(c, ['confirmation'])
   if (value.confirmation !== 'HESABIMI SİL') throw new GameError(400, 'Silme onayı geçersiz.')
   if (!deletionAvailable(c.env)) throw new GameError(503, 'Hesap silme bağlantısı henüz hazır değil.')
-  const owner = await accountIdentity(c)
+  const owner = await accountIdentity(c, { live: true })
   if (!owner) throw new GameError(401, 'Google ile giriş gerekli.')
   await rpc(c, 'doksana_request_deletion', {p_hash:owner})
   clearCookie(c,'session');clearCookie(c,'guest');clearCookie(c,'oauth')

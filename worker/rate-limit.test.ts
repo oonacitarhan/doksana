@@ -13,8 +13,16 @@ it('ham IP ve sır RPC gövdesine/loga gitmez; kota aşımında Retry-After dön
   const res=await app().request('https://doksana.example/api/test',{headers:{'CF-Connecting-IP':'203.0.113.7'}},env)
   expect(res.status).toBe(429);expect(res.headers.get('Retry-After')).toBe('45')
   const params=JSON.parse(upstream.mock.calls[0][1].body)
-  expect(params.p_bucket).toMatch(/^[a-f0-9]{64}$/);expect(params.p_scope).toBe('network')
+  expect(upstream.mock.calls[0][0]).toMatch(/\/doksana_request_guard$/)
+  expect(params.p_network_bucket).toMatch(/^[a-f0-9]{64}$/);expect(params.p_login_bucket).toBeNull()
   expect(JSON.stringify(params)).not.toContain('203.0.113.7');expect(JSON.stringify(params)).not.toContain(env.RATE_LIMIT_SECRET)
+})
+it('koruma RPC başarısız olduğunda 503 ile fail-closed davranır ve iş işleyicisini çalıştırmaz',async()=>{
+  const handler=vi.fn(c=>c.json({ok:true}))
+  const a=api();a.get('/api/test',handler)
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('error',{status:500})))
+  expect((await a.request('https://doksana.example/api/test',{headers:{'CF-Connecting-IP':'203.0.113.7'}},env)).status).toBe(503)
+  expect(handler).not.toHaveBeenCalled()
 })
 it('açık yerel prototip ayarsız çalışabilir; üretim URL’sinde yerel bayrak yetmez',async()=>{
   expect((await app().request('http://127.0.0.1/api/test',{}, {LOCAL_PROTOTYPE:'true'})).status).toBe(200)

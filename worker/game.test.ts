@@ -4,7 +4,7 @@ import { parseGameState } from '../shared/game'
 
 const bindings = { DATABASE_RPC_URL: 'https://db.example.test/rpc', DATABASE_SERVICE_KEY: 'test-only-key', RATE_LIMIT_SECRET: 'r'.repeat(43) }
 const app = { request: (url: string, init: RequestInit = {}, env: Record<string, string> = bindings) => actualApp.request(url, { ...init, headers: { 'CF-Connecting-IP': '203.0.113.7', ...init.headers } }, env) }
-function stubUpstream(upstream: typeof fetch) { vi.stubGlobal('fetch', (url: string, options: RequestInit) => /doksana_(rate_check|actor_check)$/.test(url) ? Promise.resolve(Response.json({allowed:true,retry_after:0})) : upstream(url, options)) }
+function stubUpstream(upstream: typeof fetch) { vi.stubGlobal('fetch', (url: string, options: RequestInit) => /doksana_(rate_check|actor_check|request_guard)$/.test(url) ? Promise.resolve(Response.json({allowed:true,retry_after:0,session:null})) : upstream(url, options)) }
 const state = { id: '00000000-0000-4000-8000-000000000001', mode: 'official', is_demo: true,
   publication_id: '93000000-0000-4000-8000-000000000001', publication_revision: 1, scoring_version: 'v1',
   play_date: '2026-11-06', status: 'in_progress', opens_at: '2026-11-05T21:00:00Z',
