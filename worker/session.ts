@@ -3,7 +3,7 @@ import type { Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import { isRecord, uuidPattern } from '../shared/game'
 import { GameError, rpc, type GameEnv } from './http'
-import { cookieName, requiredGuest, tokenPattern } from './guest'
+import { cookieName, prepareGuest, requiredGuest, tokenPattern } from './guest'
 import { tokenHash, seal, unseal } from './credentials'
 import { config, exchange, verifiedUser, parseTokens, ProviderError, type AuthConfig } from './provider'
 
@@ -66,5 +66,12 @@ export async function identity(c: Context<GameEnv>, create = false) {
   if (account) return account
   const guest = await requiredGuest(c, create)
   await actorRate(c, guest)
+  return guest
+}
+export async function resolveIdentity(c: Context<GameEnv>): Promise<{ hash: string; commit: () => void }> {
+  const account = await accountIdentity(c)
+  if (account) return { hash: account, commit: () => {} }
+  const guest = await prepareGuest(c)
+  await actorRate(c, guest.hash)
   return guest
 }

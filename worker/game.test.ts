@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import actualApp from './index'
-import { parseGameState } from '../shared/game'
+import { parseGameState, parseOpenRound } from '../shared/game'
 
 const bindings = { DATABASE_RPC_URL: 'https://db.example.test/rpc', DATABASE_SERVICE_KEY: 'test-only-key', RATE_LIMIT_SECRET: 'r'.repeat(43) }
 const app = { request: (url: string, init: RequestInit = {}, env: Record<string, string> = bindings) => actualApp.request(url, { ...init, headers: { 'CF-Connecting-IP': '203.0.113.7', ...init.headers } }, env) }
@@ -77,7 +77,50 @@ describe('Oyun HTTP sınırı', () => {
       method: 'POST', headers: { Origin: 'https://doksana.example' },
     }, bindings)
     expect(response.status).toBe(503)
+    expect(response.headers.get('set-cookie')).toBeNull()
     expect(await response.text()).not.toMatch(/SQL|secret|test-only-key/)
+  })
+
+  it('bağlantı eksikse veya PT503 dönerse çerez yazmadan { available: false } döndürür', async () => {
+    const missing = await app.request('https://doksana.example/api/turlar', {
+      method: 'POST', headers: { Origin: 'https://doksana.example' },
+    }, {})
+    expect(missing.status).toBe(200)
+    expect(missing.headers.get('set-cookie')).toBeNull()
+    expect(await missing.json()).toEqual({ available: false })
+
+    stubUpstream(vi.fn().mockResolvedValue(Response.json(
+      { code: 'PT503', message: 'Bugünün beşlisi hazır değil.' }, { status: 503 },
+    )))
+    const unavailable = await app.request('https://doksana.example/api/turlar', {
+      method: 'POST', headers: { Origin: 'https://doksana.example' },
+    }, bindings)
+    expect(unavailable.status).toBe(200)
+    expect(unavailable.headers.get('set-cookie')).toBeNull()
+    expect(await unavailable.json()).toEqual({ available: false })
+  })
+
+  it('PT503 dışındaki 503 DB hatalarında çerez yazmadan 503 döndürür ve ayrıntı sızdırmaz', async () => {
+    for (const upstream of [
+      Response.json({ code: 'PGRST000', message: 'SQL pool down' }, { status: 503 }),
+      new Response('upstream SQL gateway error', { status: 503 }),
+    ]) {
+      stubUpstream(vi.fn().mockResolvedValue(upstream))
+      const response = await app.request('https://doksana.example/api/turlar', {
+        method: 'POST', headers: { Origin: 'https://doksana.example' },
+      }, bindings)
+      expect(response.status).toBe(503)
+      expect(response.headers.get('set-cookie')).toBeNull()
+      expect(await response.text()).not.toMatch(/SQL|PGRST000|gateway/)
+    }
+  })
+
+  it('geçersiz hesap oturum çerezinde 401 döndürür ve misafir çerezi yazmaz', async () => {
+    const response = await app.request('https://doksana.example/api/turlar', {
+      method: 'POST', headers: { Origin: 'https://doksana.example', Cookie: '__Host-doksana_session=gecersiz' },
+    }, bindings)
+    expect(response.status).toBe(401)
+    expect(response.headers.get('set-cookie')).toBeNull()
   })
 
   it('büyük gövdeyi RPC çağırmadan reddeder', async () => {
@@ -96,6 +139,7 @@ describe('Oyun HTTP sınırı', () => {
       method: 'POST', headers: { Origin: 'https://doksana.example' },
     }, bindings)
     expect(response.status).toBe(503)
+    expect(response.headers.get('set-cookie')).toBeNull()
     expect(await response.text()).not.toContain('Gelecek soru')
   })
 
@@ -136,6 +180,12 @@ describe('Beşli yanıt sözleşmesi', () => {
       scope_note: 'Sentetik kapsam', started_at: state.server_now, deadline: '2026-11-06T12:00:30Z' }
     expect(() => parseGameState({ ...state, questions: [active, { ...active, position: 2 }, ...state.questions.slice(2)] })).toThrow()
     expect(() => parseGameState({ ...state, questions: [{ ...active, deadline: '2026-11-07T12:00:30Z' }, ...state.questions.slice(1)] })).toThrow()
+  })
+  it('parseOpenRound yalnız { available: false } veya geçerli GameState kabul eder', () => {
+    expect(parseOpenRound({ available: false })).toEqual({ available: false })
+    expect(parseOpenRound(state)).toEqual(state)
+    expect(() => parseOpenRound({ available: true })).toThrow()
+    expect(() => parseOpenRound({ available: false, extra: 1 })).toThrow()
   })
 })
 

@@ -1,8 +1,10 @@
 import { request, ApiError } from './api'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
+import { parseAnswerResult, parseGameState } from '../shared/game'
 import type { GameState } from '../shared/game'
+import { loadConnection } from './gameConnection'
+import type { Connection } from './gameConnection'
 import ShareResult from './ShareResult'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
@@ -12,20 +14,6 @@ import { roundTransition } from './roundTransition'
 import type { RoundTransition } from './roundTransition'
 
 const currentQuestion = (state: GameState | null) => state?.questions.find((q) => q.status === 'ready' || q.status === 'active')
-type Connection = { available: false } | { available: true; state: GameState; elapsed: number }
-async function loadConnection(archiveRound: string | undefined, isAlive: () => boolean = () => true): Promise<Connection | null> {
-  if (archiveRound) {
-    const response = await request(`/api/turlar/${archiveRound}`)
-    const state = parseGameState(response.value)
-    if (state.mode !== 'practice') throw new Error('Arşiv turu bulunamadı.')
-    return { available: true, state, elapsed: response.elapsed }
-  }
-  const config = parseToday((await request('/api/gun/bugun')).value)
-  if (!isAlive()) return null
-  if (!config.available) return { available: false }
-  const response = await request('/api/turlar', {})
-  return { available: true, state: parseGameState(response.value), elapsed: response.elapsed }
-}
 
 export default function Game({ archiveRound }: { archiveRound?: string }) {
   const Title = archiveRound ? 'h1' : 'h2'
@@ -82,8 +70,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     }
   }, [])
 
-  const receiveConnection = useCallback((connection: Connection | null) => {
-    if (!connection) return
+  const receiveConnection = useCallback((connection: Connection) => {
     setAvailable(connection.available)
     if (connection.available) {
       apply(connection.state, connection.elapsed)
@@ -102,7 +89,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   }
   useEffect(() => {
     let alive = true
-    loadConnection(archiveRound, () => alive).then((connection) => {
+    loadConnection(archiveRound).then((connection) => {
       if (alive) receiveConnection(connection)
     }).catch((error: unknown) => { if (alive) connectionError(error) })
     return () => { alive = false }

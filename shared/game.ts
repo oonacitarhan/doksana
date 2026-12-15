@@ -104,6 +104,12 @@ export function parseGameState(value: unknown): GameState {
     total_points: value.total_points, completed_at: value.completed_at, revision: value.revision, questions }
 }
 
+export type OpenRoundResponse = { available: false } | GameState
+export function parseOpenRound(value: unknown): OpenRoundResponse {
+  if (isRecord(value) && value.available === false && Object.keys(value).length === 1) return { available: false }
+  return parseGameState(value)
+}
+
 export function parseAnswerResult(value: unknown): AnswerResult {
   if (!isRecord(value) || !['wrong', 'ambiguous', 'goal', 'expired', 'finished'].includes(String(value.outcome))
     || typeof value.duplicate !== 'boolean') throw new Error('Geçersiz cevap yanıtı.')
