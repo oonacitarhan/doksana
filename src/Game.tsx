@@ -7,6 +7,7 @@ import ShareResult from './ShareResult'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
+import { rarityLevels } from './rarity'
 import { usePlayViewport } from './usePlayViewport'
 import { roundTransition } from './roundTransition'
 import type { RoundTransition } from './roundTransition'
@@ -305,9 +306,11 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     </div>}
     </div>
     {resultsReady && state && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state}/></>}
-    <details className="tier-legend"><summary>Beş gol bölgesi</summary><ol>
-      {['Ortaya', 'Açığa', 'Köşeye', 'Direk dibine', 'Doksana'].map((label, index) => <li key={label}><strong>{(index + 1) * 20}</strong> · {label}</li>)}
-    </ol></details>
+    {archiveRound && <details className="tier-legend"><summary>Nadirlik ve gol bölgeleri</summary><ol>
+      {rarityLevels.map((level) => <li key={level.tier} style={{ borderColor: level.color }}>
+        <strong style={{ color: level.color }}>{level.points}</strong> · {level.label} <span>({level.zone})</span>
+      </li>)}
+    </ol></details>}
 
   </section>
 }

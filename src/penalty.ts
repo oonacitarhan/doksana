@@ -1,4 +1,5 @@
 import type { GameState, QuestionState } from '../shared/game'
+import { rarityLevel } from './rarity'
 
 export interface GoalTarget { x: number; y: number; label: string; side: 'left' | 'right' }
 export interface AttemptFeedback {
@@ -18,18 +19,18 @@ export interface PenaltyView {
   goal?: { points: number; tier: number; answer: string }
 }
 const regions = [
-  { x: 308, y: 210, label: 'Ortaya' },
-  { x: 252, y: 194, label: 'Açığa' },
-  { x: 184, y: 166, label: 'Köşeye' },
-  { x: 118, y: 123, label: 'Direk dibine' },
-  { x: 104, y: 68, label: 'Doksana' },
+  { x: 308, y: 210 },
+  { x: 252, y: 194 },
+  { x: 184, y: 166 },
+  { x: 118, y: 123 },
+  { x: 104, y: 68 },
 ]
 
 /** Yalnız çizim koordinatı üretir; puan ve gol kararı sunucuda kalır. */
 export function goalTarget(tier: number, side: 'left' | 'right'): GoalTarget {
   if (!Number.isInteger(tier) || tier < 1 || tier > 5 || !['left', 'right'].includes(side)) throw new Error('Geçersiz gol bölgesi.')
   const region = regions[tier - 1]
-  return { ...region, x: side === 'left' ? region.x : 640 - region.x, side }
+  return { ...region, label: rarityLevel(tier).zone, x: side === 'left' ? region.x : 640 - region.x, side }
 }
 
 export function goalGroups(questions: QuestionState[]) {
