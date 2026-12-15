@@ -28,8 +28,8 @@ function device() {
     },
   }
 }
-async function begin(d: ReturnType<typeof device>) {
-  const response = await d.request('/api/auth/google', 'POST', 'returnTo=%2F', { 'Content-Type': 'application/x-www-form-urlencoded' })
+async function begin(d: ReturnType<typeof device>, returnTo = '/') {
+  const response = await d.request('/api/auth/google', 'POST', `returnTo=${encodeURIComponent(returnTo)}`, { 'Content-Type': 'application/x-www-form-urlencoded' })
   expect(response.status).toBe(303)
   return new URL(response.headers.get('location')!)
 }
@@ -74,6 +74,16 @@ it('state başka tarayıcıda ve tekrar kullanılamaz; CSRF ve harici dönüş y
   expect((await a.request(cb.pathname + cb.search)).headers.get('location')).toBe('/hesap?giris=basarisiz')
   expect((await a.request('/api/auth/google', 'POST', 'returnTo=%2F', { Origin: 'https://evil.example', 'Content-Type': 'application/x-www-form-urlencoded' })).status).toBe(403)
   expect((await a.request('/api/auth/google', 'POST', 'returnTo=https%3A%2F%2Fevil.example', { 'Content-Type': 'application/x-www-form-urlencoded' })).status).toBe(400)
+  expect((await a.request('/api/auth/google', 'POST', 'returnTo=%2F%2Fevil.example', { 'Content-Type': 'application/x-www-form-urlencoded' })).status).toBe(400)
+  expect((await a.request('/api/auth/google', 'POST', 'returnTo=%2Fyonetim', { 'Content-Type': 'application/x-www-form-urlencoded' })).status).toBe(400)
+})
+it('arşiv ve sıralama dönüş yolları girişten sonra aynı sayfaya geri döner', async () => {
+  for (const returnTo of ['/arsiv', '/siralama']) {
+    const d = device()
+    const result = await callback(d, await begin(d, returnTo))
+    expect(result.status).toBe(303)
+    expect(result.headers.get('location')).toBe(`${returnTo}?giris=basarili`)
+  }
 })
 it('Google dışı kimlikle oturum açmaz; sağlayıcı hatasını veya kodu arayüze yansıtmaz', async () => {
   const a = device(); provider.google(false)

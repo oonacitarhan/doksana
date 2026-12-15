@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isRecord } from '../shared/game'
+import { resolveReturnPath } from '../shared/auth'
 import './account.css'
 import Profile from './Profile'
 import DeleteAccount from './DeleteAccount'
@@ -26,6 +27,7 @@ export default function Account({ page = false, compact = false }: { page?: bool
     return () => { alive = false }
   }, [revision])
   const params = new URLSearchParams(window.location.search)
+  const returnTo = page ? resolveReturnPath(params.get('donus'), '/hesap') : resolveReturnPath(window.location.pathname, '/')
   const result = params.get('giris')
   const message = result === 'basarili' ? 'Google hesabın bağlandı.' : result === 'iptal' ? 'Google ile giriş iptal edildi.'
     : result === 'basarisiz' ? 'Giriş tamamlanamadı. Google ile yeniden deneyebilirsin.' : params.get('cikis') === 'tamam' ? 'Bu cihazdaki oturumun kapatıldı.' : ''
@@ -42,7 +44,7 @@ export default function Account({ page = false, compact = false }: { page?: bool
         </div>
       ) : status?.googleAvailable || expired ? (
         <><form action="/api/auth/google" method="post">
-          <input type="hidden" name="returnTo" value={page ? '/hesap' : '/'} />
+          <input type="hidden" name="returnTo" value={returnTo} />
           <button className="google-button" type="submit">Google ile giriş yap</button>
         </form></>
       ) : error ? <button className="text-button" type="button" onClick={() => setRevision((value) => value + 1)}>Bağlantıyı yeniden dene</button>
