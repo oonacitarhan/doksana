@@ -2,6 +2,7 @@ import{useEffect,useState}from'react'
 import type{AdminVersion,Draft,Answer,Action}from'../../shared/admin'
 import{parseDraft}from'../../shared/admin'
 import{request}from'../api'
+import FormField from'../a11y/FormField'
 const initialAnswer=():Answer=>({id:crypto.randomUUID(),kind:'futbolcu',entity_name:'',display_name:'',tier:null,rationale:null,confidence:null,side:null,spellings:[],sources:[],short_forms:null})
 export default function VersionEditor({version,disabled,command,onDirty}:{version:AdminVersion;disabled:boolean;onDirty:(dirty:boolean)=>void;command:(action:Action,payload:Record<string,unknown>)=>Promise<void>}){
   const[draft,setDraft]=useState<Draft>(()=>parseDraft(version,false)),[dirty,setDirty]=useState(false)
@@ -46,7 +47,7 @@ export default function VersionEditor({version,disabled,command,onDirty}:{versio
           <label>Gerekçeye güven<select value={a.confidence??''} onChange={e=>answer(n,{...a,confidence:e.target.value?e.target.value as Answer['confidence']:null})}><option value="">Atanmadı</option><option value="low">Düşük</option><option value="medium">Orta</option><option value="high">Yüksek</option></select></label>
           <label>Sabit kale yönü<select value={a.side??''} onChange={e=>answer(n,{...a,side:e.target.value?e.target.value as Answer['side']:null})}><option value="">Atanmadı</option><option value="left">Sol</option><option value="right">Sağ</option></select></label>
           <label className="check"><input type="checkbox" checked={a.short_forms==null} onChange={e=>answer(n,{...a,short_forms:e.target.checked?null:[]})}/>Kısa adları otomatik üret</label>
-          {a.short_forms==null?<p>Ad/soyad ve kulüp adındaki anlamlı kelimeler kabul edilir. Spor, sportif, faaliyetler gibi genel kelimeler tek başına kabul edilmez.</p>:<label>Elle kabul edilen kısa adlar<textarea maxLength={2419} value={a.short_forms.join('\n')} onChange={e=>answer(n,{...a,short_forms:e.target.value.split('\n')})}/><span>Her satıra bir ad, en fazla 20 ad. Boş bırakmak otomatik kısa adları kapatır. Tam cevap ve ayrıca tanımladığın alias yazımları korunur.</span></label>}
+          {a.short_forms==null?<p>Ad/soyad ve kulüp adındaki anlamlı kelimeler kabul edilir. Spor, sportif, faaliyetler gibi genel kelimeler tek başına kabul edilmez.</p>:<FormField label="Elle kabul edilen kısa adlar" help="Her satıra bir ad, en fazla 20 ad. Boş bırakmak otomatik kısa adları kapatır. Tam cevap ve ayrıca tanımladığın alias yazımları korunur.">{fieldProps=><textarea {...fieldProps} maxLength={2419} value={(a.short_forms??[]).join('\n')} onChange={e=>answer(n,{...a,short_forms:e.target.value.split('\n')})}/>}</FormField>}
           <fieldset><legend>Yazım ve alias ({a.spellings.length}/20)</legend>
             {a.spellings.map((s,i)=><div className="spelling" key={i}>
               <label>Yazım<input required maxLength={200} value={s.spelling} onChange={e=>answer(n,{...a,spellings:a.spellings.map((old,j)=>j===i?{...old,spelling:e.target.value}:old)})}/></label>
