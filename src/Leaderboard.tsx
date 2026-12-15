@@ -38,7 +38,7 @@ export default function Leaderboard(){
       <p>{board.total_players} uygun resmî sonuç. Aynı puan aynı sırayı paylaşır; hız eşitliği bozmaz.</p>
       {board.entries.length?<RankTable entries={board.entries}/>:<p>Henüz uygun bir resmî sonuç yok.</p>}
       <section className="my-rank" aria-labelledby="my-rank-title"><h2 id="my-rank-title">Senin sıran</h2>
-        {ownBusy?<p>Kontrol ediliyor…</p>:ownError?<p role="status">{ownError}</p>:mine?.eligible?<p><strong>{mine.rank}. sıra</strong> · {mine.nickname} · {mine.total_points} / 500</p>:mine?<p>{mine.reason==='nickname'?<>Listeye katılmak için <a href="/hesap">takma adını seç</a>.</>:mine.reason==='not_finished'?'Bu günün resmî turunu tamamladığında sıran burada görünür.':'Bu sonuç kamu sıralamasına dahil değil.'}</p>:<p>Kendi sıran için <a href="/hesap">Google ile giriş yap</a>.</p>}
+        {ownBusy?<p>Kontrol ediliyor…</p>:ownError?<p role="status">{ownError}</p>:mine?.eligible?<p><strong>{mine.rank}. sıra</strong> · {mine.nickname} · {mine.total_points} / 500{mine.percentile!==undefined&&<> · Günün oyuncularının %{mine.percentile}’inden yüksek</>}</p>:mine?<p>{mine.reason==='nickname'?<>Listeye katılmak için <a href="/hesap">takma adını seç</a>.</>:mine.reason==='not_finished'?'Bu günün resmî turunu tamamladığında sıran burada görünür.':'Bu sonuç kamu sıralamasına dahil değil.'}</p>:<p>Kendi sıran için <a href="/hesap">Google ile giriş yap</a>.</p>}
       </section></>)}
     {!busy&&<button type="button" onClick={()=>reload()}>Sıralamayı yeniden yükle</button>}
     <p className="rank-note">Yalnız Google hesabı ve seçilmiş takma adı olanların resmî sonuçları listelenir. Antrenmanlar dahil değildir. Eşit puanlı adların alfabetik görünümü sıralarını değiştirmez.</p>

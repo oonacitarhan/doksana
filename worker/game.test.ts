@@ -122,6 +122,27 @@ describe('Oyun HTTP sınırı', () => {
     expect(value).not.toHaveProperty('answer_key')
     expect((await app.request('https://doksana.example/api/gun/bugun', {}, {})).status).toBe(200)
   })
+
+  it('günlük yüzdelik ucu misafir çereziyle çalışır, sahipsiz turu 403 ile reddeder ve kişisel veri sızdırmaz', async () => {
+    expect((await app.request(`https://doksana.example/api/turlar/${state.id}/yuzdelik`, {}, bindings)).status).toBe(401)
+    const cookie = `__Host-doksana_guest=${'a'.repeat(43)}`
+    expect((await app.request('https://doksana.example/api/turlar/not-a-uuid/yuzdelik', { headers: { Cookie: cookie } }, bindings)).status).toBe(400)
+
+    const fetcher = vi.fn().mockResolvedValue(Response.json({
+      available: true, mode: 'official', play_date: '2026-11-06', percentile: 80, total_players: 25,
+      nickname: 'GIZLI_AD', player_id: 'SECRET',
+    }))
+    stubUpstream(fetcher)
+    const ok = await app.request(`https://doksana.example/api/turlar/${state.id}/yuzdelik`, { headers: { Cookie: cookie } }, bindings)
+    expect(ok.status).toBe(200)
+    const body = await ok.json()
+    expect(body).toEqual({ available: true, mode: 'official', play_date: '2026-11-06', percentile: 80, total_players: 25 })
+    expect(JSON.stringify(body)).not.toMatch(/GIZLI|SECRET|nickname|player_id/)
+
+    stubUpstream(vi.fn().mockResolvedValue(Response.json({ message: 'Tur bulunamadı.' }, { status: 403 })))
+    const unowned = await app.request(`https://doksana.example/api/turlar/${state.id}/yuzdelik`, { headers: { Cookie: cookie } }, bindings)
+    expect(unowned.status).toBe(403)
+  })
 })
 
 

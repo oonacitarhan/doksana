@@ -22,3 +22,41 @@ it('antrenman ve sentetik sonucu açık etiketler; tamamlanmamış turu paylaşm
   expect(()=>shareModel({...result,status:'in_progress'},'https://doksana.example')).toThrow()
   expect(()=>shareModel(result,'javascript:alert(1)')).toThrow()
 })
+
+it('paylaşım metni kademe renkli kareler, performans kademesi ve isteğe bağlı yüzdelik içerir',()=>{
+  const mixed: GameState = {
+    ...result,
+    total_points: 200,
+    questions: [
+      { ...result.questions[0], position: 1, tier: 1, points: 20 },
+      { ...result.questions[1], position: 2, tier: 2, points: 40 },
+      { ...result.questions[2], position: 3, tier: 3, points: 60 },
+      { ...result.questions[3], position: 4, tier: 4, points: 80 },
+      { ...result.questions[4], position: 5, status: 'expired', answer: null, tier: null, side: null, points: 0 },
+    ],
+  }
+  const daily = shareModel(mixed, 'https://doksana.example/', {
+    available: true, mode: 'official', play_date: '2026-11-05', percentile: 68, total_players: 45,
+  })
+  expect(daily.band.label).toBe('1. Lig')
+  expect(daily.text).toContain('200/500 puan · 1. Lig')
+  expect(daily.text).toContain('Bugünkü oyuncuların %68’inden yüksek')
+  expect(daily.text).toContain('🟩 20 · 🟦 40 · 🟪 60 · 🟥 80 · ⬛ 0')
+  expect(daily.text).not.toContain('⚽')
+  expect(daily.text).not.toContain('GİZLİ')
+
+  const top = shareModel(result, 'https://doksana.example/')
+  expect(top.band.label).toBe('Doksana Efsanesi')
+  expect(top.text).toContain('🟨 100 · 🟨 100 · 🟨 100 · 🟨 100 · 🟨 100')
+
+  const archive = shareModel({ ...mixed, mode: 'practice', closes_at: null }, 'https://doksana.example/', {
+    available: true, mode: 'practice', play_date: '2026-11-05', percentile: 72, total_players: 30,
+  })
+  expect(archive.text).toContain('Arşiv karşılaştırması: o günün oyuncularının %72’inden yüksek')
+
+  const demo = shareModel({ ...mixed, is_demo: true }, 'https://doksana.example/', {
+    available: true, mode: 'official', play_date: '2026-11-05', percentile: 90, total_players: 50,
+  })
+  expect(demo.percentileLine).toBeNull()
+  expect(demo.text).not.toContain('%90')
+})

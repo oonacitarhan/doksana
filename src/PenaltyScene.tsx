@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 import type { QuestionState } from '../shared/game'
 import { shotMapMarkers } from './penalty'
 import type { PenaltyView } from './penalty'
-import { rarityLevel } from './rarity'
+import { rarityColor, rarityLevel } from './rarity'
 import PixelPitch, { PixelKeeper, PixelBall } from './PixelPitch'
 import './penalty.css'
 
@@ -79,9 +79,9 @@ export function ShotMap({ questions }: { questions: QuestionState[] }) {
     <svg shapeRendering="crispEdges" viewBox="0 0 640 340" role="img" aria-labelledby={titleId}>
       <title id={titleId}>{`Beş penaltının kale haritası. ${markers.length} gol; her gol ayrı bir nokta.`}</title>
       <PixelPitch />
-      {markers.map(({ target, position, x, y }) => <g key={position} className="shot-map-marker" data-position={position}>
+      {markers.map(({ target, tier, position, x, y }) => <g key={position} className="shot-map-marker" data-position={position} data-tier={tier}>
         <title>{`${position}. penaltı: ${target.label}, ${target.side === 'left' ? 'sol' : 'sağ'}.`}</title>
-        <rect x={x - 7} y={y - 7} width="14" height="14" fill="#ffd166" stroke="#0b1420" strokeWidth="4" />
+        <rect x={x - 7} y={y - 7} width="14" height="14" fill={rarityColor(tier)} stroke="#0b1420" strokeWidth="4" />
       </g>)}
     </svg>
     <figcaption>Beş penaltının haritası · Her gol ayrı bir nokta</figcaption>

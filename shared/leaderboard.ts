@@ -4,7 +4,7 @@ export interface Profile {nickname:string|null}
 export interface RankRow {rank:number;nickname:string;total_points:number}
 interface BoardDate {play_date:string;server_now:string}
 export type Leaderboard=BoardDate&({available:false;reason:'demo'|'unpublished'}|{available:true;ready:false}|{available:true;ready:true;total_players:number;entries:RankRow[]})
-export type MyRank={play_date:string}&({eligible:false;reason:'demo'|'unpublished'|'nickname'|'not_finished'|'updating'}|({eligible:true}&RankRow))
+export type MyRank={play_date:string}&({eligible:false;reason:'demo'|'unpublished'|'nickname'|'not_finished'|'updating'}|({eligible:true;percentile?:number;population_size?:number}&RankRow))
 const integer=(v:unknown,min=0):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min
 const nickname=(v:unknown):v is string=>typeof v==='string'&&v.length>=3&&v.length<=24
 function rankRow(v:unknown):RankRow{
@@ -27,7 +27,17 @@ export function parseLeaderboard(v:unknown):Leaderboard{
 }
 export function parseMyRank(v:unknown):MyRank{
   if(!isRecord(v)||typeof v.play_date!=='string'||!validDay(v.play_date))throw new Error('Geçersiz kişisel sıra.')
-  if(v.eligible===true)return{eligible:true,play_date:v.play_date,...rankRow(v)}
+  if(v.eligible===true){
+    const base:Extract<MyRank,{eligible:true}>={eligible:true,play_date:v.play_date,...rankRow(v)}
+    const hasPercentile=v.percentile!==undefined&&v.percentile!==null
+    const hasPopulation=v.population_size!==undefined&&v.population_size!==null
+    if(hasPercentile||hasPopulation){
+      if(!integer(v.percentile,0)||v.percentile>100||!integer(v.population_size,20))throw new Error('Geçersiz kişisel yüzdelik.')
+      base.percentile=v.percentile
+      base.population_size=v.population_size
+    }
+    return base
+  }
   if(v.eligible===false&&['demo','unpublished','nickname','not_finished','updating'].includes(String(v.reason)))return{eligible:false,play_date:v.play_date,reason:v.reason as Extract<MyRank,{eligible:false}>['reason']}
   throw new Error('Geçersiz kişisel sıra.')
 }

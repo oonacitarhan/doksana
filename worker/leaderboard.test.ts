@@ -11,6 +11,9 @@ it('kamu sıralaması yalnız görünür alanları alır ve 1,1,3 bütünlüğü
 it('özel satır ve profil e-posta veya kimlik taşımaz; geçersiz durum reddedilir',()=>{
   expect(parseProfile({nickname:null,email:'SECRET'})).toEqual({nickname:null})
   expect(parseMyRank({eligible:true,play_date:'2026-11-06',rank:51,nickname:'Ada_1',total_points:20,player_id:'SECRET'})).toEqual({eligible:true,play_date:'2026-11-06',rank:51,nickname:'Ada_1',total_points:20})
+  expect(parseMyRank({eligible:true,play_date:'2026-11-06',rank:2,nickname:'Ada_1',total_points:400,percentile:85,population_size:40,player_id:'SECRET'})).toEqual({eligible:true,play_date:'2026-11-06',rank:2,nickname:'Ada_1',total_points:400,percentile:85,population_size:40})
+  expect(()=>parseMyRank({eligible:true,play_date:'2026-11-06',rank:2,nickname:'Ada_1',total_points:400,percentile:105,population_size:40})).toThrow()
+  expect(()=>parseMyRank({eligible:true,play_date:'2026-11-06',rank:2,nickname:'Ada_1',total_points:400,percentile:50,population_size:10})).toThrow()
   expect(()=>parseProfile({nickname:'a'.repeat(100)})).toThrow()
   expect(()=>parseMyRank({eligible:false,play_date:'2026-11-06',reason:'SECRET'})).toThrow()
 })

@@ -1,12 +1,13 @@
-import{useEffect,useRef,useState}from'react'
+import{useEffect,useMemo,useRef,useState}from'react'
 import type{GameState}from'../shared/game'
+import type{RoundPercentile}from'../shared/performance'
 import{shareModel}from'./share'
 import{resultPng}from'./share-canvas'
 import{sendShare}from'./share-actions'
 import'./share.css'
 /** Üst bileşen tur/revizyon anahtarı verir; her tamamlanmış sürüm ayrı PNG'dir. */
-export default function ShareResult({state}:{state:GameState}){
-  const[model]=useState(()=>shareModel(state,window.location.origin))
+export default function ShareResult({state,percentile}:{state:GameState;percentile?:RoundPercentile|null}){
+  const model=useMemo(()=>shareModel(state,window.location.origin,percentile),[state,percentile])
   const canvas=useRef<HTMLCanvasElement>(null)
   const[image,setImage]=useState<{file:File;url:string}|null>(null)
   const[failed,setFailed]=useState(false),[message,setMessage]=useState('')
@@ -14,7 +15,7 @@ export default function ShareResult({state}:{state:GameState}){
     let active=true,url:string|undefined
     if(canvas.current)void resultPng(canvas.current,model).then(blob=>{
       if(!active)return
-      url=URL.createObjectURL(blob);setImage({file:new File([blob],model.filename,{type:'image/png'}),url})
+      url=URL.createObjectURL(blob);setImage({file:new File([blob],model.filename,{type:'image/png'}),url});setFailed(false)
     }).catch(()=>{if(active)setFailed(true)})
     return()=>{active=false;if(url)URL.revokeObjectURL(url)}
   },[model])

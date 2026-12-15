@@ -3,6 +3,7 @@ import { GameError, rpc, input, type GameEnv } from './http'
 import { identity } from './session'
 import type { Context } from 'hono'
 import { parseAnswerResult, parseGameState, parseToday, uuidPattern } from '../shared/game'
+import { parseRoundPercentile } from '../shared/performance'
 
 function roundId(c: Context<GameEnv>) {
   const id = c.req.param('id')
@@ -33,6 +34,10 @@ game.get('/turlar/:id', async (c) => {
 game.get('/turlar/:id/sonuc', async (c) => {
   const p_round = roundId(c); const p_hash = await identity(c)
   return c.json(parseGameState(await rpc(c, 'doksana_get_round', { p_hash, p_round })))
+})
+game.get('/turlar/:id/yuzdelik', async (c) => {
+  const p_round = roundId(c); const p_hash = await identity(c)
+  return c.json(parseRoundPercentile(await rpc(c, 'doksana_round_percentile', { p_hash, p_round })))
 })
 game.post('/turlar/:id/sorular/:position/baslat', async (c) => {
   await input(c, [])

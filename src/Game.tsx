@@ -3,10 +3,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
 import type { GameState } from '../shared/game'
+import { parseRoundPercentile, performanceBand, performanceBands } from '../shared/performance'
+import type { RoundPercentile } from '../shared/performance'
 import ShareResult from './ShareResult'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
+import { rarityColor } from './rarity'
 import { usePlayViewport } from './usePlayViewport'
 import { roundTransition } from './roundTransition'
 import type { RoundTransition } from './roundTransition'
@@ -27,6 +30,68 @@ async function loadConnection(archiveRound: string | undefined, isAlive: () => b
   return { available: true, state: parseGameState(response.value), elapsed: response.elapsed }
 }
 
+export function RoundSummary({
+  state,
+  percentile,
+  archiveRound,
+  dayEnded,
+  busy,
+  onReconnect,
+}: {
+  state: GameState
+  percentile?: RoundPercentile | null
+  archiveRound?: string
+  dayEnded?: boolean
+  busy?: boolean
+  onReconnect?: () => void
+}) {
+  const band = performanceBand(state.total_points)
+  return <div className="round-result">
+    <p className="final-score">{state.total_points}<small> / 500 puan</small></p>
+    <div className="performance-band">
+      <p className="band-current">
+        <span className="band-eyebrow">PERFORMANS KADEMESİ</span>
+        <strong>{band.label}</strong>
+        <small>{band.rangeLabel} puan</small>
+      </p>
+      <ol className="band-ladder" aria-label="Performans kademeleri">
+        {performanceBands.map((item) => {
+          const active = item.id === band.id
+          return <li key={item.id} data-active={active || undefined} aria-current={active ? 'step' : undefined}>
+            <span>{item.label}</span>
+            <small>{item.rangeLabel}</small>
+          </li>
+        })}
+      </ol>
+    </div>
+    {!state.is_demo && percentile?.available && (
+      <p className="daily-percentile">
+        {state.mode === 'practice' ? <><strong>Arşiv karşılaştırması:</strong> O günün oyuncularının <strong>%{percentile.percentile}’inden yüksek</strong></>
+          : <>Bugünkü oyuncuların <strong>%{percentile.percentile}’inden yüksek</strong></>}
+        <span> ({percentile.total_players} resmî tur)</span>
+      </p>
+    )}
+    {!state.is_demo && percentile && !percentile.available && percentile.reason === 'insufficient_sample' && (
+      <p className="daily-percentile is-muted">
+        {state.mode === 'practice'
+          ? `Bu gün için en az ${percentile.min_players} resmî tur kaydı olmadığından arşiv karşılaştırması gösterilmiyor.`
+          : 'Günlük karşılaştırma, bugün daha fazla oyuncu turunu tamamladığında açılır.'}
+      </p>
+    )}
+    <ul className="result-list">{state.questions.map((q) => {
+      const color = rarityColor(q.status === 'goal' ? q.tier : null)
+      return <li key={q.position}>
+        <span className="result-dot" style={{ backgroundColor: color }} aria-hidden="true" />
+        <span>{q.position}. soru · <strong style={{ color }}>{q.points} puan</strong>{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}</span>
+      </li>
+    })}</ul>
+    {archiveRound ? <p className="result-link"><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : <>
+      <p className="result-link"><a href="/siralama">Günlük sıralamayı gör →</a></p>
+      {dayEnded ? <button disabled={busy} onClick={onReconnect}>Yeni günün oyununu aç</button> : <p className="result-next">Yeni oyun 00.00’da.</p>}
+    </>}
+  </div>
+}
+
 export default function Game({ archiveRound }: { archiveRound?: string }) {
   const Title = archiveRound ? 'h1' : 'h2'
   const [available, setAvailable] = useState(false)
@@ -41,6 +106,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const [feedback, setFeedback] = useState<AttemptFeedback | null>(null)
   const [engaged, setEngaged] = useState(false)
   const [transition, setTransition] = useState<RoundTransition | null>(null)
+  const [percentileState, setPercentileState] = useState<{ roundId: string; data: RoundPercentile } | null>(null)
   const starting = useRef(false)
   const pending = useRef<{ answer: string; position: number; requestId: string } | null>(null)
   const finishing = useRef(false)
@@ -51,6 +117,8 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const hasState = state !== null
   const dayEnded = !!state?.closes_at && Date.parse(state.server_now) >= Date.parse(state.closes_at)
   const resultsReady = state?.status === 'completed' && !transition
+  const percentileRoundId = resultsReady && state && !state.is_demo ? state.id : null
+  const percentile = percentileRoundId && percentileState?.roundId === percentileRoundId ? percentileState.data : null
   const running = state?.status === 'in_progress'
   const playing = available && engaged && (running || transition !== null)
   const panel = usePlayViewport(playing)
@@ -107,6 +175,17 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     }).catch((error: unknown) => { if (alive) connectionError(error) })
     return () => { alive = false }
   }, [receiveConnection, connectionError, archiveRound])
+
+  useEffect(() => {
+    if (!percentileRoundId) return
+    let alive = true
+    void request(`/api/turlar/${percentileRoundId}/yuzdelik`)
+      .then((response) => {
+        if (alive) setPercentileState({ roundId: percentileRoundId, data: parseRoundPercentile(response.value) })
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [percentileRoundId])
 
   const refresh = useCallback(async () => {
     if (!latest.current) return
@@ -295,16 +374,9 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
         <p className="sr-only" id="play-input-hint">{transition ? 'Sonuç gösterimi tamamlanınca oyun kendiliğinden devam eder.' : uncertain ? 'Önceki gönderimin sonucu bekleniyor. Tekrar düğmesi önceki cevabı yeniden gönderir; yeni yazdığın metni göndermez.'
           : current?.status === 'ready' ? 'Başlat düğmesi veya Enter soruyu açar. Süre sen başlatınca başlar.' : 'Cevabını yazıp Gönder düğmesine veya Enter tuşuna bas.'}</p>
       </form>}
-    {resultsReady && <div className="round-result">
-      <p className="final-score">{state.total_points}<small> / 500 puan</small></p>
-      <ul className="result-list">{state.questions.map((q) => <li key={q.position}>
-        {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
-      </li>)}</ul>
-      {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
-        : <p>Yeni oyun 00.00’da.</p>}
-    </div>}
+    {resultsReady && state && <RoundSummary state={state} percentile={percentile} archiveRound={archiveRound} dayEnded={dayEnded} busy={busy} onReconnect={reconnect} />}
     </div>
-    {resultsReady && state && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state}/></>}
+    {resultsReady && state && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state} percentile={percentile}/></>}
     <details className="tier-legend"><summary>Beş gol bölgesi</summary><ol>
       {['Ortaya', 'Açığa', 'Köşeye', 'Direk dibine', 'Doksana'].map((label, index) => <li key={label}><strong>{(index + 1) * 20}</strong> · {label}</li>)}
     </ol></details>
