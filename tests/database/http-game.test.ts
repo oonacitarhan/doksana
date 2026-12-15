@@ -106,4 +106,38 @@ describe('Hono → gerçek PostgREST → PostgreSQL', () => {
       headers: { Cookie: `__Host-doksana_guest=${'x'.repeat(43)}` },
     }, env)).status).toBe(403)
   })
+
+  it('cevap havuzu uç noktası devam eden turda 403 döner, tamamlanan aynı gün turunda 100 puanlıkları kilitler', async () => {
+    const env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true', RATE_LIMIT_SECRET: 'r'.repeat(43) }
+    const origin = 'https://doksana.example'
+    const create = await app.request(`${origin}/api/turlar`, { method: 'POST', headers: { Origin: origin } }, env)
+    const round = await create.json()
+    const headers = { Origin: origin, Cookie: create.headers.get('set-cookie')!.split(';')[0], 'Content-Type': 'application/json' }
+    const path = `${origin}/api/turlar/${round.id}`
+
+    const early = await app.request(`${path}/cevaplar`, { headers }, env)
+    expect(early.status).toBe(403)
+    const earlyText = await early.text()
+    expect(earlyText).not.toContain('Arda Güler')
+    expect(earlyText).not.toContain('İlhan Mansız')
+
+    for (const [index, answer] of ['İlhan Mansız', 'Rüştü Reçber', 'Arda Güler', 'Arda Güler', 'Rüştü Reçber'].entries()) {
+      const position = index + 1
+      await app.request(`${path}/sorular/${position}/baslat`, { method: 'POST', headers }, env)
+      const res = await app.request(`${path}/cevaplar`, {
+        method: 'POST', headers, body: JSON.stringify({ answer, position, requestId: crypto.randomUUID() }),
+      }, env)
+      expect(res.status).toBe(200)
+    }
+
+    const revealRes = await app.request(`${path}/cevaplar`, { headers }, env)
+    expect(revealRes.status).toBe(200)
+    const reveal = await revealRes.json()
+    expect(reveal.top_tier_locked).toBe(true)
+    expect(reveal.top_tier_count).toBe(5)
+    expect(reveal.unlocks_at).toBeTruthy()
+    expect(reveal.questions[0].answers.some((a: { display_name: string }) => a.display_name === 'Arda Güler')).toBe(false)
+    expect(reveal.questions[1].answers[0]).toMatchObject({ display_name: 'Rüştü Reçber', tier: 5, player_answer: true })
+    expect(JSON.stringify(reveal)).not.toContain('scope_note')
+  })
 })

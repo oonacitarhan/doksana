@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { GameError, rpc, input, type GameEnv } from './http'
 import { identity } from './session'
 import type { Context } from 'hono'
-import { parseAnswerResult, parseGameState, parseToday, uuidPattern } from '../shared/game'
+import { parseAnswerResult, parseGameState, parseRoundAnswerReveal, parseToday, uuidPattern } from '../shared/game'
 
 function roundId(c: Context<GameEnv>) {
   const id = c.req.param('id')
@@ -33,6 +33,10 @@ game.get('/turlar/:id', async (c) => {
 game.get('/turlar/:id/sonuc', async (c) => {
   const p_round = roundId(c); const p_hash = await identity(c)
   return c.json(parseGameState(await rpc(c, 'doksana_get_round', { p_hash, p_round })))
+})
+game.get('/turlar/:id/cevaplar', async (c) => {
+  const p_round = roundId(c); const p_hash = await identity(c)
+  return c.json(parseRoundAnswerReveal(await rpc(c, 'doksana_get_round_answers', { p_hash, p_round })))
 })
 game.post('/turlar/:id/sorular/:position/baslat', async (c) => {
   await input(c, [])

@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import actualApp from './index'
-import { parseGameState } from '../shared/game'
+import { parseGameState, parseRoundAnswerReveal } from '../shared/game'
 
 const bindings = { DATABASE_RPC_URL: 'https://db.example.test/rpc', DATABASE_SERVICE_KEY: 'test-only-key', RATE_LIMIT_SECRET: 'r'.repeat(43) }
 const app = { request: (url: string, init: RequestInit = {}, env: Record<string, string> = bindings) => actualApp.request(url, { ...init, headers: { 'CF-Connecting-IP': '203.0.113.7', ...init.headers } }, env) }
@@ -147,4 +147,60 @@ it('arşiv turunda günlük kapanış yoktur; soru yine en fazla 30 saniyedir', 
   const started = { ...practice, questions: practice.questions.map((q, n) => n ? q : { ...q, status:'active',prompt:'Geçmiş gün sorusu',scope_note:'Sentetik',started_at:'2026-11-07T12:00:00Z',deadline:'2026-11-07T12:00:30Z' }) }
   expect(parseGameState(started).questions[0].status).toBe('active')
   expect(() => parseGameState({ ...started, questions: started.questions.map((q,n)=>n?q:{...q,deadline:'2026-11-07T12:00:31Z'}) })).toThrow()
+})
+
+describe('Cevap havuzu HTTP sınırı', () => {
+  const reveal = {
+    round_id: state.id,
+    mode: 'official',
+    play_date: state.play_date,
+    top_tier_locked: true,
+    top_tier_count: 5,
+    unlocks_at: state.closes_at,
+    server_now: state.server_now,
+    questions: Array.from({ length: 5 }, (_, index) => ({
+      position: index + 1,
+      prompt: `Soru ${index + 1}`,
+      player_answer: index === 0 ? 'İlhan Mansız' : null,
+      player_tier: index === 0 ? 4 : null,
+      top_tier_count: 1,
+      answers: [{ display_name: 'İlhan Mansız', tier: 4, points: 80, player_answer: index === 0 }],
+    })),
+  }
+  const cookie = `__Host-doksana_guest=${'a'.repeat(43)}`
+
+  it('oturumsuz isteği 401, geçersiz UUID’yi 400 ve tamamlanmamış turu 403 ile reddeder', async () => {
+    expect((await app.request(`https://doksana.example/api/turlar/${state.id}/cevaplar`, {}, bindings)).status).toBe(401)
+    expect((await app.request('https://doksana.example/api/turlar/gecersiz/cevaplar', { headers: { Cookie: cookie } }, bindings)).status).toBe(400)
+
+    stubUpstream(vi.fn().mockResolvedValue(Response.json({ message: 'Cevap havuzu yalnız tamamlanan turlarda açılır.' }, { status: 403 })))
+    const forbidden = await app.request(`https://doksana.example/api/turlar/${state.id}/cevaplar`, { headers: { Cookie: cookie } }, bindings)
+    expect(forbidden.status).toBe(403)
+    const body = await forbidden.json() as { error: string }
+    expect(body.error).toBe('Tur bulunamadı.')
+    expect(JSON.stringify(body)).not.toContain('İlhan Mansız')
+  })
+
+  it('geçerli cevap havuzunda scope_note alanını ayıklar ve sızan kilitli 100 puanlık cevabı reddeder', async () => {
+    stubUpstream(vi.fn().mockResolvedValue(Response.json({
+      ...reveal,
+      questions: reveal.questions.map((q) => ({ ...q, scope_note: 'K49 gizli kapsam' })),
+    })))
+    const ok = await app.request(`https://doksana.example/api/turlar/${state.id}/cevaplar`, { headers: { Cookie: cookie } }, bindings)
+    expect(ok.status).toBe(200)
+    const parsed = parseRoundAnswerReveal(await ok.json())
+    expect(parsed.top_tier_locked).toBe(true)
+    expect(JSON.stringify(parsed)).not.toContain('scope_note')
+
+    const leaked = {
+      ...reveal,
+      questions: reveal.questions.map((q, idx) => idx === 0
+        ? { ...q, answers: [{ display_name: 'Gizli 100', tier: 5, points: 100, player_answer: false }, ...q.answers] }
+        : q),
+    }
+    stubUpstream(vi.fn().mockResolvedValue(Response.json(leaked)))
+    const blocked = await app.request(`https://doksana.example/api/turlar/${state.id}/cevaplar`, { headers: { Cookie: cookie } }, bindings)
+    expect(blocked.status).toBe(503)
+    expect(await blocked.text()).not.toContain('Gizli 100')
+  })
 })

@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
 import type { GameState } from '../shared/game'
 import ShareResult from './ShareResult'
+import AnswerSheetDialog from './AnswerSheetDialog'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
@@ -41,6 +42,8 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const [feedback, setFeedback] = useState<AttemptFeedback | null>(null)
   const [engaged, setEngaged] = useState(false)
   const [transition, setTransition] = useState<RoundTransition | null>(null)
+  const [sheetPosition, setSheetPosition] = useState<number | null>(null)
+  const sheetTrigger = useRef<HTMLButtonElement | null>(null)
   const starting = useRef(false)
   const pending = useRef<{ answer: string; position: number; requestId: string } | null>(null)
   const finishing = useRef(false)
@@ -63,7 +66,8 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     const presentation = roundTransition(latest.current, next, performance.now())
     if (presentation) setTransition(presentation)
     else if (latest.current?.id !== next.id || question?.status === 'active') setTransition(null)
-    const changed = currentQuestion(latest.current)?.position !== question?.position || latest.current?.id !== next.id
+    const roundChanged = latest.current?.id !== next.id
+    const changed = currentQuestion(latest.current)?.position !== question?.position || roundChanged
     latest.current = next
     const deadline = question?.deadline ?? next.closes_at
     timing.current = {
@@ -80,6 +84,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       setUncertain(false)
       setMessage('')
     }
+    if (roundChanged) setSheetPosition(null)
   }, [])
 
   const receiveConnection = useCallback((connection: Connection | null) => {
@@ -297,13 +302,43 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       </form>}
     {resultsReady && <div className="round-result">
       <p className="final-score">{state.total_points}<small> / 500 puan</small></p>
-      <ul className="result-list">{state.questions.map((q) => <li key={q.position}>
-        {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
+      <ul className="result-list">{state.questions.map((q) => <li key={q.position} className="result-row">
+        <div className="result-row-main">
+          <div className="result-row-meta">
+            <span className="result-row-num">{q.position}. soru</span>
+            <strong className={q.status === 'goal' ? 'result-row-points scored' : 'result-row-points'}>{q.points} puan</strong>
+            <span className="result-row-answer">{q.answer ?? 'Süre doldu'}</span>
+          </div>
+          {q.prompt && <p className="result-row-prompt">{q.prompt}</p>}
+        </div>
+        <button
+          type="button"
+          className="secondary result-pool-button"
+          aria-label={`${q.position}. soru cevap havuzu`}
+          onClick={(event) => {
+            sheetTrigger.current = event.currentTarget
+            setSheetPosition(q.position)
+          }}
+        >
+          Cevap havuzu
+        </button>
       </li>)}</ul>
       {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
         : <p>Yeni oyun 00.00’da.</p>}
     </div>}
     </div>
+    {resultsReady && state && sheetPosition !== null && (
+      <AnswerSheetDialog
+        key={`${state.id}:${sheetPosition}`}
+        roundId={state.id}
+        initialPosition={sheetPosition}
+        onReturnFocus={() => {
+          const trigger = sheetTrigger.current
+          if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true })
+        }}
+        onClose={() => setSheetPosition(null)}
+      />
+    )}
     {resultsReady && state && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state}/></>}
     <details className="tier-legend"><summary>Beş gol bölgesi</summary><ol>
       {['Ortaya', 'Açığa', 'Köşeye', 'Direk dibine', 'Doksana'].map((label, index) => <li key={label}><strong>{(index + 1) * 20}</strong> · {label}</li>)}

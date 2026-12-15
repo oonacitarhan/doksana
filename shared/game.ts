@@ -104,8 +104,85 @@ export function parseGameState(value: unknown): GameState {
     total_points: value.total_points, completed_at: value.completed_at, revision: value.revision, questions }
 }
 
+export interface AnswerPoolItem {
+  display_name: string
+  tier: number
+  points: number
+  player_answer: boolean
+}
+export interface QuestionAnswerPool {
+  position: number
+  prompt: string
+  player_answer: string | null
+  player_tier: number | null
+  top_tier_count: number
+  answers: AnswerPoolItem[]
+}
+export interface RoundAnswerReveal {
+  round_id: string
+  mode: 'official' | 'practice'
+  play_date: string
+  top_tier_locked: boolean
+  top_tier_count: number
+  unlocks_at: string | null
+  server_now: string
+  questions: QuestionAnswerPool[]
+}
+
 export function parseAnswerResult(value: unknown): AnswerResult {
   if (!isRecord(value) || !['wrong', 'ambiguous', 'goal', 'expired', 'finished'].includes(String(value.outcome))
     || typeof value.duplicate !== 'boolean') throw new Error('Geçersiz cevap yanıtı.')
   return { outcome: value.outcome as AnswerOutcome, duplicate: value.duplicate, state: parseGameState(value.state) }
+}
+
+function parseAnswerPoolItem(value: unknown, locked: boolean): AnswerPoolItem {
+  if (!isRecord(value) || typeof value.display_name !== 'string' || !value.display_name.trim()
+    || !integer(value.tier, 1, 5) || !integer(value.points, 20, 100) || value.points !== value.tier * 20
+    || typeof value.player_answer !== 'boolean') throw new Error('Geçersiz cevap havuzu öğesi.')
+  if (locked && value.tier === 5 && !value.player_answer) throw new Error('Kilitli 100 puanlık cevap sızamaz.')
+  return { display_name: value.display_name, tier: value.tier, points: value.points, player_answer: value.player_answer }
+}
+
+function parseQuestionAnswerPool(value: unknown, position: number, locked: boolean): QuestionAnswerPool {
+  if (!isRecord(value) || value.position !== position || typeof value.prompt !== 'string' || !value.prompt.trim()
+    || !nullableText(value.player_answer) || (value.player_answer !== null && !value.player_answer.trim())
+    || !(value.player_tier === null || integer(value.player_tier, 1, 5))
+    || (value.player_answer === null) !== (value.player_tier === null)
+    || !integer(value.top_tier_count, 0) || !Array.isArray(value.answers)) throw new Error('Geçersiz soru cevap havuzu.')
+  const answers = value.answers.map((item) => parseAnswerPoolItem(item, locked))
+  const playerItems = answers.filter((item) => item.player_answer)
+  if (playerItems.length > 1) throw new Error('Tutarsız oyuncu cevabı.')
+  if (value.player_answer !== null && playerItems.length === 1 && playerItems[0].display_name !== value.player_answer) {
+    throw new Error('Tutarsız oyuncu cevabı.')
+  }
+  return {
+    position, prompt: value.prompt, player_answer: value.player_answer, player_tier: value.player_tier,
+    top_tier_count: value.top_tier_count, answers,
+  }
+}
+
+export function parseRoundAnswerReveal(value: unknown): RoundAnswerReveal {
+  if (!isRecord(value) || typeof value.round_id !== 'string' || !uuidPattern.test(value.round_id)
+    || !['official', 'practice'].includes(String(value.mode))
+    || typeof value.play_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.play_date)
+    || typeof value.top_tier_locked !== 'boolean' || !integer(value.top_tier_count, 0)
+    || !(value.top_tier_locked ? date(value.unlocks_at) : value.unlocks_at === null)
+    || !date(value.server_now) || !Array.isArray(value.questions) || value.questions.length !== 5) {
+    throw new Error('Geçersiz cevap havuzu yanıtı.')
+  }
+  const locked = value.top_tier_locked
+  const questions = value.questions.map((item, index) => parseQuestionAnswerPool(item, index + 1, locked))
+  if (questions.reduce((sum, q) => sum + q.top_tier_count, 0) !== value.top_tier_count) {
+    throw new Error('Tutarsız 100 puanlık cevap sayısı.')
+  }
+  return {
+    round_id: value.round_id,
+    mode: value.mode as RoundAnswerReveal['mode'],
+    play_date: value.play_date,
+    top_tier_locked: locked,
+    top_tier_count: value.top_tier_count,
+    unlocks_at: value.unlocks_at as string | null,
+    server_now: value.server_now,
+    questions,
+  }
 }
