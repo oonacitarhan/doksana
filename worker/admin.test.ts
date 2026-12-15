@@ -1,5 +1,5 @@
 import{it,expect}from'vitest'
-import{parseDraft,parseAdminCommand,parseCalendar}from'../shared/admin'
+import{AdminValidationError,parseDraft,parseAdminCommand,parseCalendar,toFieldErrors,validateReason}from'../shared/admin'
 const draft={prompt:'Sentetik soru',scope_note:'Sentetik kapsam',editor_note:'',checks:{scope:false,answers:false,aliases:false,evidence:false},answers:[],sources:[]}
 it('içerik komutu kimlik/puan enjekte ettirmez; metin ve koleksiyon sınırlarını korur',()=>{
   expect(parseDraft(draft)).toEqual(draft)
@@ -39,3 +39,45 @@ it('eski takvim yanıtında değiştirmeyi kapalı tutar; yeni uygunluk alanlar�
   expect(parse({...item,can_replace:true,replacement_blocked_reason:null}).can_replace).toBe(true)
   expect(()=>parse({...item,can_replace:'true'})).toThrow()
 })
+it('yapılandırılmış alan doğrulama hataları Türkçe ve alan bazlı döner',()=>{
+  expect(()=>validateReason('ab')).toThrowError(AdminValidationError)
+  try{validateReason('ab')}catch(err){
+    expect(err).toBeInstanceOf(AdminValidationError)
+    expect(toFieldErrors(err)).toEqual({reason:'İşlem gerekçesi en az 3 karakter olmalıdır.'})
+  }
+  const requestId=crypto.randomUUID()
+  try{
+    parseAdminCommand({requestId,action:'create',payload:{key:'bad key!',topic:'',pool_group:'primary',prompt:'',scope_note:'',reason:'x'}})
+    expect.unreachable()
+  }catch(err){
+    expect(err).toBeInstanceOf(AdminValidationError)
+    const fields=toFieldErrors(err)
+    expect(fields.reason).toContain('en az 3 karakter')
+    expect(fields.key).toContain('yalnızca harf, rakam')
+    expect(fields.topic).toContain('zorunludur')
+    expect(fields.prompt).toContain('zorunludur')
+    expect(fields.scope_note).toContain('zorunludur')
+  }
+  const q1=crypto.randomUUID(),q2=crypto.randomUUID(),q3=crypto.randomUUID(),q4=crypto.randomUUID()
+  try{
+    parseAdminCommand({requestId,action:'schedule',payload:{id:null,expected:null,day:'2026-11-12',version_ids:[q1,q2,q1,q3,q4],is_demo:false,scoring_version:'v1',reason:'Geçerli gerekçe'}})
+    expect.unreachable()
+  }catch(err){
+    expect(err).toBeInstanceOf(AdminValidationError)
+    const fields=toFieldErrors(err)
+    expect(fields.version_ids).toContain('birden fazla kez')
+    expect(fields['version_ids.2']).toContain('1. sırada zaten seçili')
+  }
+  try{
+    parseDraft({...draft,prompt:'',answers:[{id:crypto.randomUUID(),kind:'futbolcu',entity_name:'',display_name:'',tier:null,rationale:null,confidence:null,side:null,spellings:[{spelling:'',kind:'canonical',approved:false,ambiguous:false}],sources:[]}]})
+    expect.unreachable()
+  }catch(err){
+    expect(err).toBeInstanceOf(AdminValidationError)
+    const fields=toFieldErrors(err)
+    expect(fields.prompt).toContain('Soru metni')
+    expect(fields['answers.0.entity_name']).toContain('Kanonik varlık adı')
+    expect(fields['answers.0.display_name']).toContain('görünen adı')
+    expect(fields['answers.0.spellings.0.spelling']).toContain('Yazım')
+  }
+})
+
