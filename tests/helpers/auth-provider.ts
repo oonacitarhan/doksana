@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net'
 export async function authProvider() {
   const codes = new Map<string, { challenge: string; user: string }>()
   const access = new Map<string, string>(); const refresh = new Map<string, string>()
-  let rotations = 0; let unavailable = false; let google = true
+  let rotations = 0; let unavailable = false; let google = true; let refreshDelayMs = 150
   const tokens = (user: string) => {
     const a = randomUUID(); const r = randomUUID(); access.set(a, user); refresh.set(r, user)
     return { access_token: a, refresh_token: r, expires_in: 3600, token_type: 'bearer', provider_token: 'NEVER-STORE-GOOGLE-TOKEN', user: { id: 'UNTRUSTED' } }
@@ -37,7 +37,7 @@ export async function authProvider() {
     if (url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'refresh_token') {
       const user = refresh.get(body.refresh_token); refresh.delete(body.refresh_token)
       if (!user) return send({}, 400)
-      rotations++; await new Promise((resolve) => setTimeout(resolve, 150))
+      rotations++; await new Promise((resolve) => setTimeout(resolve, refreshDelayMs))
       return send(tokens(user))
     }
     if (url.pathname === '/auth/v1/logout') return send({})
@@ -49,6 +49,8 @@ export async function authProvider() {
     code(authorize: URL, user: string) { const code = randomUUID(); codes.set(code, { challenge: authorize.searchParams.get('code_challenge')!, user }); return code },
     get rotations() { return rotations },
     unavailable(value: boolean) { unavailable = value }, google(value: boolean) { google = value },
+    refreshDelay(ms: number) { refreshDelayMs = ms },
+    revokeRefreshTokens() { refresh.clear() },
     close: () => new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve())),
   }
 }

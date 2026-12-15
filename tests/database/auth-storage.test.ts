@@ -48,20 +48,30 @@ it('iki yenilemeden biri lease alır; eski lease tokenları veya yeni sürümü 
   createSession()
   expect(() => db.sql(`select public.doksana_finish_refresh('${session}', null, '${user}', '${ciphertext}', now() + interval '1 hour');`)).toThrow(/Oturum/)
   expect(JSON.parse(db.sql(`select public.doksana_begin_refresh('${session}', null, '10000000-0000-4000-8000-000000000003');`)).acquired).toBe(false)
+  expect(JSON.parse(db.sql(`select public.doksana_get_session('${session}');`)).refresh_in_progress).toBe(false)
   const leases = ['10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002']
   const values = await Promise.all(leases.map((lease, n) => db.sqlAsync(`select public.doksana_begin_refresh('${session}', 0, '${lease}');`, `refresh_${n}`)))
-  const acquired = values.map((value) => JSON.parse(value).acquired)
+  const parsed = values.map((value) => JSON.parse(value))
+  const acquired = parsed.map((value) => value.acquired)
   expect(acquired.filter(Boolean)).toHaveLength(1)
   const winner = leases[acquired.indexOf(true)]; const loser = leases[acquired.indexOf(false)]
+  expect(parsed[acquired.indexOf(false)].session.refresh_in_progress).toBe(true)
+  expect(JSON.parse(db.sql(`select public.doksana_get_session('${session}');`)).refresh_in_progress).toBe(true)
   expect(() => db.sql(`select public.doksana_finish_refresh('${session}', '${loser}', '${user}', '${ciphertext}', now() + interval '1 hour');`)).toThrow(/Oturum/)
-  db.sql(`select public.doksana_finish_refresh('${session}', '${winner}', '${user}', '${ciphertext}', now() + interval '1 hour');`)
+  const nextCipher = `v1.${'y'.repeat(64)}`
+  const finished = JSON.parse(db.sql(`select public.doksana_finish_refresh('${session}', '${winner}', '${user}', '${nextCipher}', now() + interval '1 hour');`))
+  expect(finished).toMatchObject({ user_id: user, token_cipher: nextCipher, version: 1, needs_refresh: false, refresh_in_progress: false })
+  const stale = JSON.parse(db.sql(`select public.doksana_begin_refresh('${session}', 0, '10000000-0000-4000-8000-000000000004');`))
+  expect(stale.acquired).toBe(false)
+  expect(stale.session).toMatchObject({ user_id: user, token_cipher: nextCipher, version: 1, needs_refresh: false, refresh_in_progress: false })
   db.sql(`select public.doksana_drop_session('${session}', '${loser}');`)
-  expect(JSON.parse(db.sql(`select public.doksana_get_session('${session}');`)).version).toBe(1)
+  expect(JSON.parse(db.sql(`select public.doksana_get_session('${session}');`))).toMatchObject({ version: 1, refresh_in_progress: false })
 })
 
 it('Auth sırları ve RPC’ler anonim/hesap rollerine kapalıdır', () => {
   for (const role of ['anon', 'authenticated']) {
     expect(() => db.sql(`set role ${role}; select public.doksana_get_session('${session}');`)).toThrow(/permission denied/)
+    expect(() => db.sql(`set role ${role}; select public.doksana_finish_refresh('${session}', null, '${user}', '${ciphertext}', now() + interval '1 hour');`)).toThrow(/permission denied/)
   }
   expect(() => db.sql('set role service_role; select * from doksana_auth.sessions;')).toThrow(/permission denied/)
 })
