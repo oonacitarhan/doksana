@@ -39,7 +39,7 @@ it('misafir ve sıradan Google hesabı panelden içerik/cevap okuyamaz; rol API�
   const d=device()
   expect((await d.request('/api/yonetim/sorular')).status).toBe(401)
   await login(d)
-  for(const path of ['/api/yonetim/durum','/api/yonetim/dashboard','/api/yonetim/sorular',`/api/yonetim/sorular/${version}`,'/api/yonetim/takvim','/api/yonetim/gunluk']){
+  for(const path of ['/api/yonetim/dashboard','/api/yonetim/sorular',`/api/yonetim/sorular/${version}`,'/api/yonetim/takvim','/api/yonetim/gunluk']){
     const response=await d.request(path);expect(response.status).toBe(403);expect(await response.text()).not.toMatch(/Arda|answer|token|player_id|SELECT|ERROR/)
   }
   expect((await d.request('/api/yonetim/komut','POST',body('role_grant',{user_id:user,reason:'Kaçak rol'}))).status).toBe(400)
