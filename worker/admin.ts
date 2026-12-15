@@ -3,7 +3,7 @@ import{deletionAvailable}from'./deletion'
 import{Hono}from'hono'
 import type{Context}from'hono'
 import{accountIdentity}from'./session'
-import{GameError,input,rpc,type GameEnv}from'./http'
+import{GameError,input,queryParam,rpc,type GameEnv}from'./http'
 import{uuidPattern,isRecord}from'../shared/game'
 import{validDay}from'../shared/day'
 import{parseDashboard}from'../shared/dashboard'
@@ -19,15 +19,12 @@ async function call(c:Context<GameEnv>,method:string,parameters:Record<string,un
   }
 }
 function cursor(c:Context<GameEnv>,key:'after'|'before',kind:'key'|'day'|'audit'){
-  const query=new URL(c.req.url).searchParams,value=query.get(key)
-  if([...query.keys()].some(k=>k!==key)||query.getAll(key).length>1||value!==null&&
-    (kind==='day'?!validDay(value):kind==='audit'?!/^[0-9]{1,18}$/.test(value):!value.length||value.length>80))throw new GameError(400,'Liste imleci geçersiz.')
-  return value
+  const valid=kind==='day'?validDay:kind==='audit'?(v:string)=>/^[0-9]{1,18}$/.test(v):(v:string)=>v.length>0&&v.length<=80
+  return queryParam(c,key,valid,'Liste imleci geçersiz.')
 }
 const admin=new Hono<GameEnv>()
 admin.get('/yonetim/dashboard',async c=>{
-  const query=new URL(c.req.url).searchParams,day=query.get('day')
-  if([...query.keys()].some(key=>key!=='day')||query.getAll('day').length>1||day!==null&&(!validDay(day)||day<'0001-01-01'))throw new GameError(400,'Gösterge paneli tarihi geçersiz.')
+  const day=queryParam(c,'day',value=>validDay(value)&&value>='0001-01-01','Gösterge paneli tarihi geçersiz.')
   return c.json(parseDashboard(await call(c,'doksana_admin_dashboard',{p_day:day})))
 })
 admin.get('/yonetim/isletim',async c=>{

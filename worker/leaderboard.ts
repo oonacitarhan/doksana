@@ -1,6 +1,6 @@
 import{Hono}from'hono'
 import type{Context}from'hono'
-import{GameError,input,rpc,type GameEnv}from'./http'
+import{GameError,input,queryParam,rpc,type GameEnv}from'./http'
 import{accountIdentity}from'./session'
 import{validDay}from'../shared/day'
 import{parseLeaderboard,parseMyRank,parseProfile}from'../shared/leaderboard'
@@ -9,11 +9,7 @@ async function account(c:Context<GameEnv>){
   if(!hash)throw new GameError(401,'Google ile giriş yapın.')
   return hash
 }
-function day(c:Context<GameEnv>){
-  const query=new URL(c.req.url).searchParams,value=query.get('day')
-  if([...query.keys()].some(key=>key!=='day')||query.getAll('day').length>1||value!==null&&!validDay(value))throw new GameError(400,'Sıralama tarihi geçersiz.')
-  return value
-}
+function day(c:Context<GameEnv>){return queryParam(c,'day',validDay,'Sıralama tarihi geçersiz.')}
 const leaderboard=new Hono<GameEnv>()
 leaderboard.get('/profil',async c=>c.json(parseProfile(await rpc(c,'doksana_profile',{p_hash:await account(c)}))))
 leaderboard.post('/profil/takma-ad',async c=>{
