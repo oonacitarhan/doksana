@@ -15,8 +15,7 @@ export async function adminPage(c:Context<GameEnv>){
  c.header('Content-Security-Policy',response.headers.get('Content-Security-Policy')??"default-src 'none'")
  const headers=new Headers(response.headers)
  for(const [key,value]of c.res.headers)headers.set(key,value)
- headers.set('Cache-Control','no-store');headers.set('Referrer-Policy','same-origin')
- headers.set('Content-Security-Policy',response.headers.get('Content-Security-Policy')??"default-src 'none'")
+ headers.set('Cache-Control','no-store')
  headers.set('X-Robots-Tag','noindex, nofollow')
  return new Response(response.body,{status:response.status,headers})
 }
