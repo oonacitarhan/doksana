@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState, QuestionState } from '../shared/game'
-import { goalTarget, goalGroups, penaltyView, shotMapMarkers } from './penalty'
+import { goalTarget, goalGroups, missVariant, penaltyView, shotMapMarkers, shouldSelectRejectedAnswer, timerState } from './penalty'
 
 const ready = (position: number): QuestionState => ({ position, status: 'ready', prompt: null, scope_note: null,
   started_at: null, deadline: null, points: 0, revision: 0, answer: null, tier: null, side: null })
@@ -88,5 +88,61 @@ describe('Sunucu sonucundan penaltı görünümü', () => {
         }
       }
     }
+  })
+
+  it('yanlış şut varyantını istek kimliğine göre deterministik seçer ve hedefi null tutar', () => {
+    const seen = new Map<string, { id: string; variant: ReturnType<typeof missVariant> }>()
+    for (let i = 0; i < 64; i++) {
+      const id = `req-${i}`
+      const first = missVariant(id)
+      expect(missVariant(id)).toEqual(first)
+      if (!seen.has(first.kind)) seen.set(first.kind, { id, variant: first })
+    }
+    expect([...seen.keys()].sort()).toEqual(['keeper-save', 'over-bar', 'wide-left', 'wide-right'])
+    expect(seen.get('wide-right')?.variant).toMatchObject({ title: 'Sağdan auta', keeperSide: null })
+    expect(seen.get('wide-left')?.variant).toMatchObject({ title: 'Soldan auta', keeperSide: null })
+    expect(seen.get('over-bar')?.variant).toMatchObject({ title: 'Üstten auta', keeperSide: null })
+    expect(seen.get('keeper-save')?.variant.title).toBe('Kaleci çıkardı')
+    expect(['left', 'right']).toContain(seen.get('keeper-save')?.variant.keeperSide)
+
+    const state = round([{ ...active, revision: 2 }, ready(2)])
+    for (const { id, variant } of seen.values()) {
+      const view = penaltyView(state, { feedback: { roundId: state.id, position: 1, revision: 2, outcome: 'wrong', requestId: id } })
+      expect(view.kind).toBe('wrong')
+      expect(view.target).toBeNull()
+      expect(view.title).toBe(variant.title)
+      expect(view.miss).toEqual(variant)
+    }
+  })
+
+  it('süre çubuğu yüzdesini sınırlar ve yalnız aktif sorunun son 5 saniyesinde acil durumu açar', () => {
+    expect(timerState({ status: 'ready', remainingMs: 0, transition: false })).toEqual({ seconds: 30, percent: 100, urgent: false })
+    expect(timerState({ status: 'active', remainingMs: 30_000, transition: false })).toEqual({ seconds: 30, percent: 100, urgent: false })
+    expect(timerState({ status: 'active', remainingMs: 35_000, transition: false })).toEqual({ seconds: 30, percent: 100, urgent: false })
+    expect(timerState({ status: 'active', remainingMs: 5_001, transition: false }).urgent).toBe(false)
+    expect(timerState({ status: 'active', remainingMs: 5_000, transition: false })).toMatchObject({ seconds: 5, urgent: true })
+    const fourSec = timerState({ status: 'active', remainingMs: 4_000, transition: false })
+    expect(fourSec.seconds).toBe(4)
+    expect(fourSec.urgent).toBe(true)
+    expect(fourSec.percent).toBeCloseTo(13.333, 2)
+    expect(timerState({ status: 'active', remainingMs: 1, transition: false })).toMatchObject({ seconds: 1, urgent: true })
+    expect(timerState({ status: 'active', remainingMs: 0, transition: false })).toEqual({ seconds: 0, percent: 0, urgent: false })
+    expect(timerState({ status: 'active', remainingMs: -500, transition: false })).toEqual({ seconds: 0, percent: 0, urgent: false })
+    expect(timerState({ status: 'active', remainingMs: 3_000, transition: true })).toEqual({ seconds: 0, percent: 0, urgent: false })
+    expect(timerState({ status: 'expired', remainingMs: 3_000, transition: false })).toEqual({ seconds: 0, percent: 0, urgent: false })
+  })
+
+  it('reddedilen girdi seçimini yalnızca aktif soruda, aynı taslakta ve IME yokken etkinleştirir', () => {
+    const base = { outcome: 'wrong' as const, sameDraft: true, duplicate: false, composing: false, questionStatus: 'active' as const }
+    expect(shouldSelectRejectedAnswer(base)).toBe(true)
+    expect(shouldSelectRejectedAnswer({ ...base, outcome: 'ambiguous' })).toBe(true)
+    expect(shouldSelectRejectedAnswer({ ...base, outcome: 'goal' })).toBe(false)
+    expect(shouldSelectRejectedAnswer({ ...base, outcome: 'expired' })).toBe(false)
+    expect(shouldSelectRejectedAnswer({ ...base, sameDraft: false })).toBe(false)
+    expect(shouldSelectRejectedAnswer({ ...base, duplicate: true })).toBe(false)
+    expect(shouldSelectRejectedAnswer({ ...base, composing: true })).toBe(false)
+    expect(shouldSelectRejectedAnswer({ ...base, questionStatus: 'expired' })).toBe(false)
+    expect(shouldSelectRejectedAnswer({ ...base, questionStatus: 'ready' })).toBe(false)
+    expect(shouldSelectRejectedAnswer({ ...base, questionStatus: undefined })).toBe(false)
   })
 })

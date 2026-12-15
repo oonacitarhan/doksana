@@ -22,18 +22,21 @@ function shotFrames(x: number, y: number) {
 
 export default function PenaltyScene({ view }: { view: PenaltyView }) {
   const titleId = useId()
-  const destination = view.target ?? (view.kind === 'wrong' ? { x: 602, y: 172 } : { x: 320, y: 272 })
+  const destination = view.target
+    ?? (view.kind === 'wrong' ? (view.miss ? { x: view.miss.x, y: view.miss.y } : { x: 602, y: 172 }) : { x: 320, y: 272 })
   const moving = view.kind === 'goal' || view.kind === 'wrong'
   const frames = moving ? shotFrames(destination.x, destination.y) : []
   const ballStyle = { '--ball-x': `${destination.x}px`, '--ball-y': `${destination.y}px`,
     '--ball-scale': moving ? '.6' : '1',
     ...Object.fromEntries(frames.map((frame, index) => [`--flight-${index + 1}`, `translate(${frame.x}px,${frame.y}px) scale(${frame.scale})`])),
   } as CSSProperties
-  const keeperSide = view.target?.side === 'left' ? 'right' : 'left'
+  const keeperSide = view.kind === 'wrong' && view.miss?.keeperSide
+    ? view.miss.keeperSide
+    : view.target?.side === 'left' ? 'right' : 'left'
   const keeperStyle = { '--dive-x': keeperSide === 'right' ? '96px' : '-96px' } as CSSProperties
   const goal = view.kind === 'goal' ? view.goal : undefined
   const rarity = goal ? rarityLevel(goal.tier) : null
-  return <figure className={`penalty-scene pixel-scene scene-${view.kind}`} data-kind={view.kind} data-tier={goal?.tier}
+  return <figure className={`penalty-scene pixel-scene scene-${view.kind}`} data-kind={view.kind} data-tier={goal?.tier} data-miss={view.miss?.kind}
     style={rarity ? { '--rarity-color': rarity.color } as CSSProperties : undefined}>
     <div className="penalty-pitch">
     <svg className="scene-svg" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" viewBox="0 0 640 340" role="img" aria-labelledby={titleId}>

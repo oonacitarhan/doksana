@@ -72,6 +72,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px so
 .game-panel p { line-height: 1.6; }
 .game-description { color: #b0c1ce; font-size: 13px; }
 .game-score { display:flex; justify-content:space-between; gap:12px; padding:12px 0; color:#ffd166; font-weight:800; font-variant-numeric:tabular-nums; }
+.game-score .timer-value.is-urgent { color:#ff4d5e; }
 .question { font-size: 19px; font-weight: 700; }
 .game-panel form { display:grid; gap:12px; }
 .game-panel label { font-weight:700; font-size:14px; }
