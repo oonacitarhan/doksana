@@ -5,7 +5,7 @@ export interface Source{key:string;title:string;url:string;kind:string;checked_o
 export interface Answer{id:string;kind:'futbolcu'|'kulüp'|'millî takım'|'turnuva yılı';entity_name:string;display_name:string;tier:number|null;rationale:string|null;confidence:'low'|'medium'|'high'|null;side:'left'|'right'|null;spellings:Spelling[];sources:string[];short_forms?:string[]|null}
 export interface Draft{prompt:string;scope_note:string;editor_note:string;checks:{scope:boolean;answers:boolean;aliases:boolean;evidence:boolean};answers:Answer[];sources:Source[]}
 export interface AdminVersion extends Draft{id:string;key:string;topic:string;pool_group:string;revision:number;editor_revision:number;status:'draft'|'published';issues:string[];versions:{id:string;revision:number;status:'draft'|'published'}[]}
-export type Action='create'|'clone'|'save'|'publish'|'schedule'|'plan'|'replace'
+export type Action='create'|'save'|'publish'|'schedule'|'plan'|'replace'
 export interface AdminCommand{requestId:string;action:Action;payload:Record<string,unknown>}
 const fail=():never=>{throw new Error('Yönetim verisi geçersiz. Alanları ve uzunlukları kontrol edin.')}
 function obj(v:unknown):Record<string,unknown>{return isRecord(v)?v:fail()}
@@ -40,14 +40,13 @@ export function parseAdminVersion(v:unknown):AdminVersion{
   return{...parseDraft(d,false),id:id(d.id),key:str(d.key,80),topic:str(d.topic,120),pool_group:str(d.pool_group,120),revision:num(d.revision,1),editor_revision:num(d.editor_revision),status:choice(d.status,['draft','published']),issues:list(d.issues,100).map(v=>str(v,2000)),versions:list(d.versions,50).map(v=>{const s=obj(v);return{id:id(s.id),revision:num(s.revision,1),status:choice(s.status,['draft','published'])}})}
 }
 export function parseAdminCommand(v:unknown):AdminCommand{
-  const c=obj(v);only(c,['requestId','action','payload']);const requestId=id(c.requestId),action=choice(c.action,['create','clone','save','publish','schedule','plan','replace']),p=obj(c.payload)
+  const c=obj(v);only(c,['requestId','action','payload']);const requestId=id(c.requestId),action=choice(c.action,['create','save','publish','schedule','plan','replace']),p=obj(c.payload)
   const reason=str(p.reason,500,3);let payload:Record<string,unknown>
   switch(action){
     case'create':{
       only(p,['key','topic','pool_group','prompt','scope_note','reason']);const key=str(p.key,80);if(!/^[A-Za-z0-9_.-]+$/.test(key))fail()
       payload={key,topic:str(p.topic,120),pool_group:str(p.pool_group,120),prompt:str(p.prompt,2000),scope_note:str(p.scope_note,4000),reason};break
     }
-    case'clone':only(p,['id','reason']);payload={id:id(p.id),reason};break
     case'save':only(p,['id','expected','document','reason']);payload={id:id(p.id),expected:num(p.expected),document:parseDraft(p.document),reason};break
     case'publish':case'plan':only(p,['id','expected','reason']);payload={id:id(p.id),expected:num(p.expected),reason};break
     case'replace':{
