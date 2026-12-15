@@ -30,6 +30,7 @@ async function loadConnection(archiveRound: string | undefined, isAlive: () => b
 export default function Game({ archiveRound }: { archiveRound?: string }) {
   const Title = archiveRound ? 'h1' : 'h2'
   const [available, setAvailable] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [state, setState] = useState<GameState | null>(null)
   const latest = useRef<GameState | null>(null)
   const timing = useRef({ remaining: 0, received: 0 })
@@ -84,6 +85,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
 
   const receiveConnection = useCallback((connection: Connection | null) => {
     if (!connection) return
+    setLoadFailed(false)
     setAvailable(connection.available)
     if (connection.available) {
       apply(connection.state, connection.elapsed)
@@ -93,10 +95,13 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     setBusy(false)
   }, [apply])
   const connectionError = useCallback((error: unknown) => {
+    setLoadFailed(true)
     setMessage(error instanceof ApiError && error.status === 401 ? error.message : 'Bağlantı kurulamadı. Yeniden deneyebilirsin.')
     setBusy(false)
   }, [])
   const reconnect = () => {
+    setLoadFailed(false)
+    setMessage('')
     setBusy(true)
     void loadConnection(archiveRound).then(receiveConnection).catch(connectionError)
   }
@@ -222,16 +227,17 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
         setUncertain(false)
         setMessage(error.message)
       } else {
+        setAnswer(submitted.answer)
         setUncertain(true)
         setMessage(`Yanıt alınamadı. “${submitted.answer}” gönderimini Tekrar düğmesiyle yeniden dene.`)
       }
     } finally { setBusy(false) }
   }
 
-  if (!available) return <div className="notice"><span className="badge">{busy ? 'HAZIRLANIYOR' : 'BUGÜNÜN BEŞLİSİ'}</span>
-    <p>{busy ? 'Oyun durumu yükleniyor…' : 'Bugünün oyunu henüz hazır değil.'}</p>
+  if (!available) return <div className="notice"><span className="badge">{busy ? 'HAZIRLANIYOR' : loadFailed ? 'BAĞLANTI HATASI' : 'BUGÜNÜN BEŞLİSİ'}</span>
+    {busy ? <p>Oyun durumu yükleniyor…</p> : !loadFailed && <p>Bugünün oyunu henüz hazır değil.</p>}
     {message && <p role="status">{message}</p>}
-    {!busy && <button onClick={reconnect}>Yeniden kontrol et</button>}
+    {!busy && <button onClick={reconnect}>{loadFailed ? 'Yeniden dene' : 'Yeniden kontrol et'}</button>}
   </div>
 
   return <section ref={panel} className={`game-panel${playing ? ' is-playing' : ''}`} aria-labelledby="game-title" data-last-goal={view.kind === 'goal'}>
@@ -276,7 +282,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
           <span>{transition ? (state?.status === 'completed' ? 'Maç tamamlandı.' : 'Sıradaki soru geliyor…') : uncertain ? 'Yanıt bekleniyor' : busy ? 'Kontrol ediliyor…' : current?.status === 'active' ? 'Nadir cevabı bul.' : 'Süre başlatınca başlar.'}</span></div>
         <label className="sr-only" htmlFor="answer">Cevabın</label>
         <input ref={input} id="answer" name="game-answer" type="search" inputMode="text" enterKeyHint="send" autoComplete="off" aria-autocomplete="none"
-          autoCapitalize="words" autoCorrect="off" spellCheck={false} maxLength={120} value={answer}
+          autoCapitalize="words" autoCorrect="off" spellCheck={false} maxLength={120} value={answer} readOnly={uncertain}
           placeholder={transition ? 'Sonucun…' : current?.status === 'active' ? 'Cevabını yaz…' : 'Soruyu başlat, sonra yaz…'}
           aria-invalid={view.kind === 'wrong'} aria-describedby="game-feedback play-input-hint"
           onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false }}
@@ -287,12 +293,12 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
             if (current?.status === 'ready') void start()
             else void submit()
           }}
-          onChange={(event) => { setAnswer(event.target.value); setFeedback(null); if (!uncertain) setMessage('') }} />
+          onChange={(event) => { if (uncertain) return; setAnswer(event.target.value); setFeedback(null); setMessage('') }} />
         <button className="primary" disabled={!!transition || busy || !current || (current.status === 'active' && !uncertain && !answer.trim())} type="submit"
           aria-label={transition ? 'Sonuç gösteriliyor' : current?.status === 'ready' ? `${current.position}. soruyu başlat` : uncertain ? 'Aynı gönderimi yeniden dene' : 'Cevabı gönder'}
           onPointerDown={(event) => { if (document.activeElement === input.current) event.preventDefault() }}>
           {transition || busy ? 'Bekle…' : current?.status === 'ready' ? 'Başlat' : uncertain ? 'Tekrar' : 'Gönder'}</button>
-        <p className="sr-only" id="play-input-hint">{transition ? 'Sonuç gösterimi tamamlanınca oyun kendiliğinden devam eder.' : uncertain ? 'Önceki gönderimin sonucu bekleniyor. Tekrar düğmesi önceki cevabı yeniden gönderir; yeni yazdığın metni göndermez.'
+        <p className={uncertain ? 'play-input-hint' : 'sr-only'} id="play-input-hint">{transition ? 'Sonuç gösterimi tamamlanınca oyun kendiliğinden devam eder.' : uncertain ? 'Önceki gönderimin sonucu bekleniyor. Tekrar düğmesi önceki cevabı yeniden gönderir; yeni yazdığın metni göndermez.'
           : current?.status === 'ready' ? 'Başlat düğmesi veya Enter soruyu açar. Süre sen başlatınca başlar.' : 'Cevabını yazıp Gönder düğmesine veya Enter tuşuna bas.'}</p>
       </form>}
     {resultsReady && <div className="round-result">
