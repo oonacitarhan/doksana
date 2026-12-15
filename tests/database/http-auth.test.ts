@@ -15,7 +15,7 @@ beforeAll(async () => {
   env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true', SUPABASE_URL: provider.url, AUTH_PUBLISHABLE_KEY: 'test-publishable', APP_ORIGIN: origin, SESSION_ENCRYPTION_KEY: randomToken() }
 })
 afterAll(async () => { game?.close(); await provider?.close() })
-beforeEach(() => { game.db.sql('truncate doksana_game.guests cascade; truncate doksana_auth.oauth_attempts;'); provider.unavailable(false); provider.google(true) })
+beforeEach(() => { game.db.sql('truncate doksana_game.guests cascade; truncate doksana_auth.oauth_attempts;'); provider.unavailable(false); provider.google(true); provider.refreshDelay(150) })
 afterEach(() => vi.unstubAllGlobals())
 function device() {
   const cookies = new Map<string, string>()
@@ -194,3 +194,57 @@ it('aynı ağdan 100 ayrı Google oyuncusunun normal girişini eski 20 deneme s�
     expect(game.db.sql('select count(*) from doksana_auth.accounts;')).toBe('100')
   } finally {delete (env as {RATE_LIMIT_SECRET?:string}).RATE_LIMIT_SECRET}
 })
+
+it('aynı izolede 5 eşzamanlı istek tek yenileme, tek verifiedUser ve 0 polling ile tamamlanır; lider tekrar okuma yapmaz', async () => {
+  const a = device(); await login(a)
+  const hash = await tokenHash(a.cookies.get('doksana_session')!)
+  game.db.sql(`update doksana_auth.sessions set access_expires_at = clock_timestamp() where session_hash = '${hash}';`)
+
+  const realFetch = globalThis.fetch
+  const counts: Record<string, number> = {}
+  const track = (url: string) => {
+    const key = url.includes('/auth/v1/token') ? 'exchange'
+      : url.endsWith('/auth/v1/user') ? 'verifiedUser'
+        : url.split('/').at(-1) ?? url
+    counts[key] = (counts[key] ?? 0) + 1
+  }
+  vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+    track(String(args[0]))
+    return realFetch(...args)
+  })
+
+  const initial = provider.rotations
+  const results = await Promise.all(Array.from({ length: 5 }, () => a.request('/api/hesap')))
+  expect(results.map((r) => r.status)).toEqual([200, 200, 200, 200, 200])
+  expect(provider.rotations - initial).toBe(1)
+  expect(counts.exchange).toBe(1)
+  expect(counts.verifiedUser).toBe(1)
+  expect(counts.doksana_begin_refresh).toBe(1)
+  expect(counts.doksana_finish_refresh).toBe(1)
+  expect(counts.doksana_get_session).toBe(5)
+
+  // Tek lider isteği de doksana_get_session ve verifiedUser çağrılarını birer kez yapar
+  for (const key of Object.keys(counts)) delete counts[key]
+  game.db.sql(`update doksana_auth.sessions set access_expires_at = clock_timestamp() where session_hash = '${hash}';`)
+  expect((await a.request('/api/hesap')).status).toBe(200)
+  expect(counts.doksana_get_session).toBe(1)
+  expect(counts.verifiedUser).toBe(1)
+  expect(counts.doksana_finish_refresh).toBe(1)
+})
+
+it('2,5 saniyelik yavaş yenilemede bekleyen istek 200 döner; geçersiz yenileme tokenı oturumu siler ve 401 döner', async () => {
+  const a = device(); await login(a)
+  const hash = await tokenHash(a.cookies.get('doksana_session')!)
+  game.db.sql(`update doksana_auth.sessions set access_expires_at = clock_timestamp() where session_hash = '${hash}';`)
+
+  provider.refreshDelay(2500)
+  const slowResults = await Promise.all([a.request('/api/hesap'), a.request('/api/hesap')])
+  expect(slowResults.map((r) => r.status)).toEqual([200, 200])
+
+  provider.refreshDelay(150)
+  provider.revokeRefreshTokens()
+  game.db.sql(`update doksana_auth.sessions set access_expires_at = clock_timestamp() where session_hash = '${hash}';`)
+  expect((await a.request('/api/hesap')).status).toBe(401)
+  expect(game.db.sql('select count(*) from doksana_auth.sessions;')).toBe('0')
+})
+
