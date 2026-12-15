@@ -38,7 +38,7 @@ export async function verifiedUser(env: Pick<AuthConfig, 'SUPABASE_URL' | 'AUTH_
     || !user.identities.some((id: unknown) => isRecord(id) && id.provider === 'google')) throw new ProviderError(true)
   return user.id
 }
-export type Tokens = { accessToken: string; refreshToken: string; expiresIn: number }
+type Tokens = { accessToken: string; refreshToken: string; expiresIn: number }
 export function parseTokens(value: unknown): Tokens {
   if (!isRecord(value) || typeof value.accessToken !== 'string' || value.accessToken.length < 8 || value.accessToken.length > 16000
     || typeof value.refreshToken !== 'string' || value.refreshToken.length < 8 || value.refreshToken.length > 4000

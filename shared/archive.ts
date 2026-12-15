@@ -1,6 +1,6 @@
 import { isRecord, uuidPattern } from './game'
 import { validDay } from './day'
-export interface ScoreSummary { total_points: number; completed_at: string }
+interface ScoreSummary { total_points: number; completed_at: string }
 export interface ArchiveDay {
   play_date: string
   is_demo: boolean

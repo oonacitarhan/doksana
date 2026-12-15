@@ -1,6 +1,6 @@
 import type { GameState, QuestionState } from '../shared/game'
 
-export interface GoalTarget { x: number; y: number; label: string; side: 'left' | 'right' }
+interface GoalTarget { x: number; y: number; label: string; side: 'left' | 'right' }
 export interface AttemptFeedback {
   roundId: string
   position: number

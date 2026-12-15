@@ -1,7 +1,7 @@
 import{isRecord,uuidPattern}from'./game'
 import{validDay}from'./day'
-export interface Spelling{spelling:string;kind:'canonical'|'ascii'|'alias';approved:boolean;ambiguous:boolean}
-export interface Source{key:string;title:string;url:string;kind:string;checked_on:string;note:string}
+interface Spelling{spelling:string;kind:'canonical'|'ascii'|'alias';approved:boolean;ambiguous:boolean}
+interface Source{key:string;title:string;url:string;kind:string;checked_on:string;note:string}
 export interface Answer{id:string;kind:'futbolcu'|'kulüp'|'millî takım'|'turnuva yılı';entity_name:string;display_name:string;tier:number|null;rationale:string|null;confidence:'low'|'medium'|'high'|null;side:'left'|'right'|null;spellings:Spelling[];sources:string[];short_forms?:string[]|null}
 export interface Draft{prompt:string;scope_note:string;editor_note:string;checks:{scope:boolean;answers:boolean;aliases:boolean;evidence:boolean};answers:Answer[];sources:Source[]}
 export interface AdminVersion extends Draft{id:string;key:string;topic:string;pool_group:string;revision:number;editor_revision:number;status:'draft'|'published';issues:string[];versions:{id:string;revision:number;status:'draft'|'published'}[]}
