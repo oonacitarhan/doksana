@@ -1,6 +1,4 @@
-.page-nav { display:flex; justify-content:center; flex-wrap:wrap; gap:1.2rem; padding:10px 0 6px; font-size:.85rem; }
-.page-nav a, .archive a, .archive-play a { color:inherit; text-underline-offset:.25rem; }
-.page-nav [aria-current=page] { color:#ffd166; }
+.archive a { color:inherit; text-underline-offset:.25rem; }
 .archive { max-width:50rem; margin:2rem auto 4rem; text-align:center; }
 .archive h1 { margin-bottom:1.5rem; }
 .archive>p { line-height:1.7; }
@@ -15,6 +13,4 @@
 .archive-actions button, .archive>button { background:#ffd166; color:#0b1420; border:0; border-radius:8px; padding:.8rem 1rem; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
 .archive-actions button:disabled, .archive>button:disabled { opacity:.55; cursor:wait; }
 .archive .archive-note { color:#b0c1ce; font-size:.8rem; margin:2rem 0; }
-.archive-play { margin:1.2rem auto 3rem; max-width:58rem; }
-.archive-play>p { text-align:center; }
 @media(max-width:400px){.archive-days>li{padding:1rem}.archive-days dl{gap:.5rem}.archive-days dt{font-size:.65rem}.archive-days dd{font-size:.95rem}}

@@ -1,15 +1,16 @@
 import { request, ApiError } from './api'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
 import type { GameState } from '../shared/game'
-import ShareResult from './ShareResult'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
 import { usePlayViewport } from './usePlayViewport'
 import { roundTransition } from './roundTransition'
 import type { RoundTransition } from './roundTransition'
+
+const ShareResult = lazy(() => import('./ShareResult'))
 
 const currentQuestion = (state: GameState | null) => state?.questions.find((q) => q.status === 'ready' || q.status === 'active')
 type Connection = { available: false } | { available: true; state: GameState; elapsed: number }
@@ -304,7 +305,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
         : <p>Yeni oyun 00.00’da.</p>}
     </div>}
     </div>
-    {resultsReady && state && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state}/></>}
+    {resultsReady && state && <><ShotMap questions={state.questions} /><Suspense fallback={<p role="status">Paylaşım alanı yükleniyor…</p>}><ShareResult key={`${state.id}:${state.revision}`} state={state}/></Suspense></>}
     <details className="tier-legend"><summary>Beş gol bölgesi</summary><ol>
       {['Ortaya', 'Açığa', 'Köşeye', 'Direk dibine', 'Doksana'].map((label, index) => <li key={label}><strong>{(index + 1) * 20}</strong> · {label}</li>)}
     </ol></details>
