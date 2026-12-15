@@ -1,6 +1,7 @@
 interface NativeShare {share?:(data:ShareData)=>Promise<void>;canShare?:(data:ShareData)=>boolean}
+export function canNativeShare(native?:NativeShare|null):boolean{return typeof native?.share==='function'}
 export async function sendShare(file:File|null,model:{text:string;url:string},native:NativeShare):Promise<'shared'|'cancelled'|'unsupported'|'failed'>{
-  if(!native.share)return'unsupported'
+  if(!canNativeShare(native)||!native.share)return'unsupported'
   try{
     let files=false
     try{files=Boolean(file&&native.canShare?.({files:[file]}))}catch{/* Metin yolu ayrıca denenebilir. */}

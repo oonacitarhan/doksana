@@ -1,6 +1,6 @@
 import { parseGameState } from '../shared/game'
 import type { GameState } from '../shared/game'
-import { goalTarget } from './penalty'
+import { shotMapMarkers } from './penalty'
 export interface ShareShot { position: number; points: number; x: number | null; y: number | null; region: string }
 export interface ShareModel { total: number; dateLabel: string; label: string; text: string; url: string; filename: string; shots: ShareShot[] }
 export function shareModel(value: GameState, address: string): ShareModel {
@@ -11,10 +11,11 @@ export function shareModel(value: GameState, address: string): ShareModel {
   const url=site.origin+'/'
   const dateLabel=new Intl.DateTimeFormat('tr-TR',{dateStyle:'long',timeZone:'Europe/Istanbul'}).format(new Date(state.play_date+'T12:00:00Z'))
   const label=(state.is_demo?'SENTETİK DENEME · ':'')+(state.mode==='practice'?'ARŞİV ANTRENMANI':'GÜNLÜK MAÇ')
+  const markers=new Map(shotMapMarkers(state.questions).map(marker=>[marker.position,marker]))
   const shots=state.questions.map(q=>{
-    const target=q.status==='goal'&&q.tier&&q.side?goalTarget(q.tier,q.side):null
-    return {position:q.position,points:q.points,x:target?.x??null,y:target?.y??null,
-      region:target?`${target.side==='left'?'Sol':'Sağ'} · ${target.label}`:'Süre doldu'}
+    const marker=markers.get(q.position)??null
+    return {position:q.position,points:q.points,x:marker?.x??null,y:marker?.y??null,
+      region:marker?`${marker.target.side==='left'?'Sol':'Sağ'} · ${marker.target.label}`:'Süre doldu'}
   })
   const note=state.mode==='practice'||state.is_demo?'\nResmî sıralamaya dahil değildir.':''
   const text=`Doksana · ${dateLabel}\n${label}\n${state.total_points}/500 puan\n${shots.map(q=>q.points?`⚽ ${q.points}`:'○ 0').join(' · ')}${note}\n${url}`

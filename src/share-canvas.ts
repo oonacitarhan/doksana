@@ -10,7 +10,8 @@ export async function resultPng(canvas: HTMLCanvasElement, model: ShareModel): P
   const text=(value: string,x: number,y: number,size=36,color='#f3f4f6',weight=500)=>{
     ctx.font=`${weight} ${size}px system-ui, sans-serif`;ctx.fillStyle=color;ctx.fillText(value,x,y,920)
   }
-  text('doksana.',80,145,88,'#f3f4f6',850)
+  text('doksana',80,145,88,'#f3f4f6',850)
+  text('.',80+ctx.measureText('doksana').width,145,88,'#d72638',850)
   ctx.fillStyle='#ffd166';ctx.fillRect(80,195,110,8)
   text(model.label,80,285,27,'#53d6f4',700)
   text(model.dateLabel,80,350,42,'#b0c1ce')
@@ -21,15 +22,13 @@ export async function resultPng(canvas: HTMLCanvasElement, model: ShareModel): P
   ctx.strokeStyle='#466171';ctx.lineWidth=1
   for(let x=left+46;x<left+width;x+=46){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+height);ctx.stroke()}
   for(let y=top+38;y<top+height;y+=38){ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+width,y);ctx.stroke()}
-  // Aynı hedefteki goller yan yana numaralanır; konumları puanı değiştirmez.
-  const groups=new Map<string,number>()
   for(const shot of model.shots){
     if(shot.x===null||shot.y===null)continue
-    const key=`${shot.x}:${shot.y}`;const count=groups.get(key)??0;groups.set(key,count+1)
-    const x=left+(shot.x-70)/500*width+(shot.x>320?-count:count)*28,y=top+(shot.y-45)/210*height
+    const x=left+(shot.x-70)/500*width,y=top+(shot.y-45)/210*height
     ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fillStyle=colors[shot.points/20-1];ctx.fill()
-    text(String(shot.position),x-10,y+50,32,'#ffd166',800)
+    ctx.textAlign='center';ctx.textBaseline='middle';text(String(shot.position),x,y+1,22,'#0b1420',800)
   }
+  ctx.textAlign='left';ctx.textBaseline='alphabetic'
   model.shots.forEach((shot,n)=>{
     const y=1380+n*76
     ctx.beginPath();ctx.arc(104,y-10,13,0,Math.PI*2);ctx.fillStyle=shot.points?colors[shot.points/20-1]:'#718598';ctx.fill()

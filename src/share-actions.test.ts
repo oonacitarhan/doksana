@@ -1,6 +1,13 @@
 import{it,expect,vi}from'vitest'
-import{sendShare}from'./share-actions'
+import{canNativeShare,sendShare}from'./share-actions'
 const model={text:'Doksana · 500/500',url:'https://doksana.example/'}
+it('yerel paylaşım desteğini yalnız share fonksiyonu varken doğrular',()=>{
+  expect(canNativeShare({share:vi.fn()})).toBe(true)
+  expect(canNativeShare({})).toBe(false)
+  expect(canNativeShare({share:undefined})).toBe(false)
+  expect(canNativeShare(undefined)).toBe(false)
+  expect(canNativeShare(null)).toBe(false)
+})
 it('destek varsa dosyayı, yoksa metni paylaşır; iptali başarı saymaz',async()=>{
   const file=new File(['png'],'doksana.png',{type:'image/png'}),share=vi.fn().mockResolvedValue(undefined)
   expect(await sendShare(file,model,{share,canShare:()=>true})).toBe('shared')
