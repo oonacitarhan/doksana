@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { databaseRpc, GameError, input, rpc, type GameBindings, type GameEnv } from './http'
+import { databaseRpc, GameError, input, isLoopbackHttp, rpc, supabaseHeaders, type GameBindings, type GameEnv } from './http'
 import { accountIdentity } from './session'
 import { clearCookie } from './guest'
 import { isRecord, uuidPattern } from '../shared/game'
@@ -8,8 +8,7 @@ function settings(env: GameBindings) {
   if (!env.SUPABASE_URL || !env.DATABASE_RPC_URL || !env.AUTH_ADMIN_KEY) return null
   try {
     const provider = new URL(env.SUPABASE_URL), database = new URL(env.DATABASE_RPC_URL)
-    const loopback = (url: URL) => url.protocol === 'http:' && ['127.0.0.1','localhost'].includes(url.hostname)
-    const test = env.LOCAL_PROTOTYPE === 'true' && loopback(provider) && loopback(database)
+    const test = env.LOCAL_PROTOTYPE === 'true' && isLoopbackHttp(provider) && isLoopbackHttp(database)
     if ((!test && (provider.protocol !== 'https:' || provider.origin !== database.origin))
       || provider.pathname !== '/' || provider.search || provider.hash || provider.username || provider.password) return null
     return { url: provider.origin, key: env.AUTH_ADMIN_KEY }
@@ -30,8 +29,7 @@ export async function runDeletions(env: GameBindings) {
           || typeof item.user_id !== 'string' || !uuidPattern.test(item.user_id)) throw new Error('Geçersiz silme işi.')
         const response = await fetch(`${config.url}/auth/v1/admin/users/${item.user_id}`, {
           method: 'DELETE', redirect: 'manual', signal: AbortSignal.timeout(5000),
-          headers: { apikey: config.key, 'Content-Type': 'application/json',
-            ...(config.key.startsWith('sb_secret_') ? {} : {Authorization:`Bearer ${config.key}`}) },
+          headers: supabaseHeaders(config.key),
           body: JSON.stringify({should_soft_delete:false}),
         })
         // Yanıt kaybından sonraki tekrar: yalnız Auth'un açık user_not_found yanıtı yokluk sayılır.

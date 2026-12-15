@@ -19,9 +19,20 @@ export class GameError extends Error {
   constructor(public status: 400 | 401 | 403 | 409 | 429 | 503, message: string) { super(message) }
 }
 
+export function isLoopbackHttp(url: URL) {
+  return url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname)
+}
+
+export function supabaseHeaders(key: string): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    apikey: key,
+    ...(key.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${key}` }),
+  }
+}
+
 export function local(c: Context<GameEnv>) {
-  const url = new URL(c.req.url)
-  return c.env.LOCAL_PROTOTYPE === 'true' && url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname)
+  return c.env.LOCAL_PROTOTYPE === 'true' && isLoopbackHttp(new URL(c.req.url))
 }
 
 export async function rpc(c: Context<GameEnv>, method: string, parameters: Record<string, unknown>) {
@@ -32,12 +43,10 @@ export async function databaseRpc(env: GameBindings, method: string, parameters:
   const { DATABASE_RPC_URL: base, DATABASE_SERVICE_KEY: key } = env
   if (!base || !key) throw new GameError(503, 'Bugünün oyunu şu anda hazır değil.')
   const url = new URL(base)
-  if (url.protocol !== 'https:' && !(env.LOCAL_PROTOTYPE === 'true' && url.protocol === 'http:'
-    && ['127.0.0.1', 'localhost'].includes(url.hostname))) throw new GameError(503, 'Oyun bağlantısı hazır değil.')
+  if (url.protocol !== 'https:' && !(env.LOCAL_PROTOTYPE === 'true' && isLoopbackHttp(url))) throw new GameError(503, 'Oyun bağlantısı hazır değil.')
   const response = await fetch(`${base.replace(/\/$/, '')}/${method}`, {
     method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(5000),
-    headers: { 'Content-Type': 'application/json', apikey: key,
-      ...(key.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${key}` }) },
+    headers: supabaseHeaders(key),
     body: JSON.stringify(parameters),
   })
   if (!response.ok) {
