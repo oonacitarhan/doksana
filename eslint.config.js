@@ -1,10 +1,11 @@
 import js from '@eslint/js'
+import { defineConfig } from 'eslint/config'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
-export default tseslint.config(
+export default defineConfig([
   // Üçüncü taraf CommonJS kaynağı kendi biçiminde tutulur; hash ve güvenlik kontrolü ayrıdır.
   { ignores: ['dist/**', '.wrangler/**', 'vendor/**'] },
   js.configs.recommended,
@@ -18,4 +19,4 @@ export default tseslint.config(
       'react-refresh/only-export-components': 'warn',
     },
   },
-)
+])
