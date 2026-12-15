@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 import { isRecord, uuidPattern } from '../shared/game'
-import { GameError, local, type GameEnv, type GameBindings } from './http'
+import { GameError, isLoopbackHttp, local, type GameEnv, type GameBindings } from './http'
 import { tokenPattern } from './guest'
 
 export function config(c: Context<GameEnv>) {
@@ -9,7 +9,7 @@ export function config(c: Context<GameEnv>) {
     throw new GameError(503, 'Google ile giriş henüz hazır değil.')
   }
   const provider = new URL(SUPABASE_URL); const origin = new URL(APP_ORIGIN)
-  const valid = (url: URL) => url.protocol === 'https:' || (local(c) && url.protocol === 'http:' && ['127.0.0.1', 'localhost'].includes(url.hostname))
+  const valid = (url: URL) => url.protocol === 'https:' || (local(c) && isLoopbackHttp(url))
   if (!valid(provider) || !valid(origin) || provider.username || provider.password || origin.username || origin.password
     || provider.pathname !== '/' || provider.search || provider.hash || origin.pathname !== '/' || origin.search || origin.hash
     || origin.origin !== new URL(c.req.url).origin) throw new GameError(503, 'Giriş bağlantısı hazır değil.')
