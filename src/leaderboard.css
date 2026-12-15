@@ -1,7 +1,6 @@
 .leaderboard { max-width:50rem; margin:2rem auto 4rem; text-align:center; }
 .leaderboard h1 { margin-bottom:1.5rem; }
 .leaderboard p { line-height:1.7; }
-.leaderboard a { color:inherit; text-underline-offset:.25rem; }
 .rank-date { display:flex; justify-content:center; align-items:center; gap:.7rem; flex-wrap:wrap; margin:2rem 0; }
 .rank-date input, .profile input { min-height:44px; background:#0b1420; color:#f3f4f6; border:1px solid #718598; border-radius:8px; padding:.65rem; font:inherit; color-scheme:dark; min-width:0; }
 .leaderboard button, .profile button[type=submit] { background:#ffd166; color:#0b1420; border:0; border-radius:8px; padding:.75rem 1rem; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
