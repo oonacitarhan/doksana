@@ -231,7 +231,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   if (!available) return <div className="notice"><span className="badge">{busy ? 'HAZIRLANIYOR' : 'BUGÜNÜN BEŞLİSİ'}</span>
     <p>{busy ? 'Oyun durumu yükleniyor…' : 'Bugünün oyunu henüz hazır değil.'}</p>
     {message && <p role="status">{message}</p>}
-    {!busy && <button onClick={reconnect}>Yeniden kontrol et</button>}
+    {!busy && <button className="btn-secondary" onClick={reconnect}>Yeniden kontrol et</button>}
   </div>
 
   return <section ref={panel} className={`game-panel${playing ? ' is-playing' : ''}`} aria-labelledby="game-title" data-last-goal={view.kind === 'goal'}>
@@ -239,7 +239,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     <span className="badge">{archiveRound ? (state?.is_demo ? 'SENTETİK ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
     <Title id="game-title">{resultsReady ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${transition?.position ?? current?.position ?? 1} / 5`}</Title>
     </div><span className="focused-total" aria-label={`Toplam ${state?.total_points ?? 0} / 500 puan`}>{state?.total_points ?? 0}<small> / 500</small></span>
-    {(running || transition) && (playing || state?.questions.some(q => q.started_at !== null)) && <button className="play-focus-toggle" type="button"
+    {(running || transition) && (playing || state?.questions.some(q => q.started_at !== null)) && <button className="play-focus-toggle btn-secondary" type="button"
       aria-label={playing ? 'Sayfaya dön; başlamış sorunun süresi devam eder' : 'Oyuna odaklan'}
       onClick={() => {
         if (playing) { input.current?.blur(); setEngaged(false); window.requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' })) }
@@ -259,7 +259,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       <p className="total-score">Toplam <strong key={state.total_points}>{state.total_points} / 500</strong></p></div>
     </>}
     <div className="game-feedback" data-empty={!message}><p className="game-message" id="game-feedback" role={['wrong', 'ambiguous', 'unconfirmed'].includes(view.kind) ? undefined : 'status'}>{message}</p>
-    {message && !busy && <button className="secondary" onPointerDown={event => { if (document.activeElement === input.current) event.preventDefault() }} onClick={() => void refresh().catch(() => setMessage('Bağlantı kurulamadı.'))}>Yenile</button>}</div>
+    {message && !busy && <button className="btn-secondary" onPointerDown={event => { if (document.activeElement === input.current) event.preventDefault() }} onClick={() => void refresh().catch(() => setMessage('Bağlantı kurulamadı.'))}>Yenile</button>}</div>
     <div className={`penalty-play${current?.status !== 'active' && !resultsReady ? ' is-ready' : ''}`}>
     {(current?.status === 'active' || resultsReady) && <div className="question-card" aria-live="polite" aria-atomic="true">
     {current?.status === 'active' && <p className="question">{current.prompt}</p>}
@@ -288,7 +288,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
             else void submit()
           }}
           onChange={(event) => { setAnswer(event.target.value); setFeedback(null); if (!uncertain) setMessage('') }} />
-        <button className="primary" disabled={!!transition || busy || !current || (current.status === 'active' && !uncertain && !answer.trim())} type="submit"
+        <button className="btn-primary" disabled={!!transition || busy || !current || (current.status === 'active' && !uncertain && !answer.trim())} aria-busy={busy || undefined} type="submit"
           aria-label={transition ? 'Sonuç gösteriliyor' : current?.status === 'ready' ? `${current.position}. soruyu başlat` : uncertain ? 'Aynı gönderimi yeniden dene' : 'Cevabı gönder'}
           onPointerDown={(event) => { if (document.activeElement === input.current) event.preventDefault() }}>
           {transition || busy ? 'Bekle…' : current?.status === 'ready' ? 'Başlat' : uncertain ? 'Tekrar' : 'Gönder'}</button>
@@ -300,7 +300,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       <ul className="result-list">{state.questions.map((q) => <li key={q.position}>
         {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
       </li>)}</ul>
-      {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
+      {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button className="btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={reconnect}>Yeni günün oyununu aç</button>
         : <p>Yeni oyun 00.00’da.</p>}
     </div>}
     </div>

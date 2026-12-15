@@ -23,7 +23,7 @@ export default function Profile(){
     <form onSubmit={event=>void save(event)}><label htmlFor="nickname">Takma adın</label>
       <input id="nickname" name="nickname" value={name} onChange={event=>setName(event.target.value)} minLength={3} maxLength={24} required disabled={busy} autoComplete="off" aria-describedby="nickname-rule"/>
       <p id="nickname-rule">3–24 karakter; Türkçe harf, rakam ve alt çizgi. Çağrı ile Cagri aynı ad sayılır. Sonradan değiştirebilirsin.</p>
-      <button type="submit" disabled={busy||name===saved}>{busy?'Bekle…':'Takma adı kaydet'}</button></form>
-    <p role="status">{message}</p>{message&&!busy&&<button type="button" className="text-button" onClick={()=>{setBusy(true);setRevision(n=>n+1)}}>Profili yeniden yükle</button>}
+      <button className="btn-primary" type="submit" disabled={busy||name===saved} aria-busy={busy||undefined}>{busy?'Bekle…':'Takma adı kaydet'}</button></form>
+    <p role="status">{message}</p>{message&&!busy&&<button type="button" className="btn-text" onClick={()=>{setBusy(true);setRevision(n=>n+1)}}>Profili yeniden yükle</button>}
   </section>
 }

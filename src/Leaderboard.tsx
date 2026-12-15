@@ -32,7 +32,7 @@ export default function Leaderboard(){
   return<section className="leaderboard" aria-labelledby="leaderboard-title"><p className="eyebrow">GÜNLÜK FUTBOL HAFIZASI</p>
     <h1 id="leaderboard-title">Bugünün<br/><em>skor tabelası.</em></h1>
     <form className="rank-date" onSubmit={reload}><label htmlFor="rank-day">Gün</label><input id="rank-day" type="date" required value={date} onChange={event=>setDate(event.target.value)} disabled={busy}/>
-      <button disabled={busy} type="submit">Göster</button><button type="button" disabled={busy} onClick={()=>{setBusy(true);setSelected('');setRevision(n=>n+1)}}>Bugün</button></form>
+      <button className="btn-primary" disabled={busy} aria-busy={busy||undefined} type="submit">Göster</button><button className="btn-secondary" type="button" disabled={busy} aria-busy={busy||undefined} onClick={()=>{setBusy(true);setSelected('');setRevision(n=>n+1)}}>Bugün</button></form>
     {busy&&<p role="status">Sıralama yükleniyor…</p>}{error&&<p role="alert">{error}</p>}
     {!busy&&board&&!error&&(!board.available?<p>{board.reason==='demo'?'Sentetik denemeler kamu sıralamasına eklenmez.':'Bu gün için yayımlanmış sıralama yok.'}</p>:!board.ready?<p>Gün sonu sonuçları kesinleştiriliyor. Yeniden yükleyebilirsin.</p>:<>
       <p>{board.total_players} uygun resmî sonuç. Aynı puan aynı sırayı paylaşır; hız eşitliği bozmaz.</p>
@@ -40,7 +40,7 @@ export default function Leaderboard(){
       <section className="my-rank" aria-labelledby="my-rank-title"><h2 id="my-rank-title">Senin sıran</h2>
         {ownBusy?<p>Kontrol ediliyor…</p>:ownError?<p role="status">{ownError}</p>:mine?.eligible?<p><strong>{mine.rank}. sıra</strong> · {mine.nickname} · {mine.total_points} / 500</p>:mine?<p>{mine.reason==='nickname'?<>Listeye katılmak için <a href="/hesap">takma adını seç</a>.</>:mine.reason==='not_finished'?'Bu günün resmî turunu tamamladığında sıran burada görünür.':'Bu sonuç kamu sıralamasına dahil değil.'}</p>:<p>Kendi sıran için <a href="/hesap">Google ile giriş yap</a>.</p>}
       </section></>)}
-    {!busy&&<button type="button" onClick={()=>reload()}>Sıralamayı yeniden yükle</button>}
+    {!busy&&<button className="btn-secondary" type="button" onClick={()=>reload()}>Sıralamayı yeniden yükle</button>}
     <p className="rank-note">Yalnız Google hesabı ve seçilmiş takma adı olanların resmî sonuçları listelenir. Antrenmanlar dahil değildir. Eşit puanlı adların alfabetik görünümü sıralarını değiştirmez.</p>
   </section>
 }

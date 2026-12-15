@@ -38,17 +38,17 @@ export default function Account({ page = false, compact = false }: { page?: bool
       {status?.signedIn ? compact ? <a className="account-link" href="/hesap">Hesabım</a> : (
         <div className="account-actions"><span className="account-connected">Google hesabın bağlı</span>
           {!page && <a href="/hesap">Hesabım</a>}
-          <form action="/api/auth/cikis" method="post"><button className="text-button" type="submit">Çıkış yap</button></form>
+          <form action="/api/auth/cikis" method="post"><button className="btn-text" type="submit">Çıkış yap</button></form>
         </div>
       ) : status?.googleAvailable || expired ? (
         <><form action="/api/auth/google" method="post">
           <input type="hidden" name="returnTo" value={page ? '/hesap' : '/'} />
           <button className="google-button" type="submit">Google ile giriş yap</button>
         </form></>
-      ) : error ? <button className="text-button" type="button" onClick={() => setRevision((value) => value + 1)}>Bağlantıyı yeniden dene</button>
+      ) : error ? <button className="btn-text" type="button" onClick={() => setRevision((value) => value + 1)}>Bağlantıyı yeniden dene</button>
         : <p className="account-note">{compact ? (status ? 'Misafir oyun açık' : 'Bağlanıyor…') : status ? 'Google ile giriş henüz açılmadı. Misafir olarak oynayabilirsin.' : 'Hesap bağlantısı kontrol ediliyor…'}</p>}
       {page && status?.signedIn && <><Profile /><DeleteAccount /><p><a href="/yonetim">İçerik yönetimi · Yetkili hesaplar</a></p></>}
-      {expired && <form action="/api/auth/cikis" method="post"><button className="text-button" type="submit">Oturumu kapat ve misafir olarak devam et</button></form>}
+      {expired && <form action="/api/auth/cikis" method="post"><button className="btn-text" type="submit">Oturumu kapat ve misafir olarak devam et</button></form>}
       {page && <><p className="account-note">Hesabında bugünün resmî turu varsa o tur korunur. Yoksa bu cihazdaki misafir turun süre ve sonuçlarıyla hesabına taşınır.</p>
         <p className="account-note">Çıkış yalnız bu cihazın oturumunu kapatır. Diğer cihazlarda hesabın açık kalır.</p>
         <a className="back-to-game" href="/">Günlük maça dön →</a></>}

@@ -32,8 +32,8 @@ export default function DashboardPanel({ revision }: { revision: number }) {
     <div className="dashboard-heading"><div><h2 id="dashboard-title">Genel bakış</h2><p>Oyuncular, maçlar ve günlük performans.</p></div>
       <div className="dashboard-controls">
         <label>İstatistik tarihi<input type="date" value={day || data?.play_date || ''} max={result?.data?.today} onChange={e => setDay(e.target.value)} /></label>
-        <button onClick={() => setDay('')} disabled={!day}>Bugüne dön</button>
-        <button onClick={() => setRefresh(n => n + 1)} disabled={busy}>İstatistikleri yenile</button>
+        <button className="btn-secondary" onClick={() => setDay('')} disabled={!day}>Bugüne dön</button>
+        <button className="btn-secondary" onClick={() => setRefresh(n => n + 1)} disabled={busy} aria-busy={busy || undefined}>İstatistikleri yenile</button>
       </div>
     </div>
     {busy ? <p role="status">İstatistikler yükleniyor…</p> : error ? <p role="alert">{error}</p> : data && d && <>

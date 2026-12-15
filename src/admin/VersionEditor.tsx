@@ -51,16 +51,16 @@ export default function VersionEditor({version,disabled,command,onDirty}:{versio
             {a.spellings.map((s,i)=><div className="spelling" key={i}>
               <label>Yazım<input required maxLength={200} value={s.spelling} onChange={e=>answer(n,{...a,spellings:a.spellings.map((old,j)=>j===i?{...old,spelling:e.target.value}:old)})}/></label>
               <label>Yazım türü<select value={s.kind} onChange={e=>answer(n,{...a,spellings:a.spellings.map((old,j)=>j===i?{...old,kind:e.target.value as typeof s.kind}:old)})}><option value="canonical">Kanonik</option><option value="ascii">ASCII</option><option value="alias">Alias</option></select></label>
-              <button type="button" onClick={()=>answer(n,{...a,spellings:a.spellings.filter((_,j)=>i!==j)})}>Yazımı çıkar</button>
+              <button className="btn-danger" type="button" onClick={()=>answer(n,{...a,spellings:a.spellings.filter((_,j)=>i!==j)})}>Yazımı çıkar</button>
             </div>)}
-            <button type="button" disabled={a.spellings.length>=20} onClick={()=>answer(n,{...a,spellings:[...a.spellings,{spelling:a.spellings.length?'':a.display_name,kind:a.spellings.length?'alias':'canonical',approved:false,ambiguous:false}]})}>Yazım ekle</button>
+            <button className="btn-secondary" type="button" disabled={a.spellings.length>=20} onClick={()=>answer(n,{...a,spellings:[...a.spellings,{spelling:a.spellings.length?'':a.display_name,kind:a.spellings.length?'alias':'canonical',approved:false,ambiguous:false}]})}>Yazım ekle</button>
           </fieldset>
-          <button type="button" onClick={()=>change({...draft,answers:draft.answers.filter((_,i)=>i!==n)})}>Bu cevabı çıkar</button>
+          <button className="btn-danger" type="button" onClick={()=>change({...draft,answers:draft.answers.filter((_,i)=>i!==n)})}>Bu cevabı çıkar</button>
         </details>)}
-        <button type="button" disabled={draft.answers.length>=100} onClick={()=>change({...draft,answers:[...draft.answers,initialAnswer()]})}>Cevap ekle</button>
+        <button className="btn-secondary" type="button" disabled={draft.answers.length>=100} onClick={()=>change({...draft,answers:[...draft.answers,initialAnswer()]})}>Cevap ekle</button>
       </fieldset>
       <fieldset disabled={locked}><legend>Kaydet</legend>
-        <button type="submit">Soruyu kaydet</button>
+        <button className="btn-primary" type="submit">Soruyu kaydet</button>
       </fieldset>
     </form>
     {dirty&&<p role="status">Kaydedilmemiş değişiklikler var. Yayın ve eşleşme önizlemesi kayıtlı sürümü kullanır.</p>}{error&&<p role="alert">{error}</p>}
@@ -69,7 +69,7 @@ export default function VersionEditor({version,disabled,command,onDirty}:{versio
 
     </section>
     <section className="match-preview"><h3>Cevap eşleşme önizlemesi</h3><p>Kayıtlı sürüm ve oyun aynı kuralları kullanır. Tam cevap önceliklidir; aynı eşleşme düzeyinde en yüksek puan seçilir. Yakın yazımda 4–7 harf için 1, 8 ve üzeri için 2 hata kabul edilir. Üç harf ve altında yazım doğru olmalıdır.</p>
-      <label>Denenecek yazım<input maxLength={120} value={sample} onChange={e=>setSample(e.target.value)}/></label><button disabled={disabled||dirty||previewBusy||!sample.trim()} onClick={()=>void match()}>Eşleşmeyi dene</button><p role="status">{preview}</p>
+      <label>Denenecek yazım<input maxLength={120} value={sample} onChange={e=>setSample(e.target.value)}/></label><button className="btn-secondary" disabled={disabled||dirty||previewBusy||!sample.trim()} aria-busy={previewBusy||undefined} onClick={()=>void match()}>Eşleşmeyi dene</button><p role="status">{preview}</p>
     </section>
   </section>
 }

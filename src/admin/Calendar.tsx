@@ -31,19 +31,19 @@ export default function Calendar({disabled,revision,options,command}:{disabled:b
         <label className="check"><input type="checkbox" disabled={replacing} checked={demo} onChange={e=>setDemo(e.target.checked)}/>Sentetik deneme · kamu sıralamasına dahil değil</label>
         {replacing&&<p>Hiçbir oyuncu ilk soruyu başlatmadıysa yeni beşli hemen yayımlanır. Açılmış ama başlamamış turlar da bu soruları kullanır.</p>}
         {slots.map((slot,n)=><label key={n}>{n+1}. soru<select required value={slot} onChange={e=>setSlots(slots.map((old,i)=>i===n?e.target.value:old))}><option value="">Soru seç</option>{Array.from(choices.values()).map(v=><option key={v.id} value={v.id}>{v.label}</option>)}</select></label>)}
-        <button type="submit">{replacing?'Beşliyi değiştir ve yayımla':'Beşliyi kaydet'}</button>
+        <button className="btn-primary" type="submit">{replacing?'Beşliyi değiştir ve yayımla':'Beşliyi kaydet'}</button>
       </fieldset>
-      {editing&&<button type="button" disabled={disabled} onClick={()=>{setEditing(null);setDay('');setSlots(['','','','',''])}}>Yeni taslağa geç</button>}
+      {editing&&<button className="btn-secondary" type="button" disabled={disabled} onClick={()=>{setEditing(null);setDay('');setSlots(['','','','',''])}}>Yeni taslağa geç</button>}
       {staleEditing&&<p role="status">Takvim güncellendi. Yeniden düzenlemek için aşağıdaki beşliyi seç.</p>}
     </form>
     <p>Taslak kaydetmek yayına açmaz. Planlanan beşli zamanı gelince otomatik açılır. Bugünün veya gelecek günün beşlisi ilk soru başlayana kadar değiştirilebilir.</p>
     {loading&&<p role="status">Takvim yükleniyor…</p>}{error&&<p role="alert">{error}</p>}
     {page?.items.map(p=><article key={p.id}><h3>{p.play_date} · {phases[p.phase]}</h3><p>{p.is_demo?'Sentetik deneme':'Resmî yayın'} · {p.scoring_version} · Sürüm {p.revision}</p>
       <ol>{p.questions.map(q=><li key={q.position}>{q.key} · {q.prompt}</li>)}</ol>
-      {p.phase==='draft'&&<div className="admin-actions"><button disabled={disabled} onClick={()=>edit(p)}>Taslağı düzenle</button><button disabled={disabled} onClick={()=>void command('plan',{id:p.id,expected:p.revision})}>Beşliyi planla</button></div>}
-      {p.phase!=='draft'&&(p.can_replace?<div className="admin-actions"><button disabled={disabled} onClick={()=>edit(p)}>Beşliyi değiştir</button></div>:<p>{p.replacement_blocked_reason??'Bu beşli kilitli. Yeni soruları başka bir güne planlayabilirsin.'}</p>)}
+      {p.phase==='draft'&&<div className="admin-actions"><button className="btn-secondary" disabled={disabled} onClick={()=>edit(p)}>Taslağı düzenle</button><button className="btn-primary" disabled={disabled} onClick={()=>void command('plan',{id:p.id,expected:p.revision})}>Beşliyi planla</button></div>}
+      {p.phase!=='draft'&&(p.can_replace?<div className="admin-actions"><button className="btn-secondary" disabled={disabled} onClick={()=>edit(p)}>Beşliyi değiştir</button></div>:<p>{p.replacement_blocked_reason??'Bu beşli kilitli. Yeni soruları başka bir güne planlayabilirsin.'}</p>)}
     </article>)}
-    {page?.next&&<button disabled={disabled||loading} onClick={()=>{setLoading(true);setCursor(page.next)}}>Önceki 20 yayın</button>}
-    {cursor&&<button disabled={disabled||loading} onClick={()=>{setLoading(true);setCursor(null)}}>En yeni yayınlar</button>}
+    {page?.next&&<button className="btn-secondary" disabled={disabled||loading} aria-busy={loading||undefined} onClick={()=>{setLoading(true);setCursor(page.next)}}>Önceki 20 yayın</button>}
+    {cursor&&<button className="btn-secondary" disabled={disabled||loading} aria-busy={loading||undefined} onClick={()=>{setLoading(true);setCursor(null)}}>En yeni yayınlar</button>}
   </section>
 }
