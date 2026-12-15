@@ -51,10 +51,11 @@ h1 em { color: #ffd166; font-style: normal; }
 .notice p { color: #c1cdd7; font-size: 13px; line-height: 1.7; margin: 10px 0 0; }
 footer { max-width: 1200px; margin: auto; padding: 24px 0; text-align: center; color: #b0c1ce; font-size: 11px; line-height: 1.8; }
 footer span { white-space: nowrap; }
+.scroll-region { max-width: 100%; overflow-x: auto; }
 button,input { font: inherit; }
 button { cursor: pointer; border: 1px solid #718598; border-radius: 8px; padding: 12px 18px; min-height: 46px; color: #f3f4f6; background: #172b3e; }
 button:disabled { opacity: .65; cursor: wait; }
-button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px solid #53d6f4; outline-offset: 4px; }
+:where(button, input, textarea, select, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline: 3px solid #53d6f4; outline-offset: 4px; }
 .primary { background: #ffd166; color: #0b1420; border-color: #ffd166; font-weight: 800; }
 .secondary { font-size: 14px; }
 .game-panel { position:relative; text-align: left; border: 1px solid #536577; border-radius: 16px; padding: clamp(20px,4vw,32px); background: #101f2d; scroll-margin-top: 16px; }

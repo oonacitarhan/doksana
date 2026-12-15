@@ -1,8 +1,35 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+
+export const MOBILE_PLAY_MEDIA = '(max-width: 700px)'
+
+export interface PlayEscapeTarget {
+  addEventListener: (type: 'keydown', listener: (event: KeyboardEvent) => void) => void
+  removeEventListener: (type: 'keydown', listener: (event: KeyboardEvent) => void) => void
+  matchMedia?: (query: string) => { matches: boolean }
+}
+
+/** Dar ekrandaki tam ekran oyun modundan Escape ile güvenli çıkış bağlar. */
+export function bindPlayEscape(target: PlayEscapeTarget, onExit: () => void) {
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return
+    if (target.matchMedia && !target.matchMedia(MOBILE_PLAY_MEDIA).matches) return
+    event.preventDefault()
+    onExit()
+  }
+  target.addEventListener('keydown', onKeyDown)
+  return () => { target.removeEventListener('keydown', onKeyDown) }
+}
 
 /** Mobil oyun alanını klavye üstündeki gerçek görünür alana bağlar. */
-export function usePlayViewport(active: boolean) {
+export function usePlayViewport(active: boolean, onExit?: () => void) {
   const panel = useRef<HTMLElement>(null)
+  const exitRef = useRef(onExit)
+  const hasExit = onExit !== undefined
+
+  useLayoutEffect(() => {
+    exitRef.current = onExit
+  }, [onExit])
+
   useLayoutEffect(() => {
     const element = panel.current
     if (!active || !element) return
@@ -38,5 +65,11 @@ export function usePlayViewport(active: boolean) {
       delete element.dataset.keyboardOpen
     }
   }, [active])
+
+  useEffect(() => {
+    if (!active || !hasExit) return
+    return bindPlayEscape(window, () => exitRef.current?.())
+  }, [active, hasExit])
+
   return panel
 }

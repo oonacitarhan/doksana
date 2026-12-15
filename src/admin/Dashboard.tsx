@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { parseDashboard, type Dashboard } from '../../shared/dashboard'
 import { request } from '../api'
+import { ScrollRegion } from '../ScrollRegion'
 
 const formatter = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 })
 const number = (value: number | null) => value === null ? '—' : formatter.format(value)
@@ -67,12 +68,12 @@ export default function DashboardPanel({ revision }: { revision: number }) {
       <section className="dashboard-section" aria-labelledby="question-stats-title">
         <h3 id="question-stats-title">Soru başına performans</h3>
         <p>En az bir soruya başlayanların resmî oyunları. Başarı ve ortalama, sonucu kesinleşmiş sorular üzerinden hesaplanır; başlanmadan kapanan sorular da 0 puandır.</p>
-        {!data.questions.length ? <p className="dashboard-empty">Bu tarihte yayımlanmış gerçek bir beşli yok.</p> : <div className="dashboard-table-wrap" role="region" aria-label="Soru performansı tablosu; dar ekranda yatay kaydırılabilir" tabIndex={0}>
+        {!data.questions.length ? <p className="dashboard-empty">Bu tarihte yayımlanmış gerçek bir beşli yok.</p> : <ScrollRegion className="dashboard-table-wrap" label="Soru performansı tablosu; dar ekranda yatay kaydırılabilir">
           <table className="dashboard-table"><caption>Seçilen günün beş sorusu</caption><thead><tr><th scope="col">Soru</th><th scope="col">Başlatan</th><th scope="col">Kesinleşen</th><th scope="col">Gol</th><th scope="col">Başarı</th><th scope="col">Ort. puan</th></tr></thead>
             <tbody>{data.questions.map(q => <tr key={q.position}><th scope="row"><span>{q.position}. soru</span><small>{q.prompt}</small></th>
               <td>{number(q.started)}</td><td>{number(q.finalized)}</td><td>{number(q.goals)}</td><td>{rate(q.goals, q.finalized)}</td><td>{number(q.average)}<small> / 100</small></td></tr>)}</tbody>
           </table>
-        </div>}
+        </ScrollRegion>}
       </section>
 
       <details className="dashboard-definitions"><summary>Sayılar nasıl hesaplanıyor?</summary><ul>
