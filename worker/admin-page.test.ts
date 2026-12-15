@@ -1,7 +1,7 @@
 import {it,expect,vi,afterEach} from 'vitest'
 import app from './index'
 import {accountIdentity} from './session'
-vi.mock('./session',()=>({accountIdentity:vi.fn(),identity:vi.fn()}))
+vi.mock('./session',()=>({accountIdentity:vi.fn(),requiredAccount:vi.fn(),identity:vi.fn()}))
 afterEach(()=>{vi.unstubAllGlobals();vi.resetAllMocks()})
 const origin='https://doksana.app'
 const env={DATABASE_RPC_URL:'https://project.supabase.co/rest/v1/rpc',DATABASE_SERVICE_KEY:'TEST_ONLY',ASSETS:{fetch:vi.fn(async()=>new Response('<h1>Panel</h1>',{headers:{'Content-Security-Policy':"default-src 'self'"}}))}}

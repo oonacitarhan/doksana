@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { databaseRpc, GameError, input, rpc, type GameBindings, type GameEnv } from './http'
-import { accountIdentity } from './session'
+import { requiredAccount } from './session'
 import { clearCookie } from './guest'
 import { isRecord, uuidPattern } from '../shared/game'
 
@@ -48,15 +48,14 @@ export async function runDeletions(env: GameBindings) {
 }
 const deletion = new Hono<GameEnv>()
 deletion.get('/hesap/silme', async c => {
-  if (!await accountIdentity(c)) throw new GameError(401, 'Google ile giriş gerekli.')
+  await requiredAccount(c, 'Google ile giriş gerekli.')
   return c.json({available:deletionAvailable(c.env)})
 })
 deletion.post('/hesap/silme', async c => {
   const value = await input(c, ['confirmation'])
   if (value.confirmation !== 'HESABIMI SİL') throw new GameError(400, 'Silme onayı geçersiz.')
   if (!deletionAvailable(c.env)) throw new GameError(503, 'Hesap silme bağlantısı henüz hazır değil.')
-  const owner = await accountIdentity(c)
-  if (!owner) throw new GameError(401, 'Google ile giriş gerekli.')
+  const owner = await requiredAccount(c, 'Google ile giriş gerekli.')
   await rpc(c, 'doksana_request_deletion', {p_hash:owner})
   clearCookie(c,'session');clearCookie(c,'guest');clearCookie(c,'oauth')
   return c.json({accepted:true},202)
