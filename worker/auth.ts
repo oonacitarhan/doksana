@@ -11,7 +11,16 @@ import { isRecord } from '../shared/game'
 const auth = new Hono<GameEnv>()
 auth.get('/hesap', async (c) => {
   const owner = await accountIdentity(c)
-  return c.json({ signedIn: Boolean(owner), googleAvailable: authAvailable(c.env), provider: owner ? 'google' : null })
+  let isAdmin = false
+  if (owner) {
+    try {
+      const status = await rpc(c, 'doksana_admin_read', { p_hash: owner, p_view: 'status', p_id: null, p_cursor: null })
+      isAdmin = isRecord(status) && status.admin === true
+    } catch {
+      isAdmin = false
+    }
+  }
+  return c.json({ signedIn: Boolean(owner), googleAvailable: authAvailable(c.env), provider: owner ? 'google' : null, isAdmin })
 })
 auth.post('/auth/google', async (c) => {
   const env = config(c)

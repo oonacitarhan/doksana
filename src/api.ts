@@ -12,7 +12,7 @@ export async function request(path: string, body?: object, timeout = 10000) {
     const value: unknown = await response.json()
     if (!response.ok) throw new ApiError(response.status,
       isRecord(value) && typeof value.error === 'string' ? value.error : 'Bağlantı kurulamadı.')
-    return { value, elapsed: performance.now() - started }
+    return { value, elapsed: performance.now() - started, status: response.status }
   } catch (error) {
     if (error instanceof ApiError) throw error
     throw new ApiError(503, 'Bağlantı kurulamadı. Yeniden deneyebilirsin.')

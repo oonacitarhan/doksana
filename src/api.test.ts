@@ -13,3 +13,9 @@ it('giriş gerektiren API hatasının durumunu ve Türkçe açıklamasını koru
   await expect(response).rejects.toBeInstanceOf(ApiError)
   await expect(response).rejects.toMatchObject({status:401,message:'Google ile giriş yapın.'})
 })
+it('başarılı yanıtta HTTP durum kodunu döndürür', async()=>{
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({accepted:true},{status:202})))
+  const response=await request('/api/hesap/silme',{confirmation:'HESABIMI SİL'})
+  expect(response.status).toBe(202)
+  expect(response.value).toEqual({accepted:true})
+})

@@ -10,7 +10,7 @@ export function shareModel(value: GameState, address: string): ShareModel {
   if(site.username||site.password||!(site.protocol==='https:'||site.protocol==='http:'&&['localhost','127.0.0.1'].includes(site.hostname)))throw new Error('Paylaşım adresi geçersiz.')
   const url=site.origin+'/'
   const dateLabel=new Intl.DateTimeFormat('tr-TR',{dateStyle:'long',timeZone:'Europe/Istanbul'}).format(new Date(state.play_date+'T12:00:00Z'))
-  const label=(state.is_demo?'SENTETİK DENEME · ':'')+(state.mode==='practice'?'ARŞİV ANTRENMANI':'GÜNLÜK MAÇ')
+  const label=(state.is_demo?'DENEME MAÇI · ':'')+(state.mode==='practice'?'ARŞİV ANTRENMANI':'GÜNLÜK MAÇ')
   const shots=state.questions.map(q=>{
     const target=q.status==='goal'&&q.tier&&q.side?goalTarget(q.tier,q.side):null
     return {position:q.position,points:q.points,x:target?.x??null,y:target?.y??null,
