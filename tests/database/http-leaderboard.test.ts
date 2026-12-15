@@ -49,13 +49,13 @@ it('kamu listesi misafire açık; profil/kendi sıra hesaba bağlı, cevap ve ki
 })
 it('adı oturum sahibi değiştirir; Türkçe/ASCII çakışması, fazladan alan ve CSRF reddedilir',async()=>{
   const a=device(),b=device();await login(a);await login(b,'a0000000-0000-4000-8000-000000000002')
-  expect(await(await a.request('/api/profil')).json()).toEqual({nickname:null})
-  expect(await(await a.request('/api/profil/takma-ad','POST',JSON.stringify({nickname:'Çağrı_9'}))).json()).toEqual({nickname:'Çağrı_9'})
+  expect(await(await a.request('/api/profil')).json()).toEqual({nickname:null,current_streak:0,best_streak:0})
+  expect(await(await a.request('/api/profil/takma-ad','POST',JSON.stringify({nickname:'Çağrı_9'}))).json()).toEqual({nickname:'Çağrı_9',current_streak:0,best_streak:0})
   expect((await b.request('/api/profil/takma-ad','POST',JSON.stringify({nickname:'CAGRI_9'}))).status).toBe(409)
   expect((await a.request('/api/profil/takma-ad','POST',JSON.stringify({nickname:'Yeni_Ad',user_id:'other'}))).status).toBe(400)
   expect((await a.request('/api/profil/takma-ad','POST',JSON.stringify({nickname:'Yeni_Ad'}),{Origin:'https://evil.example'})).status).toBe(403)
-  expect(await(await b.request('/api/profil')).json()).toEqual({nickname:null})
-  expect(await(await a.request('/api/profil')).json()).toEqual({nickname:'Çağrı_9'})
+  expect(await(await b.request('/api/profil')).json()).toEqual({nickname:null,current_streak:0,best_streak:0})
+  expect(await(await a.request('/api/profil')).json()).toEqual({nickname:'Çağrı_9',current_streak:0,best_streak:0})
 })
 it('kendi sıra istemcinin gönderdiği kimlikten alınmaz; tarih ve sorgu sınırları korunur',async()=>{
   const a=device();await login(a)

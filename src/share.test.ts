@@ -19,6 +19,21 @@ it('antrenman ve sentetik sonucu açık etiketler; tamamlanmamış turu paylaşm
   const practice=shareModel({...result,mode:'practice',closes_at:null,is_demo:true},'http://127.0.0.1:5173')
   expect(practice.label).toContain('SENTETİK');expect(practice.label).toContain('ANTRENMAN')
   expect(practice.text).toContain('Resmî sıralamaya dahil değildir.')
+  expect(practice.streakText).toBeNull()
   expect(()=>shareModel({...result,status:'in_progress'},'https://doksana.example')).toThrow()
   expect(()=>shareModel(result,'javascript:alert(1)')).toThrow()
+})
+it('resmî ve demo dışı turlarda 2 gün ve üzeri seriyi paylaşım metnine ekler; 1 gün veya denemede eklemez',()=>{
+  const withStreak=shareModel({...result,streak:{current_streak:4,best_streak:7,last_play_date:'2026-11-05'}},'https://doksana.example')
+  expect(withStreak.streakText).toBe('4 günlük seri')
+  expect(withStreak.text).toContain('4 günlük seri')
+  expect(JSON.stringify(withStreak)).not.toMatch(/GİZLİ|question|answer/)
+
+  const oneDay=shareModel({...result,streak:{current_streak:1,best_streak:4,last_play_date:'2026-11-05'}},'https://doksana.example')
+  expect(oneDay.streakText).toBeNull()
+  expect(oneDay.text).not.toContain('günlük seri')
+
+  const demo=shareModel({...result,is_demo:true,streak:{current_streak:4,best_streak:7,last_play_date:'2026-11-05'}},'https://doksana.example')
+  expect(demo.streakText).toBeNull()
+  expect(demo.text).not.toContain('günlük seri')
 })

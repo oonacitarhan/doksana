@@ -17,9 +17,9 @@ const scored=(name:string|null,score:number,options='')=>db.sql(`select doksana_
 const board=()=>JSON.parse(db.sql(`select public.doksana_leaderboard('${day}');`))
 const mine=(owner:string)=>JSON.parse(db.sql(`select public.doksana_my_rank('${owner}','${day}');`))
 it('takma ad seçilmezse boş kalır; 3–24 karakter ve izinli yazımları DB denetler',()=>{
-  const owner=account();expect(profile(owner)).toEqual({nickname:null})
+  const owner=account();expect(profile(owner)).toEqual({nickname:null,current_streak:0,best_streak:0})
   for(const name of ['ab','a'.repeat(25),'Ad Soyad','<script>','😀😀😀'])expect(()=>setName(owner,name)).toThrow(/Takma ad/)
-  expect(setName(owner,'Çağrı_9')).toEqual({nickname:'Çağrı_9'})
+  expect(setName(owner,'Çağrı_9')).toEqual({nickname:'Çağrı_9',current_streak:0,best_streak:0})
   expect(()=>setName('a'.repeat(64),'Baska_9')).toThrow(/Hesap/)
 })
 it('Türkçe/ASCII ve harf büyüklüğü aynı benzersiz addır; yarışta tek hesap kazanır',async()=>{
@@ -30,7 +30,7 @@ it('Türkçe/ASCII ve harf büyüklüğü aynı benzersiz addır; yarışta tek 
   const old=profile(winner).nickname
   const before=db.sql('select updated_at from doksana_auth.profiles;')
   setName(winner,old);expect(db.sql('select updated_at from doksana_auth.profiles;')).toBe(before)
-  expect(setName(winner,'Yeni_Ad')).toEqual({nickname:'Yeni_Ad'})
+  expect(setName(winner,'Yeni_Ad')).toEqual({nickname:'Yeni_Ad',current_streak:0,best_streak:0})
 })
 it('yalnız adlı Google hesaplarının resmî sonuçları 1,1,3 sıralanır; kimlik/cevap sızmaz',()=>{
   scored('Ada_1',500);scored('Bora_1',500);const owner=scored('Cem_1',400)

@@ -2,7 +2,7 @@ import { Hono } from 'hono'
 import { GameError, rpc, input, type GameEnv } from './http'
 import { identity } from './session'
 import type { Context } from 'hono'
-import { parseAnswerResult, parseGameState, parseToday, uuidPattern } from '../shared/game'
+import { parseAnswerResult, parseGameState, parseStreakSummary, parseToday, uuidPattern } from '../shared/game'
 
 function roundId(c: Context<GameEnv>) {
   const id = c.req.param('id')
@@ -20,6 +20,21 @@ const game = new Hono<GameEnv>()
 game.get('/gun/bugun', async (c) => {
   if (!c.env.DATABASE_RPC_URL || !c.env.DATABASE_SERVICE_KEY) return c.json({ available: false })
   return c.json(parseToday(await rpc(c, 'doksana_today', {})))
+})
+game.get('/seri', async (c) => {
+  if (!c.env.DATABASE_RPC_URL || !c.env.DATABASE_SERVICE_KEY) {
+    return c.json({ current_streak: 0, best_streak: 0, last_play_date: null })
+  }
+  let p_hash: string
+  try {
+    p_hash = await identity(c, false)
+  } catch (error) {
+    if (error instanceof GameError && error.status === 401 && error.message === 'Misafir oturumu bulunamadı.') {
+      return c.json({ current_streak: 0, best_streak: 0, last_play_date: null })
+    }
+    throw error
+  }
+  return c.json(parseStreakSummary(await rpc(c, 'doksana_streak', { p_hash })))
 })
 game.post('/turlar', async (c) => {
   await input(c, [])
