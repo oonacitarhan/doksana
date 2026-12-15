@@ -2,11 +2,12 @@ import{useEffect,useRef,useState}from'react'
 import type{GameState}from'../shared/game'
 import{shareModel}from'./share'
 import{resultPng}from'./share-canvas'
-import{sendShare}from'./share-actions'
+import{sendShare,canNativeShare}from'./share-actions'
 import'./share.css'
 /** Üst bileşen tur/revizyon anahtarı verir; her tamamlanmış sürüm ayrı PNG'dir. */
 export default function ShareResult({state}:{state:GameState}){
   const[model]=useState(()=>shareModel(state,window.location.origin))
+  const nativeShare=canNativeShare(typeof navigator==='undefined'?undefined:navigator)
   const canvas=useRef<HTMLCanvasElement>(null)
   const[image,setImage]=useState<{file:File;url:string}|null>(null)
   const[failed,setFailed]=useState(false),[message,setMessage]=useState('')
@@ -28,11 +29,11 @@ export default function ShareResult({state}:{state:GameState}){
   }
   return<section className="share-result" aria-labelledby="share-title">
     <h3 id="share-title">Sonucunu paylaş</h3><p>Cevap isimleri görsele ve paylaşım metnine eklenmez.</p>
-    <div className="share-actions"><button type="button" disabled={!image&&!failed} onClick={()=>void share()}>Sonucu paylaş</button>
-      {image?<a href={image.url} download={model.filename}>PNG indir</a>:<span>{failed?'Görsel oluşturulamadı.':'Görsel hazırlanıyor…'}</span>}
+    <div className="share-actions">{nativeShare&&<button type="button" className="primary" disabled={!image&&!failed} onClick={()=>void share()}>Sonucu paylaş</button>}
+      {image?<a className={nativeShare?undefined:'primary'} href={image.url} download={model.filename}>PNG indir</a>:<span>{failed?'Görsel oluşturulamadı.':'Görsel hazırlanıyor…'}</span>}
       <button type="button" onClick={()=>void copy()}>Metni kopyala</button></div>
     <p role="status">{message}</p>
-    <details><summary>1080 × 1920 görseli önizle</summary><canvas ref={canvas} width={1080} height={1920} role="img" aria-label={`${model.dateLabel}, ${model.total}/500 puan, beş vuruşun paylaşım özeti`}/></details>
+    <canvas ref={canvas} width={1080} height={1920} role="img" aria-label={`${model.dateLabel}, ${model.total}/500 puan, beş vuruşun paylaşım özeti`}/>
     <label htmlFor="share-text">Paylaşım metni</label><textarea id="share-text" value={model.text} readOnly rows={6}/>
   </section>
 }

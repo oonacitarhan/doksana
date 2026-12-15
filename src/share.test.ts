@@ -22,3 +22,15 @@ it('antrenman ve sentetik sonucu açık etiketler; tamamlanmamış turu paylaşm
   expect(()=>shareModel({...result,status:'in_progress'},'https://doksana.example')).toThrow()
   expect(()=>shareModel(result,'javascript:alert(1)')).toThrow()
 })
+it('aynı köşedeki beş gol için çakışmayan harita koordinatları üretir',()=>{
+  const sameCorner: GameState={...result,questions:result.questions.map(q=>({...q,tier:5,side:'left'}))}
+  const model=shareModel(sameCorner,'https://doksana.example')
+  expect(model.shots).toHaveLength(5)
+  for(const [index,shot] of model.shots.entries()){
+    expect(shot.x).not.toBeNull();expect(shot.y).not.toBeNull()
+    expect(shot.region).toBe('Sol · Doksana')
+    for(const other of model.shots.slice(index+1)){
+      expect(Math.hypot((shot.x as number)-(other.x as number),(shot.y as number)-(other.y as number))).toBeGreaterThanOrEqual(24)
+    }
+  }
+})
