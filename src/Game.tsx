@@ -10,6 +10,7 @@ import type { AttemptFeedback } from './penalty'
 import { usePlayViewport } from './usePlayViewport'
 import { roundTransition } from './roundTransition'
 import type { RoundTransition } from './roundTransition'
+import { QuestionScope, RoundResultList } from './GameSummary'
 
 const currentQuestion = (state: GameState | null) => state?.questions.find((q) => q.status === 'ready' || q.status === 'active')
 type Connection = { available: false } | { available: true; state: GameState; elapsed: number }
@@ -41,6 +42,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const [feedback, setFeedback] = useState<AttemptFeedback | null>(null)
   const [engaged, setEngaged] = useState(false)
   const [transition, setTransition] = useState<RoundTransition | null>(null)
+  const [scopeExpanded, setScopeExpanded] = useState(false)
   const starting = useRef(false)
   const pending = useRef<{ answer: string; position: number; requestId: string } | null>(null)
   const finishing = useRef(false)
@@ -79,6 +81,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       setFeedback(null)
       setUncertain(false)
       setMessage('')
+      setScopeExpanded(false)
     }
   }, [])
 
@@ -260,9 +263,19 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     </>}
     <div className="game-feedback" data-empty={!message}><p className="game-message" id="game-feedback" role={['wrong', 'ambiguous', 'unconfirmed'].includes(view.kind) ? undefined : 'status'}>{message}</p>
     {message && !busy && <button className="secondary" onPointerDown={event => { if (document.activeElement === input.current) event.preventDefault() }} onClick={() => void refresh().catch(() => setMessage('Bağlantı kurulamadı.'))}>Yenile</button>}</div>
-    <div className={`penalty-play${current?.status !== 'active' && !resultsReady ? ' is-ready' : ''}`}>
-    {(current?.status === 'active' || resultsReady) && <div className="question-card" aria-live="polite" aria-atomic="true">
-    {current?.status === 'active' && <p className="question">{current.prompt}</p>}
+    <div className={`penalty-play${current?.status !== 'active' && !resultsReady ? ' is-ready' : ''}${resultsReady ? ' is-completed' : ''}`}>
+    {(current?.status === 'active' || resultsReady) && <div className="question-card" aria-live="polite" aria-atomic="true" data-scope-expanded={current?.status === 'active' && scopeExpanded}>
+    {current?.status === 'active' && <>
+      <p className="question">{current.prompt}</p>
+      {current.scope_note && current.scope_note.trim() && (
+        <QuestionScope
+          scopeNote={current.scope_note}
+          expanded={scopeExpanded}
+          onToggle={() => setScopeExpanded((open) => !open)}
+          onPreserveFocus={(event) => { if (document.activeElement === input.current) event.preventDefault() }}
+        />
+      )}
+    </>}
     {resultsReady && <p className="question">Beş vuruş tamamlandı. İşte maçın.</p>}
     </div>}
     <PenaltyScene view={view} />
@@ -297,9 +310,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       </form>}
     {resultsReady && <div className="round-result">
       <p className="final-score">{state.total_points}<small> / 500 puan</small></p>
-      <ul className="result-list">{state.questions.map((q) => <li key={q.position}>
-        {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
-      </li>)}</ul>
+      <RoundResultList questions={state.questions} />
       {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
         : <p>Yeni oyun 00.00’da.</p>}
     </div>}

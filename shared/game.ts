@@ -1,4 +1,8 @@
 export type QuestionStatus = 'ready' | 'active' | 'goal' | 'expired'
+export interface SampleAnswer {
+  display_name: string
+  tier: number
+}
 export interface QuestionState {
   position: number
   status: QuestionStatus
@@ -11,6 +15,7 @@ export interface QuestionState {
   answer: string | null
   tier: number | null
   side: 'left' | 'right' | null
+  sample_answers?: SampleAnswer[] | null
 }
 export interface PublicationInfo {
   publication_id: string
@@ -65,7 +70,21 @@ export function parseToday(value: unknown): TodayInfo {
   return { available: true, question_count: 5, ...publication, closes_at: publication.closes_at }
 }
 
-function parseQuestion(value: unknown, position: number, publication: RoundPublication): QuestionState {
+function parseSampleAnswers(value: unknown, roundStatus: GameState['status']): SampleAnswer[] | null {
+  if (roundStatus === 'in_progress') {
+    if (value !== undefined && value !== null) throw new Error('Devam eden turda örnek cevaplar gösterilemez.')
+    return null
+  }
+  if (value === undefined || value === null) return null
+  if (!Array.isArray(value) || value.length > 3) throw new Error('Geçersiz örnek cevap listesi.')
+  return value.map((item) => {
+    if (!isRecord(item) || typeof item.display_name !== 'string' || item.display_name.trim().length === 0
+      || !integer(item.tier, 1, 5)) throw new Error('Geçersiz örnek cevap.')
+    return { display_name: item.display_name, tier: item.tier }
+  })
+}
+
+function parseQuestion(value: unknown, position: number, publication: RoundPublication, roundStatus: GameState['status']): QuestionState {
   if (!isRecord(value) || value.position !== position || !['ready', 'active', 'goal', 'expired'].includes(String(value.status))
     || !nullableText(value.prompt) || !nullableText(value.scope_note) || !nullableText(value.answer)
     || !(value.started_at === null || date(value.started_at)) || !(value.deadline === null || date(value.deadline))
@@ -81,9 +100,10 @@ function parseQuestion(value: unknown, position: number, publication: RoundPubli
   if (['active', 'goal'].includes(String(value.status)) && !value.started_at) throw new Error('Başlangıç gerekli.')
   if (value.status === 'goal' ? (!value.answer || !value.tier || !value.side || value.points !== value.tier * 20)
     : (value.answer !== null || value.tier !== null || value.side !== null || value.points !== 0)) throw new Error('Tutarsız soru sonucu.')
+  const sample_answers = parseSampleAnswers(value.sample_answers, roundStatus)
   return { position, status: value.status as QuestionStatus, prompt: value.prompt, scope_note: value.scope_note,
     started_at: value.started_at, deadline: value.deadline, points: value.points, revision: value.revision,
-    answer: value.answer, tier: value.tier, side: value.side as QuestionState['side'] }
+    answer: value.answer, tier: value.tier, side: value.side as QuestionState['side'], sample_answers }
 }
 
 /** RPC'den yalnız oyuncuya açık alanları alır; beşlinin toplam/durum bütünlüğünü doğrular. */
@@ -94,13 +114,14 @@ export function parseGameState(value: unknown): GameState {
     || !(value.completed_at === null || date(value.completed_at))
     || !Array.isArray(value.questions) || value.questions.length !== 5) throw new Error('Geçersiz tur yanıtı.')
   const publication = parsePublication(value, value.mode === 'practice')
-  const questions = value.questions.map((q, index) => parseQuestion(q, index + 1, publication))
+  const roundStatus = value.status as GameState['status']
+  const questions = value.questions.map((q, index) => parseQuestion(q, index + 1, publication, roundStatus))
   const firstOpen = questions.findIndex((q) => q.status === 'ready' || q.status === 'active')
   if (firstOpen >= 0 && questions.slice(firstOpen + 1).some((q) => q.status !== 'ready')) throw new Error('Tutarsız soru sırası.')
-  if ((value.status === 'completed') !== (firstOpen === -1)
-    || (value.status === 'completed') !== (value.completed_at !== null)
+  if ((roundStatus === 'completed') !== (firstOpen === -1)
+    || (roundStatus === 'completed') !== (value.completed_at !== null)
     || questions.reduce((sum, q) => sum + q.points, 0) !== value.total_points) throw new Error('Tutarsız tur toplamı.')
-  return { id: value.id, mode: value.mode as GameState['mode'], status: value.status as GameState['status'], ...publication,
+  return { id: value.id, mode: value.mode as GameState['mode'], status: roundStatus, ...publication,
     total_points: value.total_points, completed_at: value.completed_at, revision: value.revision, questions }
 }
 

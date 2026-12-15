@@ -221,4 +221,46 @@ describe('Günlük atomik beşli', () => {
     expect(JSON.parse(await response).state.questions[0].status).toBe('expired')
     expect(db.sql('select points from doksana_game.round_questions where position = 1;')).toBe('0')
   })
+
+  it('devam eden turda sample_answers döndürmez; tamamlanan turda soru başına en fazla 3 deterministik örnek cevap döndürür', () => {
+    const round = open()
+    expect(round.questions.every((q: { sample_answers: unknown }) => q.sample_answers === null)).toBe(true)
+
+    const started = start(round.id, 1)
+    expect(started.questions.every((q: { sample_answers: unknown }) => q.sample_answers === null)).toBe(true)
+
+    const afterGoal = answer(round.id, 1, topAnswers[0])
+    expect(afterGoal.state.status).toBe('in_progress')
+    expect(afterGoal.state.questions.every((q: { sample_answers: unknown }) => q.sample_answers === null)).toBe(true)
+
+    start(round.id, 2)
+    db.sql(`select doksana_game.reconcile_round('${round.id}', deadline)
+      from doksana_game.round_questions where round_id = '${round.id}' and position = 2;`)
+    const afterExpired = open()
+    expect(afterExpired.status).toBe('in_progress')
+    expect(afterExpired.questions[1].status).toBe('expired')
+    expect(afterExpired.questions.every((q: { sample_answers: unknown }) => q.sample_answers === null)).toBe(true)
+
+    for (let position = 3; position <= 5; position++) goal(round.id, position)
+    const completed = open()
+    const completedAgain = open()
+    expect(completed.status).toBe('completed')
+    expect(completed.questions.map((q: { sample_answers: unknown }) => q.sample_answers))
+      .toEqual(completedAgain.questions.map((q: { sample_answers: unknown }) => q.sample_answers))
+
+    for (const q of completed.questions as Array<{ sample_answers: Array<Record<string, unknown>> }>) {
+      expect(Array.isArray(q.sample_answers)).toBe(true)
+      expect(q.sample_answers.length).toBeGreaterThanOrEqual(1)
+      expect(q.sample_answers.length).toBeLessThanOrEqual(3)
+      const common = q.sample_answers.filter((item) => item.tier === 1 || item.tier === 2)
+      const rare = q.sample_answers.filter((item) => item.tier === 4 || item.tier === 5)
+      expect(common.length).toBeLessThanOrEqual(1)
+      expect(rare.length).toBeLessThanOrEqual(2)
+      expect(common.length + rare.length).toBe(q.sample_answers.length)
+      for (const item of q.sample_answers) {
+        expect(Object.keys(item).sort()).toEqual(['display_name', 'tier'])
+        expect(typeof item.display_name).toBe('string')
+      }
+    }
+  })
 })
