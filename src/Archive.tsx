@@ -54,7 +54,7 @@ export default function Archive() {
     {login?<p>Arşive erişmek için <a href="/hesap">Google ile giriş yap</a>.</p>:<>
       {!busy&&page&&days.length===0&&<p>Henüz bitmiş bir yayın günü yok. İlk maç gününden sonra burada olacak.</p>}
       <ol className="archive-days">{days.map(day=><li key={day.play_date}>
-        <header><h2><time dateTime={day.play_date}>{dateLabel(day.play_date)}</time></h2>{day.is_demo&&<span className="badge">SENTETİK DENEME</span>}</header>
+        <header><h2><time dateTime={day.play_date}>{dateLabel(day.play_date)}</time></h2>{day.is_demo&&<span className="badge">DENEME MAÇI</span>}</header>
         <dl>{([['Resmî sonuç',day.official_result],['Son antrenman',day.last_practice],['En iyi antrenman',day.best_practice]] as const).map(([label,result])=><div key={label}>
           <dt>{label}</dt><dd>{result?`${result.total_points} / 500`:'—'}</dd>
         </div>)}</dl>
@@ -68,7 +68,7 @@ export default function Archive() {
       {page?.next_before&&<button type="button" disabled={busy} onClick={()=>void more()}>{busy?'Yükleniyor…':'Daha eski günler'}</button>}
       {message&&!busy&&<button type="button" onClick={()=>{setBusy(true);setRevision(value=>value+1)}}>Listeyi yeniden yükle</button>}
     </>}
-    <p className="archive-note">Yalnız İstanbul’da günü bitmiş yayınlar açılır. Son ve en iyi antrenman özetlerin hesabın boyunca saklanır. Normalize gönderimler 30 gün sonra silinir; daha eski içerik düzeltmelerinde bütün yanlış denemeler yeniden değerlendirilemez.</p>
+    <p className="archive-note">Yalnız İstanbul’da günü bitmiş yayınlar açılır. Son ve en iyi antrenman özetlerin hesabın boyunca saklanır. Cevap geçmişin 30 gün sonra silinir; daha eski içerik düzeltmelerinde bütün yanlış denemeler yeniden değerlendirilemez.</p>
     <a href="/">Bugünün maçına dön →</a>
   </section>
 }

@@ -15,9 +15,10 @@ it('paylaşım modeline cevap, soru, hesap veya tur kimliğini taşımaz; günü
   expect(model.total).toBe(500);expect(model.shots).toHaveLength(5)
   expect(JSON.stringify(model)).not.toMatch(/GİZLİ|SECRET|00000000|question|answer|publication_id/)
 })
-it('antrenman ve sentetik sonucu açık etiketler; tamamlanmamış turu paylaşmaz',()=>{
+it('antrenman ve deneme sonucunu açık etiketler; tamamlanmamış turu paylaşmaz',()=>{
   const practice=shareModel({...result,mode:'practice',closes_at:null,is_demo:true},'http://127.0.0.1:5173')
-  expect(practice.label).toContain('SENTETİK');expect(practice.label).toContain('ANTRENMAN')
+  expect(practice.label).toContain('DENEME');expect(practice.label).toContain('ANTRENMAN')
+  expect(practice.label).not.toMatch(/sentetik/i)
   expect(practice.text).toContain('Resmî sıralamaya dahil değildir.')
   expect(()=>shareModel({...result,status:'in_progress'},'https://doksana.example')).toThrow()
   expect(()=>shareModel(result,'javascript:alert(1)')).toThrow()

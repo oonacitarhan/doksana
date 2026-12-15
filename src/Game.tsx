@@ -236,7 +236,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
 
   return <section ref={panel} className={`game-panel${playing ? ' is-playing' : ''}`} aria-labelledby="game-title" data-last-goal={view.kind === 'goal'}>
     <div className="game-panel-heading"><div>
-    <span className="badge">{archiveRound ? (state?.is_demo ? 'SENTETİK ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
+    <span className="badge">{archiveRound ? (state?.is_demo ? 'DENEME ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'DENEME MAÇI' : 'BUGÜNÜN BEŞLİSİ'}</span>
     <Title id="game-title">{resultsReady ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${transition?.position ?? current?.position ?? 1} / 5`}</Title>
     </div><span className="focused-total" aria-label={`Toplam ${state?.total_points ?? 0} / 500 puan`}>{state?.total_points ?? 0}<small> / 500</small></span>
     {(running || transition) && (playing || state?.questions.some(q => q.started_at !== null)) && <button className="play-focus-toggle" type="button"

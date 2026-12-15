@@ -5,7 +5,7 @@ import Profile from './Profile'
 import DeleteAccount from './DeleteAccount'
 import './leaderboard.css'
 
-type Status = { signedIn: boolean; googleAvailable: boolean; provider: 'google' | null }
+type Status = { signedIn: boolean; googleAvailable: boolean; provider: 'google' | null; isAdmin: boolean }
 export default function Account({ page = false, compact = false }: { page?: boolean; compact?: boolean }) {
   const [status, setStatus] = useState<Status | null>(null)
   const [error, setError] = useState('')
@@ -20,7 +20,7 @@ export default function Account({ page = false, compact = false }: { page?: bool
       }
       const data: unknown = await response.json()
       if (!response.ok || !isRecord(data) || typeof data.signedIn !== 'boolean' || typeof data.googleAvailable !== 'boolean'
-        || ![null, 'google'].includes(data.provider as null | string)) throw new Error('Hesap bilgisi alınamadı.')
+        || typeof data.isAdmin !== 'boolean' || ![null, 'google'].includes(data.provider as null | string)) throw new Error('Hesap bilgisi alınamadı.')
       if (alive) { setStatus(data as Status); setError(''); setExpired(false) }
     }).catch(() => { if (alive) setError('Hesap bağlantısı kurulamadı. Yeniden deneyebilirsin.') })
     return () => { alive = false }
@@ -47,7 +47,7 @@ export default function Account({ page = false, compact = false }: { page?: bool
         </form></>
       ) : error ? <button className="text-button" type="button" onClick={() => setRevision((value) => value + 1)}>Bağlantıyı yeniden dene</button>
         : <p className="account-note">{compact ? (status ? 'Misafir oyun açık' : 'Bağlanıyor…') : status ? 'Google ile giriş henüz açılmadı. Misafir olarak oynayabilirsin.' : 'Hesap bağlantısı kontrol ediliyor…'}</p>}
-      {page && status?.signedIn && <><Profile /><DeleteAccount /><p><a href="/yonetim">İçerik yönetimi · Yetkili hesaplar</a></p></>}
+      {page && status?.signedIn && <><Profile /><DeleteAccount />{status.isAdmin && <p><a href="/yonetim">İçerik yönetimi · Yetkili hesaplar</a></p>}</>}
       {expired && <form action="/api/auth/cikis" method="post"><button className="text-button" type="submit">Oturumu kapat ve misafir olarak devam et</button></form>}
       {page && <><p className="account-note">Hesabında bugünün resmî turu varsa o tur korunur. Yoksa bu cihazdaki misafir turun süre ve sonuçlarıyla hesabına taşınır.</p>
         <p className="account-note">Çıkış yalnız bu cihazın oturumunu kapatır. Diğer cihazlarda hesabın açık kalır.</p>

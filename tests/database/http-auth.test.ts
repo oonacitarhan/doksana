@@ -51,7 +51,7 @@ it('iki cihaz aynı Google hesabıyla aynı turu ve süreyi sürdürür; eski mi
   expect(resumed.id).toBe(round.id); expect(resumed.questions[0].deadline).toBe(started.questions[0].deadline)
   expect((await guest.request(`/api/turlar/${round.id}`)).status).toBe(403)
   const account = await (await a.request('/api/hesap')).json()
-  expect(account).toEqual({ signedIn: true, googleAvailable: true, provider: 'google' })
+  expect(account).toEqual({ signedIn: true, googleAvailable: true, provider: 'google', isAdmin: false })
   expect(game.db.sql('select token_cipher from doksana_auth.sessions;')).not.toContain('NEVER-STORE-GOOGLE-TOKEN')
   expect(JSON.stringify(account)).not.toMatch(/access|refresh|owner_hash|user_id|email/)
 })
