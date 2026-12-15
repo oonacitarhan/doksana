@@ -76,6 +76,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px so
 .game-panel form { display:grid; gap:12px; }
 .game-panel label { font-weight:700; font-size:14px; }
 .game-panel input { width:100%; min-width:0; min-height:48px; border:1px solid #718598; border-radius:8px; background:#0b1420; color:#f3f4f6; padding:12px; font-size:16px; }
+.game-panel .auto-advance-toggle { display:inline-flex; align-items:center; gap:10px; width:fit-content; min-height:44px; padding:6px 4px; color:#c1cdd7; font-size:14px; font-weight:600; cursor:pointer; }
+.game-panel .auto-advance-toggle input[type="checkbox"] { width:20px; height:20px; min-width:20px; min-height:20px; padding:0; margin:0; flex:none; accent-color:#ffd166; cursor:pointer; }
 .game-panel details { margin-top:18px; color:#b0c1ce; font-size:13px; }
 .game-panel summary { cursor:pointer; }
 .game-message { color:#ffd166; min-height:24px; margin-bottom:0; }

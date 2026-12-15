@@ -8,8 +8,18 @@ import PenaltyScene, { ShotMap } from './PenaltyScene'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
 import { usePlayViewport } from './usePlayViewport'
-import { roundTransition } from './roundTransition'
+import { roundTransition, shouldAutoAdvance } from './roundTransition'
 import type { RoundTransition } from './roundTransition'
+
+const AUTO_ADVANCE_KEY = 'doksana:auto-advance'
+function readAutoAdvance(): boolean {
+  try { return window.localStorage.getItem(AUTO_ADVANCE_KEY) === 'true' }
+  catch { return false }
+}
+function writeAutoAdvance(enabled: boolean) {
+  try { window.localStorage.setItem(AUTO_ADVANCE_KEY, String(enabled)) }
+  catch { /* Kısıtlı depolamada varsayılan oturum içinde korunur. */ }
+}
 
 const currentQuestion = (state: GameState | null) => state?.questions.find((q) => q.status === 'ready' || q.status === 'active')
 type Connection = { available: false } | { available: true; state: GameState; elapsed: number }
@@ -41,6 +51,8 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const [feedback, setFeedback] = useState<AttemptFeedback | null>(null)
   const [engaged, setEngaged] = useState(false)
   const [transition, setTransition] = useState<RoundTransition | null>(null)
+  const [autoAdvance, setAutoAdvance] = useState(readAutoAdvance)
+  const autoAdvanceRef = useRef(autoAdvance)
   const starting = useRef(false)
   const pending = useRef<{ answer: string; position: number; requestId: string } | null>(null)
   const finishing = useRef(false)
@@ -174,7 +186,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       if (latest.current.status === 'completed') {
         setEngaged(false)
         if (engaged) window.requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' }))
-      } else if (currentQuestion(latest.current)?.position === transition.position + 1) void start(true)
+      } else if (shouldAutoAdvance(transition, latest.current, autoAdvanceRef.current)) void start(true)
     }
     const schedule = () => {
       window.clearTimeout(timer)
@@ -187,7 +199,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     schedule()
     document.addEventListener('visibilitychange', visibility)
     return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', visibility) }
-  }, [transition, engaged, busy, start, panel])
+  }, [transition, engaged, busy, start, panel, autoAdvance])
 
   async function submit(event?: FormEvent) {
     event?.preventDefault()
@@ -273,7 +285,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       else void submit()
     }}>
         <div className="game-score"><span role={current?.status === 'active' ? 'timer' : undefined} aria-label={current?.status === 'active' ? 'Kalan süre' : 'Soru süresi'}>{transition ? '—' : `${current?.status === 'active' ? remaining : 30} sn`}</span>
-          <span>{transition ? (state?.status === 'completed' ? 'Maç tamamlandı.' : 'Sıradaki soru geliyor…') : uncertain ? 'Yanıt bekleniyor' : busy ? 'Kontrol ediliyor…' : current?.status === 'active' ? 'Nadir cevabı bul.' : 'Süre başlatınca başlar.'}</span></div>
+          <span>{transition ? (state?.status === 'completed' ? 'Maç tamamlandı.' : shouldAutoAdvance(transition, state, autoAdvance) ? 'Sıradaki soru geliyor…' : 'Sonuç gösteriliyor.') : uncertain ? 'Yanıt bekleniyor' : busy ? 'Kontrol ediliyor…' : current?.status === 'active' ? 'Nadir cevabı bul.' : 'Süre başlatınca başlar.'}</span></div>
         <label className="sr-only" htmlFor="answer">Cevabın</label>
         <input ref={input} id="answer" name="game-answer" type="search" inputMode="text" enterKeyHint="send" autoComplete="off" aria-autocomplete="none"
           autoCapitalize="words" autoCorrect="off" spellCheck={false} maxLength={120} value={answer}
@@ -292,8 +304,17 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
           aria-label={transition ? 'Sonuç gösteriliyor' : current?.status === 'ready' ? `${current.position}. soruyu başlat` : uncertain ? 'Aynı gönderimi yeniden dene' : 'Cevabı gönder'}
           onPointerDown={(event) => { if (document.activeElement === input.current) event.preventDefault() }}>
           {transition || busy ? 'Bekle…' : current?.status === 'ready' ? 'Başlat' : uncertain ? 'Tekrar' : 'Gönder'}</button>
-        <p className="sr-only" id="play-input-hint">{transition ? 'Sonuç gösterimi tamamlanınca oyun kendiliğinden devam eder.' : uncertain ? 'Önceki gönderimin sonucu bekleniyor. Tekrar düğmesi önceki cevabı yeniden gönderir; yeni yazdığın metni göndermez.'
+        <p className="sr-only" id="play-input-hint">{transition ? (state?.status === 'completed' ? 'Sonuç gösterimi tamamlanınca maç özeti açılır.' : shouldAutoAdvance(transition, state, autoAdvance) ? 'Sonuç gösterimi tamamlanınca sıradaki soru kendiliğinden başlar.' : 'Sonuç gösterimi tamamlanınca sıradaki soruyu Başlat düğmesi veya Enter ile kendin başlatabilirsin.') : uncertain ? 'Önceki gönderimin sonucu bekleniyor. Tekrar düğmesi önceki cevabı yeniden gönderir; yeni yazdığın metni göndermez.'
           : current?.status === 'ready' ? 'Başlat düğmesi veya Enter soruyu açar. Süre sen başlatınca başlar.' : 'Cevabını yazıp Gönder düğmesine veya Enter tuşuna bas.'}</p>
+        {(current?.status === 'ready' || (transition !== null && state?.status !== 'completed')) && <label className="auto-advance-toggle" htmlFor="auto-advance">
+          <input id="auto-advance" type="checkbox" checked={autoAdvance} onChange={(event) => {
+            const enabled = event.target.checked
+            autoAdvanceRef.current = enabled
+            writeAutoAdvance(enabled)
+            setAutoAdvance(enabled)
+          }} />
+          <span>Otomatik geçiş</span>
+        </label>}
       </form>}
     {resultsReady && <div className="round-result">
       <p className="final-score">{state.total_points}<small> / 500 puan</small></p>
