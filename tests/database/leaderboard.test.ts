@@ -37,8 +37,34 @@ it('yalnız adlı Google hesaplarının resmî sonuçları 1,1,3 sıralanır; ki
   scored(null,500);scored(null,500,',false');scored('Antrenman_1',500,",true,'practice'")
   const result=board();expect(result.total_players).toBe(3)
   expect(result.entries.map((v:{rank:number})=>v.rank)).toEqual([1,1,3])
-  expect(mine(owner)).toMatchObject({eligible:true,rank:3,total_points:400,nickname:'Cem_1'})
+  expect(result.entries.map((v:{doksana_goals:number})=>v.doksana_goals)).toEqual([5,5,4])
+  expect(mine(owner)).toMatchObject({eligible:true,rank:3,total_points:400,doksana_goals:4,nickname:'Cem_1'})
   expect(JSON.stringify(result)).not.toMatch(/user_id|player_id|owner_hash|@|answer|question/)
+})
+it('doksana sayısı 100 puanlık golleri sayar ama eşit puan sırasını bozmaz',()=>{
+  const a=scored('Alper_1',0,",true,'official',false")
+  const b=scored('Bora_1',200)
+  db.sql(`
+    update doksana_game.round_questions q
+    set status='goal',points=40,
+      accepted_answer_id=(select id from doksana_content.answers where question_version_id=q.question_version_id and rarity_tier=2 limit 1),
+      started_at=p.opens_at+interval '1 second',
+      deadline=p.opens_at+interval '31 seconds',
+      finalized_at=p.opens_at+interval '2 seconds'
+    from doksana_game.rounds r join doksana_game.guests g on g.id=r.guest_id
+      join doksana_game.daily_publications p on p.id=r.publication_id
+    where q.round_id=r.id and g.session_hash='${a}';
+    select doksana_game.reconcile_round(r.id,clock_timestamp())
+    from doksana_game.rounds r join doksana_game.guests g on g.id=r.guest_id
+    where g.session_hash='${a}';
+  `)
+  const result=board()
+  expect(result.entries).toEqual([
+    {rank:1,nickname:'Alper_1',total_points:200,doksana_goals:0},
+    {rank:1,nickname:'Bora_1',total_points:200,doksana_goals:2},
+  ])
+  expect(mine(a)).toMatchObject({eligible:true,rank:1,total_points:200,doksana_goals:0})
+  expect(mine(b)).toMatchObject({eligible:true,rank:1,total_points:200,doksana_goals:2})
 })
 it('demo ve gelecek gün kamu listesine girmez; adı olmayanın kendi sırası yoktur',()=>{
   const owner=scored(null,500);expect(mine(owner)).toMatchObject({eligible:false,reason:'nickname'})
