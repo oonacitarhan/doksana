@@ -17,5 +17,10 @@ it('Google hesabı yönetici değilse panel 404 döner; DB arızası 503 kalır'
 })
 it('yalnız DB yönetici kontrolünden sonra statik panel sunulur ve önbelleğe alınmaz',async()=>{
  vi.mocked(accountIdentity).mockResolvedValue('a'.repeat(64));vi.stubGlobal('fetch',vi.fn(async()=>Response.json({admin:true})))
- const r=await app.request(origin+'/yonetim',{},env);expect(r.status).toBe(200);expect(await r.text()).toContain('Panel');expect(r.headers.get('Cache-Control')).toBe('no-store');expect(r.headers.get('Referrer-Policy')).toBe('same-origin');expect(env.ASSETS.fetch).toHaveBeenCalledOnce()
+ const r=await app.request(origin+'/yonetim',{},env);expect(r.status).toBe(200);expect(await r.text()).toContain('Panel');expect(r.headers.get('Cache-Control')).toBe('no-store');expect(r.headers.get('Referrer-Policy')).toBe('same-origin');expect(r.headers.get('Content-Security-Policy')).toBe("default-src 'self'");expect(r.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');expect(env.ASSETS.fetch).toHaveBeenCalledOnce()
+})
+it('statik varlık CSP başlığı dönmezse yedek Content-Security-Policy uygulanır',async()=>{
+ vi.mocked(accountIdentity).mockResolvedValue('a'.repeat(64));vi.stubGlobal('fetch',vi.fn(async()=>Response.json({admin:true})))
+ const noCspEnv={...env,ASSETS:{fetch:vi.fn(async()=>new Response('<h1>Panel</h1>'))}}
+ const r=await app.request(origin+'/yonetim',{},noCspEnv);expect(r.status).toBe(200);expect(r.headers.get('Content-Security-Policy')).toBe("default-src 'none'");expect(r.headers.get('Referrer-Policy')).toBe('same-origin');expect(r.headers.get('Cache-Control')).toBe('no-store');expect(r.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');expect(noCspEnv.ASSETS.fetch).toHaveBeenCalledOnce()
 })
