@@ -55,8 +55,9 @@
 .answer-form,.round-result { grid-area:answer; }
 .tier-legend { margin-top:18px; font-size:12px; color:#b0c1ce; }
 .tier-legend ol { display:flex; list-style:none; padding:0; gap:8px; flex-wrap:wrap; }
-.tier-legend li { border:1px solid #536577; padding:8px; border-radius:6px; }
+.tier-legend li { border:1px solid #536577; border-top-width:2px; padding:8px; border-radius:6px; }
 .tier-legend strong { color:#ffd166; }
+.tier-legend li span { color:#9fb2c2; }
 .game-panel .answer-form { position:relative; align-self:end; background:#101f2d; padding:0; gap:8px; grid-template-columns:minmax(0,1fr) 96px; }
 .answer-form label,.answer-form .game-score { grid-column:1/-1; }
 .answer-form .game-score { padding:0; font-size:15px; }

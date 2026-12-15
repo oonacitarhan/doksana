@@ -36,19 +36,18 @@ export default function App() {
         </section>
       </> : <>
       <section className="hero" aria-labelledby="title">
-        <p className="eyebrow">BİLDİĞİN FUTBOL. BEKLENMEDİK CEVAPLAR.</p>
-        <h1 id="title">Futbol hafızanı<br /><em>doksana gönder.</em></h1>
-        <p className="intro">Her gün beş soru. Her doğru cevap gol.<br />Cevabın ne kadar nadirse puanın o kadar yüksek.</p>
-
-        <div className="rules" aria-label="Oyunun temel kuralları">
-          <p><strong>5</strong><span>günlük soru</span></p>
-          <p><strong>30 <small>sn</small></strong><span>her soru için</span></p>
-          <p><strong>500</strong><span>en yüksek puan</span></p>
+        <div className="hero-header">
+          <h1 id="title">Futbol hafızanı <em>doksana gönder.</em></h1>
+          <div className="rules" aria-label="Oyunun temel kuralları">
+            <p><strong>5</strong> <span>günlük soru</span></p>
+            <p><strong>30</strong> <span>sn</span></p>
+            <p><strong>500</strong> <span>en yüksek puan</span></p>
+          </div>
         </div>
 
+        <Game />
         <RarityGuide />
         <p className="content-cutoff">Sorular 2025–26 sezonu sonuna kadarki bilgileri kapsar.</p>
-        <Game />
       </section></>}
 
       <footer>Türk futbolundan beş soru. <span>Her gün yeni bir maç.</span></footer>
