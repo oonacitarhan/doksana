@@ -1,0 +1,7 @@
+.profile { margin:2rem auto; padding:1.2rem 0; border-top:1px solid #536577; max-width:34rem; }
+.profile h2 { font-size:1.2rem; }
+.profile p { font-size:.8rem; line-height:1.6; color:#b0c1ce; }
+.profile form { display:grid; gap:.7rem; text-align:left; }
+.profile input { min-height:44px; background:#0b1420; color:#f3f4f6; border:1px solid #718598; border-radius:8px; padding:.65rem; font:inherit; color-scheme:dark; min-width:0; }
+.profile button[type=submit] { background:#ffd166; color:#0b1420; border:0; border-radius:8px; padding:.75rem 1rem; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
+.profile button:disabled { opacity:.5; }

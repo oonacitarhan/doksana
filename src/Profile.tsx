@@ -2,6 +2,7 @@ import{useEffect,useState}from'react'
 import type{FormEvent}from'react'
 import{parseProfile}from'../shared/leaderboard'
 import{request}from'./api'
+import'./profile.css'
 export default function Profile(){
   const[name,setName]=useState(''),[saved,setSaved]=useState<string|null>(null)
   const[busy,setBusy]=useState(true),[message,setMessage]=useState(''),[revision,setRevision]=useState(0)

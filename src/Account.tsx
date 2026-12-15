@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { isRecord } from '../shared/game'
 import './account.css'
-import Profile from './Profile'
-import DeleteAccount from './DeleteAccount'
-import './leaderboard.css'
+
+const Profile = lazy(() => import('./Profile'))
+const DeleteAccount = lazy(() => import('./DeleteAccount'))
 
 type Status = { signedIn: boolean; googleAvailable: boolean; provider: 'google' | null }
 export default function Account({ page = false, compact = false }: { page?: boolean; compact?: boolean }) {
@@ -47,7 +47,7 @@ export default function Account({ page = false, compact = false }: { page?: bool
         </form></>
       ) : error ? <button className="text-button" type="button" onClick={() => setRevision((value) => value + 1)}>Bağlantıyı yeniden dene</button>
         : <p className="account-note">{compact ? (status ? 'Misafir oyun açık' : 'Bağlanıyor…') : status ? 'Google ile giriş henüz açılmadı. Misafir olarak oynayabilirsin.' : 'Hesap bağlantısı kontrol ediliyor…'}</p>}
-      {page && status?.signedIn && <><Profile /><DeleteAccount /><p><a href="/yonetim">İçerik yönetimi · Yetkili hesaplar</a></p></>}
+      {page && status?.signedIn && <><Suspense fallback={<p role="status">Hesap ayarları yükleniyor…</p>}><Profile /><DeleteAccount /></Suspense><p><a href="/yonetim">İçerik yönetimi · Yetkili hesaplar</a></p></>}
       {expired && <form action="/api/auth/cikis" method="post"><button className="text-button" type="submit">Oturumu kapat ve misafir olarak devam et</button></form>}
       {page && <><p className="account-note">Hesabında bugünün resmî turu varsa o tur korunur. Yoksa bu cihazdaki misafir turun süre ve sonuçlarıyla hesabına taşınır.</p>
         <p className="account-note">Çıkış yalnız bu cihazın oturumunu kapatır. Diğer cihazlarda hesabın açık kalır.</p>

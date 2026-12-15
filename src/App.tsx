@@ -1,13 +1,12 @@
 import { lazy, Suspense } from 'react'
 import Game from './Game'
 import Account from './Account'
-import Archive from './Archive'
-import Leaderboard from './Leaderboard'
 import RarityGuide from './RarityGuide'
 import { uuidPattern } from '../shared/game'
-import './archive.css'
 
 const Admin = lazy(() => import('./admin/Admin'))
+const Archive = lazy(() => import('./Archive'))
+const Leaderboard = lazy(() => import('./Leaderboard'))
 
 export default function App() {
   const path = window.location.pathname
@@ -30,7 +29,7 @@ export default function App() {
         <a href="/siralama" aria-current={leaderboardPage?'page':undefined}>Sıralama</a>
         <a href="/hesap" aria-current={accountPage?'page':undefined}>Hesabım</a>
       </nav>
-      {adminPage ? <><Suspense fallback={<p>Yönetim yükleniyor…</p>}><Admin /></Suspense></> : accountPage ? <Account page /> : leaderboardPage ? <><Leaderboard /></> : archivePage ? <><Archive /></> : round !== null ? <>
+      {adminPage ? <><Suspense fallback={<p>Yönetim yükleniyor…</p>}><Admin /></Suspense></> : accountPage ? <Account page /> : leaderboardPage ? <><Suspense fallback={<p role="status">Sıralama yükleniyor…</p>}><Leaderboard /></Suspense></> : archivePage ? <><Suspense fallback={<p role="status">Geçmiş günler yükleniyor…</p>}><Archive /></Suspense></> : round !== null ? <>
         <section className="archive-play" aria-label="Arşiv antrenmanı"><p><a href="/arsiv">← Arşive dön</a></p>
           {uuidPattern.test(round)?<Game archiveRound={round}/>:<p>Arşiv turu bulunamadı.</p>}
         </section>
