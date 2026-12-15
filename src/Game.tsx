@@ -5,7 +5,7 @@ import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
 import type { GameState } from '../shared/game'
 import ShareResult from './ShareResult'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
-import { penaltyView } from './penalty'
+import { penaltyView, shouldSelectRejectedAnswer, timerState } from './penalty'
 import type { AttemptFeedback } from './penalty'
 import { usePlayViewport } from './usePlayViewport'
 import { roundTransition } from './roundTransition'
@@ -33,7 +33,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const [state, setState] = useState<GameState | null>(null)
   const latest = useRef<GameState | null>(null)
   const timing = useRef({ remaining: 0, received: 0 })
-  const [remaining, setRemaining] = useState(0)
+  const [remainingMs, setRemainingMs] = useState(0)
   const [answer, setAnswer] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(true)
@@ -47,6 +47,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const input = useRef<HTMLInputElement>(null)
   const composing = useRef(false)
   const current = currentQuestion(state)
+  const timer = timerState({ status: current?.status, remainingMs, transition: transition !== null })
   const view = penaltyView(state, { feedback, submitting: busy, uncertain })
   const hasState = state !== null
   const dayEnded = !!state?.closes_at && Date.parse(state.server_now) >= Date.parse(state.closes_at)
@@ -71,7 +72,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       received: performance.now(),
     }
     setState(next)
-    setRemaining(Math.ceil(timing.current.remaining / 1000))
+    setRemainingMs(timing.current.remaining)
     if (changed || next.status === 'completed') {
       pending.current = null
       composing.current = false
@@ -137,7 +138,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     let nextCheck = 0
     const timer = window.setInterval(() => {
       const left = Math.max(0, timing.current.remaining - (performance.now() - timing.current.received))
-      setRemaining(Math.ceil(left / 1000))
+      setRemainingMs(left)
       if (left === 0 && performance.now() >= nextCheck) {
         nextCheck = performance.now() + 1000
         void finish()
@@ -212,6 +213,16 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       setFeedback(sameDraft && !result.duplicate && recorded.status === 'active' && ['wrong', 'ambiguous'].includes(result.outcome)
         ? { roundId: result.state.id, position: submitted.position, revision: recorded.revision,
           outcome: result.outcome as AttemptFeedback['outcome'], requestId: submitted.requestId } : null)
+      if (shouldSelectRejectedAnswer({
+        outcome: result.outcome,
+        sameDraft,
+        duplicate: result.duplicate,
+        composing: composing.current,
+        questionStatus: recorded.status === 'active' && now?.position === submitted.position ? now.status : undefined,
+      })) {
+        input.current?.focus({ preventScroll: true })
+        input.current?.select()
+      }
       setMessage(now?.status !== 'active' || now.position !== submitted.position ? ''
         : result.outcome === 'wrong' ? sameDraft ? 'Bu cevap geçerli değil. Süren devam ediyor.' : 'Önceki cevap geçerli değildi. Yeni cevabını gönderebilirsin.'
           : result.outcome === 'ambiguous' ? sameDraft ? 'Ad ve soyadını yaz.' : 'Önceki kısa ad belirsizdi. Yeni cevabını gönderebilirsin.' : '')
@@ -272,8 +283,13 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       if (current?.status === 'ready') void start()
       else void submit()
     }}>
-        <div className="game-score"><span role={current?.status === 'active' ? 'timer' : undefined} aria-label={current?.status === 'active' ? 'Kalan süre' : 'Soru süresi'}>{transition ? '—' : `${current?.status === 'active' ? remaining : 30} sn`}</span>
+        <div className="game-score"><span className={timer.urgent ? 'timer-value is-urgent' : 'timer-value'} data-urgent={timer.urgent || undefined}
+          role={current?.status === 'active' ? 'timer' : undefined} aria-label={current?.status === 'active' ? 'Kalan süre' : 'Soru süresi'}>{transition ? '—' : `${timer.seconds} sn`}</span>
           <span>{transition ? (state?.status === 'completed' ? 'Maç tamamlandı.' : 'Sıradaki soru geliyor…') : uncertain ? 'Yanıt bekleniyor' : busy ? 'Kontrol ediliyor…' : current?.status === 'active' ? 'Nadir cevabı bul.' : 'Süre başlatınca başlar.'}</span></div>
+        <div className={`timer-track${timer.urgent ? ' is-urgent' : ''}`} data-urgent={timer.urgent || undefined}
+          role="progressbar" aria-label="Kalan süre" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(timer.percent)}>
+          <div className="timer-fill" style={{ width: `${timer.percent}%` }} />
+        </div>
         <label className="sr-only" htmlFor="answer">Cevabın</label>
         <input ref={input} id="answer" name="game-answer" type="search" inputMode="text" enterKeyHint="send" autoComplete="off" aria-autocomplete="none"
           autoCapitalize="words" autoCorrect="off" spellCheck={false} maxLength={120} value={answer}

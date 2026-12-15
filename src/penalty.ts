@@ -1,6 +1,16 @@
-import type { GameState, QuestionState } from '../shared/game'
+import type { AnswerOutcome, GameState, QuestionState, QuestionStatus } from '../shared/game'
+
+export const QUESTION_DURATION_MS = 30_000
 
 export interface GoalTarget { x: number; y: number; label: string; side: 'left' | 'right' }
+export type MissKind = 'wide-right' | 'wide-left' | 'over-bar' | 'keeper-save'
+export interface MissVariant {
+  kind: MissKind
+  title: string
+  x: number
+  y: number
+  keeperSide: 'left' | 'right' | null
+}
 export interface AttemptFeedback {
   roundId: string
   position: number
@@ -16,7 +26,19 @@ export interface PenaltyView {
   description: string
   target: GoalTarget | null
   goal?: { points: number; tier: number; answer: string }
+  miss?: MissVariant
 }
+export interface TimerState {
+  seconds: number
+  percent: number
+  urgent: boolean
+}
+const missPresets: readonly Omit<MissVariant, 'keeperSide'>[] = [
+  { kind: 'wide-right', title: 'Sağdan auta', x: 602, y: 172 },
+  { kind: 'wide-left', title: 'Soldan auta', x: 38, y: 172 },
+  { kind: 'over-bar', title: 'Üstten auta', x: 336, y: 24 },
+  { kind: 'keeper-save', title: 'Kaleci çıkardı', x: 448, y: 196 },
+]
 const regions = [
   { x: 308, y: 210, label: 'Ortaya' },
   { x: 252, y: 194, label: 'Açığa' },
@@ -24,6 +46,50 @@ const regions = [
   { x: 118, y: 123, label: 'Direk dibine' },
   { x: 104, y: 68, label: 'Doksana' },
 ]
+
+/** İstek kimliğine göre deterministik kaçan şut varyantı üretir. */
+export function missVariant(requestId: string): MissVariant {
+  let hash = 2166136261
+  for (let i = 0; i < requestId.length; i++) {
+    hash ^= requestId.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  const preset = missPresets[(hash >>> 0) % missPresets.length]
+  if (preset.kind === 'keeper-save') {
+    const side: 'left' | 'right' = ((hash >>> 2) & 1) === 0 ? 'right' : 'left'
+    return { ...preset, x: side === 'right' ? 448 : 192, keeperSide: side }
+  }
+  return { ...preset, keeperSide: null }
+}
+
+/** Aktif soru süresinden kalan saniye, çubuk genişliği ve son 5 saniye aciliyetini hesaplar. */
+export function timerState(params: {
+  status: QuestionStatus | undefined
+  remainingMs: number
+  transition: boolean
+}): TimerState {
+  if (params.transition) return { seconds: 0, percent: 0, urgent: false }
+  if (params.status === 'ready') return { seconds: 30, percent: 100, urgent: false }
+  if (params.status !== 'active') return { seconds: 0, percent: 0, urgent: false }
+  const clampedMs = Math.max(0, Math.min(QUESTION_DURATION_MS, params.remainingMs))
+  const seconds = Math.ceil(clampedMs / 1000)
+  return { seconds, percent: (clampedMs / QUESTION_DURATION_MS) * 100, urgent: seconds > 0 && seconds <= 5 }
+}
+
+/** Reddedilen cevabın tek tuşla üzerine yazılmak üzere seçilip seçilmeyeceğini belirler. */
+export function shouldSelectRejectedAnswer(params: {
+  outcome: AnswerOutcome
+  sameDraft: boolean
+  duplicate: boolean
+  composing: boolean
+  questionStatus: QuestionStatus | undefined
+}): boolean {
+  return params.sameDraft
+    && !params.duplicate
+    && !params.composing
+    && params.questionStatus === 'active'
+    && (params.outcome === 'wrong' || params.outcome === 'ambiguous')
+}
 
 /** Yalnız çizim koordinatı üretir; puan ve gol kararı sunucuda kalır. */
 export function goalTarget(tier: number, side: 'left' | 'right'): GoalTarget {
@@ -89,15 +155,25 @@ export function penaltyView(state: GameState | null, options: {
     else if (options.submitting) kind = 'pending'
     else if (feedback?.roundId === state?.id && feedback?.position === position && feedback?.revision === question?.revision) kind = feedback.outcome
   }
+  if (kind === 'wrong') {
+    const miss = missVariant(feedback?.requestId ?? key)
+    return {
+      kind,
+      key: `${key}:${feedback?.requestId}`,
+      position,
+      title: miss.title,
+      description: 'Yanlış cevap. Süren devam ediyor.',
+      target: null,
+      miss,
+    }
+  }
   const descriptions = {
     ready: ['Sıra sende', ''],
     active: ['Top sende', 'Cevabını yaz. Her doğru cevap gol.'],
     pending: ['Kontrol ediliyor', 'Gönderimin sonucu bekleniyor.'],
     unconfirmed: ['Yanıt bekleniyor', 'Aynı gönderimi yeniden deneyebilirsin.'],
-    wrong: ['Kale dışı', 'Yanlış cevap. Süren devam ediyor.'],
     ambiguous: ['Ad ve soyadını yaz', 'Bu kısa ad birden fazla cevaba uyuyor.'],
   }
   const [title, description] = descriptions[kind]
-  return { kind, key: kind === 'wrong' ? `${key}:${feedback?.requestId}` : `${key}:${kind}`,
-    position, title, description, target: null }
+  return { kind, key: `${key}:${kind}`, position, title, description, target: null }
 }
