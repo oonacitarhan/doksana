@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { GameState, QuestionState } from '../shared/game'
-import { EXPIRED_PRESENTATION_MS, GOAL_PRESENTATION_MS, roundTransition } from './roundTransition'
+import { EXPIRED_PRESENTATION_MS, GOAL_PRESENTATION_MS, roundTransition, shouldAutoAdvance } from './roundTransition'
 
 const question = (position: number, status: QuestionState['status']): QuestionState => ({ position, status,
   prompt: null, scope_note: null, started_at: null, deadline: null, points: status === 'goal' ? 100 : 0,
@@ -35,5 +35,31 @@ describe('Sorular arasındaki sonuç sunumu', () => {
     completed.questions[4] = question(5, 'goal'); completed.status = 'completed'
     expect(roundTransition(null, completed, 0)).toBeNull()
     expect(roundTransition(previous, { ...completed, id: 'baska-tur' }, 0)).toBeNull()
+  })
+  it('otomatik geçiş kapalıyken bir sonraki soruyu kendiliğinden başlatmaz', () => {
+    const previous = round(1), next = structuredClone(previous)
+    next.questions[0] = question(1, 'goal')
+    const transition = roundTransition(previous, next, 100)
+    expect(shouldAutoAdvance(transition, next, false)).toBe(false)
+  })
+  it('otomatik geçiş açıkken yalnızca sıradaki soru hazırsa otomatik başlatır', () => {
+    const previous = round(2), next = structuredClone(previous)
+    next.questions[1] = question(2, 'goal')
+    const transition = roundTransition(previous, next, 100)
+    expect(shouldAutoAdvance(transition, next, true)).toBe(true)
+    const alreadyActive = structuredClone(next)
+    alreadyActive.questions[2] = question(3, 'active')
+    expect(shouldAutoAdvance(transition, alreadyActive, true)).toBe(false)
+    expect(shouldAutoAdvance(null, next, true)).toBe(false)
+    expect(shouldAutoAdvance(transition, null, true)).toBe(false)
+    expect(shouldAutoAdvance(transition, { ...next, id: 'baska-tur' }, true)).toBe(false)
+  })
+  it('beşinci soru turu tamamladığında otomatik geçiş açık olsa bile false döner', () => {
+    const previous = round(5), completed = structuredClone(previous)
+    completed.questions[4] = question(5, 'goal')
+    completed.status = 'completed'
+    const transition = roundTransition(previous, completed, 100)
+    expect(shouldAutoAdvance(transition, completed, true)).toBe(false)
+    expect(shouldAutoAdvance(transition, completed, false)).toBe(false)
   })
 })
