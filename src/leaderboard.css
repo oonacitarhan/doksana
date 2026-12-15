@@ -6,7 +6,7 @@
 .rank-date input, .profile input { min-height:44px; background:#0b1420; color:#f3f4f6; border:1px solid #718598; border-radius:8px; padding:.65rem; font:inherit; color-scheme:dark; min-width:0; }
 .leaderboard button, .profile button[type=submit] { background:#ffd166; color:#0b1420; border:0; border-radius:8px; padding:.75rem 1rem; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
 .leaderboard button:disabled, .profile button:disabled { opacity:.5; }
-.rank-scroll { overflow-x:auto; margin:1.5rem 0; }
+.rank-scroll { margin:1.5rem 0; }
 .rank-table { border-collapse:collapse; width:100%; text-align:left; font-variant-numeric:tabular-nums; }
 .rank-table caption { text-align:left; color:#b0c1ce; font-size:.8rem; padding:.8rem 0; }
 .rank-table th, .rank-table td { border-bottom:1px solid #536577; padding:.9rem .6rem; }

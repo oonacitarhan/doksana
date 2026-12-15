@@ -51,7 +51,6 @@
 .dashboard-bars strong { text-align:right; font-variant-numeric:tabular-nums; }
 .dashboard-bar-track { height:.65rem; border-radius:1rem; background:#1a3345; overflow:hidden; }
 .dashboard-bar-track>span { display:block; height:100%; background:#53d6f4; border-radius:inherit; }
-.dashboard-table-wrap { max-width:100%; overflow-x:auto; }
 .dashboard-table { width:100%; border-collapse:collapse; font-size:.8rem; }
 .dashboard-table caption { text-align:left; color:#b0c1ce; padding:.5rem 0 1rem; }
 .dashboard-table :is(th,td) { text-align:right; padding:1rem .6rem; border-bottom:1px solid #365368; font-variant-numeric:tabular-nums; }

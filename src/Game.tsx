@@ -45,6 +45,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const pending = useRef<{ answer: string; position: number; requestId: string } | null>(null)
   const finishing = useRef(false)
   const input = useRef<HTMLInputElement>(null)
+  const focusToggle = useRef<HTMLButtonElement>(null)
   const composing = useRef(false)
   const current = currentQuestion(state)
   const view = penaltyView(state, { feedback, submitting: busy, uncertain })
@@ -53,7 +54,12 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const resultsReady = state?.status === 'completed' && !transition
   const running = state?.status === 'in_progress'
   const playing = available && engaged && (running || transition !== null)
-  const panel = usePlayViewport(playing)
+  const panel = usePlayViewport(playing, exitPlayFocus)
+  function exitPlayFocus() {
+    setEngaged(false)
+    focusToggle.current?.focus({ preventScroll: true })
+    window.requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' }))
+  }
 
   const apply = useCallback((next: GameState, elapsed: number) => {
     if (latest.current && (latest.current.play_date > next.play_date || (latest.current.id === next.id
@@ -239,10 +245,10 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     <span className="badge">{archiveRound ? (state?.is_demo ? 'SENTETİK ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
     <Title id="game-title">{resultsReady ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${transition?.position ?? current?.position ?? 1} / 5`}</Title>
     </div><span className="focused-total" aria-label={`Toplam ${state?.total_points ?? 0} / 500 puan`}>{state?.total_points ?? 0}<small> / 500</small></span>
-    {(running || transition) && (playing || state?.questions.some(q => q.started_at !== null)) && <button className="play-focus-toggle" type="button"
+    {(running || transition) && (playing || state?.questions.some(q => q.started_at !== null)) && <button ref={focusToggle} className="play-focus-toggle" type="button"
       aria-label={playing ? 'Sayfaya dön; başlamış sorunun süresi devam eder' : 'Oyuna odaklan'}
       onClick={() => {
-        if (playing) { input.current?.blur(); setEngaged(false); window.requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' })) }
+        if (playing) exitPlayFocus()
         else { input.current?.focus({ preventScroll: true }); setEngaged(true) }
       }}>{playing ? 'Küçült' : 'Odaklan'}</button>}</div>
     {(archiveRound || state?.is_demo) && <p className="game-description">{archiveRound ? 'Bu deneme resmî puanını değiştirmez.'

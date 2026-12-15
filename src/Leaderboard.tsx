@@ -3,11 +3,12 @@ import type{FormEvent}from'react'
 import{parseLeaderboard,parseMyRank}from'../shared/leaderboard'
 import type{Leaderboard as Board,MyRank,RankRow}from'../shared/leaderboard'
 import{request,ApiError}from'./api'
+import{ScrollRegion}from'./ScrollRegion'
 import'./leaderboard.css'
 export function RankTable({entries}:{entries:RankRow[]}){
-  return<div className="rank-scroll"><table className="rank-table"><caption>En fazla 50 oyuncu · Eşit puan, eşit sıra</caption>
+  return<ScrollRegion className="rank-scroll" label="Günlük sıralama tablosu; dar ekranda yatay kaydırılabilir"><table className="rank-table"><caption>En fazla 50 oyuncu · Eşit puan, eşit sıra</caption>
     <thead><tr><th scope="col">Sıra</th><th scope="col">Takma ad</th><th scope="col">Puan</th></tr></thead>
-    <tbody>{entries.map(row=><tr key={row.nickname}><td>{row.rank}</td><th scope="row">{row.nickname}</th><td>{row.total_points} / 500</td></tr>)}</tbody></table></div>
+    <tbody>{entries.map(row=><tr key={row.nickname}><td>{row.rank}</td><th scope="row">{row.nickname}</th><td>{row.total_points} / 500</td></tr>)}</tbody></table></ScrollRegion>
 }
 export default function Leaderboard(){
   const[board,setBoard]=useState<Board|null>(null),[mine,setMine]=useState<MyRank|null>(null)
