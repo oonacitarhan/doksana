@@ -7,57 +7,216 @@ export interface Draft{prompt:string;scope_note:string;editor_note:string;checks
 export interface AdminVersion extends Draft{id:string;key:string;topic:string;pool_group:string;revision:number;editor_revision:number;status:'draft'|'published';issues:string[];versions:{id:string;revision:number;status:'draft'|'published'}[]}
 export type Action='create'|'clone'|'save'|'publish'|'schedule'|'plan'|'replace'
 export interface AdminCommand{requestId:string;action:Action;payload:Record<string,unknown>}
-const fail=():never=>{throw new Error('Yönetim verisi geçersiz. Alanları ve uzunlukları kontrol edin.')}
-function obj(v:unknown):Record<string,unknown>{return isRecord(v)?v:fail()}
-function only(v:Record<string,unknown>,keys:string[]){if(Object.keys(v).some(k=>!keys.includes(k)))fail()}
-function str(v:unknown,max:number,min=1):string{return typeof v==='string'&&v.length>=min&&v.length<=max?v:fail()}
-function bool(v:unknown):boolean{return typeof v==='boolean'?v:fail()}
-function num(v:unknown,min=0):number{return typeof v==='number'&&Number.isSafeInteger(v)&&v>=min?v:fail()}
-function choice<const T extends string>(v:unknown,values:readonly T[]):T{return values.includes(v as T)?v as T:fail()}
-function list(v:unknown,max:number):unknown[]{return Array.isArray(v)&&v.length<=max?v:fail()}
-function id(v:unknown):string{const s=str(v,36);return uuidPattern.test(s)?s:fail()}
-function day(v:unknown){const s=str(v,10);return validDay(s)?s:fail()}
-function source(v:unknown):Source{
-  const s=obj(v);only(s,['key','title','url','kind','checked_on','note'])
-  const url=new URL(str(s.url,2000));if(url.protocol!=='https:'||url.username||url.password)fail()
-  return{key:str(s.key,80),title:str(s.title,300),url:url.href,kind:str(s.kind,120),checked_on:day(s.checked_on),note:str(s.note,4000,0)}
+const GENERIC_ERROR='Yönetim verisi geçersiz. Alanları ve uzunlukları kontrol edin.'
+export interface ValidationIssue{field:string;message:string}
+export class AdminValidationError extends Error{
+  readonly field:string
+  readonly issues:ValidationIssue[]
+  constructor(field:string,message:string,issues?:ValidationIssue[]){
+    super(message)
+    this.name='AdminValidationError'
+    this.field=field
+    this.issues=issues&&issues.length?issues:[{field,message}]
+  }
 }
-function answer(v:unknown):Answer{
-  const a=obj(v);only(a,['id','kind','entity_name','display_name','tier','rationale','confidence','side','spellings','sources','short_forms'])
-  const tier=a.tier===null?null:num(a.tier,1);if(tier!==null&&tier>5)fail()
-  return{id:id(a.id),kind:choice(a.kind,['futbolcu','kulüp','millî takım','turnuva yılı']),entity_name:str(a.entity_name,200),display_name:str(a.display_name,200),tier,
-    rationale:a.rationale===null?null:str(a.rationale,2000,0),confidence:a.confidence===null?null:choice(a.confidence,['low','medium','high']),side:a.side===null?null:choice(a.side,['left','right']),
-    spellings:list(a.spellings,20).map(v=>{const s=obj(v);only(s,['spelling','kind','approved','ambiguous']);const approved=bool(s.approved),ambiguous=bool(s.ambiguous);if(approved&&ambiguous)fail();return{spelling:str(s.spelling,200),kind:choice(s.kind,['canonical','ascii','alias']),approved,ambiguous}}),
-    sources:list(a.sources,50).map(v=>str(v,80)),short_forms:a.short_forms==null?null:list(a.short_forms,20).map(v=>str(v,120,0).trim()).filter(Boolean)}
+export function toFieldErrors(error:unknown):Record<string,string>{
+  if(!(error instanceof AdminValidationError))return{}
+  const map:Record<string,string>={}
+  for(const issue of error.issues)if(!(issue.field in map))map[issue.field]=issue.message
+  return map
+}
+const fail=(field='_form',message=GENERIC_ERROR):never=>{throw new AdminValidationError(field,message)}
+function throwIfIssues(issues:ValidationIssue[]){if(issues.length)throw new AdminValidationError(issues[0].field,issues[0].message,issues)}
+function obj(v:unknown,field='_form'):Record<string,unknown>{return isRecord(v)?v:fail(field)}
+function only(v:Record<string,unknown>,keys:string[]){if(Object.keys(v).some(k=>!keys.includes(k)))fail()}
+function str(v:unknown,max:number,min=1,field='_form',label?:string):string{
+  if(typeof v!=='string')return fail(field,label?`${label} metin olmalıdır.`:GENERIC_ERROR)
+  if(v.length<min)return fail(field,label?(min===1?`${label} zorunludur.`:`${label} en az ${min} karakter olmalıdır.`):GENERIC_ERROR)
+  if(v.length>max)return fail(field,label?`${label} en fazla ${max} karakter olabilir.`:GENERIC_ERROR)
+  return v
+}
+export function validateReason(v:unknown):string{
+  if(typeof v!=='string'||v.trim().length<3)return fail('reason','İşlem gerekçesi en az 3 karakter olmalıdır.')
+  if(v.length>500)return fail('reason','İşlem gerekçesi en fazla 500 karakter olabilir.')
+  return v
+}
+function bool(v:unknown,field='_form'):boolean{return typeof v==='boolean'?v:fail(field)}
+function num(v:unknown,min=0,field='_form'):number{return typeof v==='number'&&Number.isSafeInteger(v)&&v>=min?v:fail(field)}
+function choice<const T extends string>(v:unknown,values:readonly T[],field='_form'):T{return values.includes(v as T)?v as T:fail(field)}
+function list(v:unknown,max:number,field='_form',label?:string):unknown[]{
+  if(!Array.isArray(v))return fail(field)
+  if(v.length>max)return fail(field,label?`${label} en fazla ${max} öğe olabilir.`:GENERIC_ERROR)
+  return v
+}
+function id(v:unknown,field='_form',message?:string):string{const s=str(v,36,1,field,message?undefined:undefined);return uuidPattern.test(s)?s:fail(field,message??GENERIC_ERROR)}
+function day(v:unknown,field='day'):string{const s=typeof v==='string'?v:'';return s.length<=10&&validDay(s)?s:fail(field,'Geçerli bir yayın tarihi (YYYY-AA-GG) seçin.')}
+function collect<T>(issues:ValidationIssue[],fn:()=>T,fallback:T):T{
+  try{return fn()}
+  catch(error){
+    if(error instanceof AdminValidationError){issues.push(...error.issues);return fallback}
+    throw error
+  }
+}
+function source(v:unknown,index:number):Source{
+  const prefix=`sources.${index}`
+  const s=obj(v,prefix);only(s,['key','title','url','kind','checked_on','note'])
+  const issues:ValidationIssue[]=[]
+  const rawUrl=collect(issues,()=>str(s.url,2000,1,`${prefix}.url`,'Kaynak bağlantısı'),'')
+  let href=''
+  if(rawUrl){
+    try{
+      const url=new URL(rawUrl)
+      if(url.protocol!=='https:'||url.username||url.password)issues.push({field:`${prefix}.url`,message:'Kaynak bağlantısı geçerli bir HTTPS adresi olmalıdır.'})
+      else href=url.href
+    }catch{
+      issues.push({field:`${prefix}.url`,message:'Kaynak bağlantısı geçerli bir HTTPS adresi olmalıdır.'})
+    }
+  }
+  const key=collect(issues,()=>str(s.key,80,1,`${prefix}.key`,'Kaynak anahtarı'),'')
+  const title=collect(issues,()=>str(s.title,300,1,`${prefix}.title`,'Kaynak başlığı'),'')
+  const kind=collect(issues,()=>str(s.kind,120,1,`${prefix}.kind`,'Kaynak türü'),'')
+  const checked_on=collect(issues,()=>day(s.checked_on,`${prefix}.checked_on`),'')
+  const note=collect(issues,()=>str(s.note,4000,0,`${prefix}.note`,'Kaynak notu'),'')
+  throwIfIssues(issues)
+  return{key,title,url:href,kind,checked_on,note}
+}
+function answer(v:unknown,index:number):Answer{
+  const prefix=`answers.${index}`
+  const a=obj(v,prefix);only(a,['id','kind','entity_name','display_name','tier','rationale','confidence','side','spellings','sources','short_forms'])
+  const issues:ValidationIssue[]=[]
+  const answerId=collect(issues,()=>id(a.id,`${prefix}.id`),'')
+  const kind=collect(issues,()=>choice(a.kind,['futbolcu','kulüp','millî takım','turnuva yılı'],`${prefix}.kind`),'futbolcu')
+  const entity_name=collect(issues,()=>str(a.entity_name,200,1,`${prefix}.entity_name`,'Kanonik varlık adı'),'')
+  const display_name=collect(issues,()=>str(a.display_name,200,1,`${prefix}.display_name`,'Cevabın görünen adı'),'')
+  const tier=collect(issues,()=>{const t=a.tier===null?null:num(a.tier,1,`${prefix}.tier`);if(t!==null&&t>5)fail(`${prefix}.tier`,'Puan kademesi 1 ile 5 arasında olmalıdır.');return t},null)
+  const rationale=collect(issues,()=>a.rationale===null?null:str(a.rationale,2000,0,`${prefix}.rationale`,'Nadirlik gerekçesi'),null)
+  const confidence=collect(issues,()=>a.confidence===null?null:choice(a.confidence,['low','medium','high'],`${prefix}.confidence`),null)
+  const side=collect(issues,()=>a.side===null?null:choice(a.side,['left','right'],`${prefix}.side`),null)
+  const spellings=collect(issues,()=>list(a.spellings,20,`${prefix}.spellings`,'Yazımlar').map((sv,si)=>{
+    const sp=`${prefix}.spellings.${si}`
+    const s=obj(sv,sp);only(s,['spelling','kind','approved','ambiguous'])
+    const approved=bool(s.approved,`${sp}.approved`),ambiguous=bool(s.ambiguous,`${sp}.ambiguous`)
+    if(approved&&ambiguous)fail(sp,'Bir yazım aynı anda hem onaylı hem belirsiz olamaz.')
+    return{spelling:str(s.spelling,200,1,`${sp}.spelling`,'Yazım'),kind:choice(s.kind,['canonical','ascii','alias'],`${sp}.kind`),approved,ambiguous}
+  }),[] as Spelling[])
+  const sources=collect(issues,()=>list(a.sources,50,`${prefix}.sources`,'Kaynaklar').map(sv=>str(sv,80,1,`${prefix}.sources`,'Kaynak')),[] as string[])
+  const short_forms=collect(issues,()=>a.short_forms==null?null:list(a.short_forms,20,`${prefix}.short_forms`,'Kısa adlar').map(sv=>str(sv,120,0,`${prefix}.short_forms`,'Kısa ad').trim()).filter(Boolean),null)
+  throwIfIssues(issues)
+  return{id:answerId,kind,entity_name,display_name,tier,rationale,confidence,side,spellings,sources,short_forms}
 }
 export function parseDraft(v:unknown,strict=true):Draft{
   const d=obj(v);if(strict)only(d,['prompt','scope_note','editor_note','checks','answers','sources'])
-  const c=obj(d.checks);only(c,['scope','answers','aliases','evidence'])
-  return{prompt:str(d.prompt,2000),scope_note:str(d.scope_note,4000),editor_note:str(d.editor_note,4000,0),checks:{scope:bool(c.scope),answers:bool(c.answers),aliases:bool(c.aliases),evidence:bool(c.evidence)},answers:list(d.answers,100).map(answer),sources:list(d.sources,50).map(source)}
+  const c=obj(d.checks,'checks');only(c,['scope','answers','aliases','evidence'])
+  const issues:ValidationIssue[]=[]
+  const prompt=collect(issues,()=>str(d.prompt,2000,1,'prompt','Soru metni'),'')
+  const scope_note=collect(issues,()=>str(d.scope_note,4000,1,'scope_note','Tarih / sezon ve kapsam sınırı'),'')
+  const editor_note=collect(issues,()=>str(d.editor_note,4000,0,'editor_note','Editör notu'),'')
+  const checks={
+    scope:collect(issues,()=>bool(c.scope,'checks.scope'),false),
+    answers:collect(issues,()=>bool(c.answers,'checks.answers'),false),
+    aliases:collect(issues,()=>bool(c.aliases,'checks.aliases'),false),
+    evidence:collect(issues,()=>bool(c.evidence,'checks.evidence'),false),
+  }
+  const rawAnswers=collect(issues,()=>list(d.answers,100,'answers','Cevaplar'),[] as unknown[])
+  const answers:Answer[]=[]
+  rawAnswers.forEach((av,i)=>{const parsed=collect(issues,()=>answer(av,i),null);if(parsed)answers.push(parsed)})
+  const rawSources=collect(issues,()=>list(d.sources,50,'sources','Kaynaklar'),[] as unknown[])
+  const sources:Source[]=[]
+  rawSources.forEach((sv,i)=>{const parsed=collect(issues,()=>source(sv,i),null);if(parsed)sources.push(parsed)})
+  throwIfIssues(issues)
+  return{prompt,scope_note,editor_note,checks,answers,sources}
 }
 export function parseAdminVersion(v:unknown):AdminVersion{
   const d=obj(v)
   return{...parseDraft(d,false),id:id(d.id),key:str(d.key,80),topic:str(d.topic,120),pool_group:str(d.pool_group,120),revision:num(d.revision,1),editor_revision:num(d.editor_revision),status:choice(d.status,['draft','published']),issues:list(d.issues,100).map(v=>str(v,2000)),versions:list(d.versions,50).map(v=>{const s=obj(v);return{id:id(s.id),revision:num(s.revision,1),status:choice(s.status,['draft','published'])}})}
 }
+function parseVersionSlots(v:unknown,issues:ValidationIssue[]):string[]{
+  if(!Array.isArray(v)||v.length!==5){
+    issues.push({field:'version_ids',message:'Günlük beşli için 5 farklı soru seçilmelidir.'})
+    return[]
+  }
+  const slots:string[]=[]
+  const seen=new Map<string,number>()
+  let hasEmpty=false,hasDuplicate=false
+  v.forEach((item,index)=>{
+    if(typeof item!=='string'||!uuidPattern.test(item)){
+      hasEmpty=true
+      issues.push({field:`version_ids.${index}`,message:`${index+1}. sıra için bir soru seçin.`})
+      return
+    }
+    const firstIndex=seen.get(item)
+    if(firstIndex!==undefined){
+      hasDuplicate=true
+      issues.push({field:`version_ids.${index}`,message:`Bu soru ${firstIndex+1}. sırada zaten seçili.`})
+    }else{
+      seen.set(item,index)
+    }
+    slots.push(item)
+  })
+  if(hasEmpty)issues.push({field:'version_ids',message:'Günlük beşli için 5 sorunun tamamı seçilmelidir.'})
+  else if(hasDuplicate)issues.push({field:'version_ids',message:'Aynı soru bir beşlide birden fazla kez seçilemez.'})
+  return slots
+}
 export function parseAdminCommand(v:unknown):AdminCommand{
-  const c=obj(v);only(c,['requestId','action','payload']);const requestId=id(c.requestId),action=choice(c.action,['create','clone','save','publish','schedule','plan','replace']),p=obj(c.payload)
-  const reason=str(p.reason,500,3);let payload:Record<string,unknown>
+  const c=obj(v);only(c,['requestId','action','payload']);const requestId=id(c.requestId,'requestId'),action=choice(c.action,['create','clone','save','publish','schedule','plan','replace'],'action'),p=obj(c.payload,'payload')
+  const issues:ValidationIssue[]=[]
+  const reason=collect(issues,()=>validateReason(p.reason),'')
+  let payload:Record<string,unknown>
   switch(action){
     case'create':{
-      only(p,['key','topic','pool_group','prompt','scope_note','reason']);const key=str(p.key,80);if(!/^[A-Za-z0-9_.-]+$/.test(key))fail()
-      payload={key,topic:str(p.topic,120),pool_group:str(p.pool_group,120),prompt:str(p.prompt,2000),scope_note:str(p.scope_note,4000),reason};break
+      only(p,['key','topic','pool_group','prompt','scope_note','reason'])
+      const key=collect(issues,()=>{
+        const k=str(p.key,80,1,'key','Soru anahtarı')
+        if(!/^[A-Za-z0-9_.-]+$/.test(k))fail('key','Soru anahtarı yalnızca harf, rakam, nokta (.), tire (-) ve alt çizgi (_) içerebilir.')
+        return k
+      },'')
+      const topic=collect(issues,()=>str(p.topic,120,1,'topic','Konu'),'')
+      const pool_group=collect(issues,()=>str(p.pool_group,120,1,'pool_group','Havuz'),'')
+      const prompt=collect(issues,()=>str(p.prompt,2000,1,'prompt','Soru metni'),'')
+      const scope_note=collect(issues,()=>str(p.scope_note,4000,1,'scope_note','Tarih / sezon ve kapsam sınırı'),'')
+      throwIfIssues(issues)
+      payload={key,topic,pool_group,prompt,scope_note,reason};break
     }
-    case'clone':only(p,['id','reason']);payload={id:id(p.id),reason};break
-    case'save':only(p,['id','expected','document','reason']);payload={id:id(p.id),expected:num(p.expected),document:parseDraft(p.document),reason};break
-    case'publish':case'plan':only(p,['id','expected','reason']);payload={id:id(p.id),expected:num(p.expected),reason};break
+    case'clone':{
+      only(p,['id','reason'])
+      const targetId=collect(issues,()=>id(p.id,'id'),'')
+      throwIfIssues(issues)
+      payload={id:targetId,reason};break
+    }
+    case'save':{
+      only(p,['id','expected','document','reason'])
+      const targetId=collect(issues,()=>id(p.id,'id'),'')
+      const expected=collect(issues,()=>num(p.expected,0,'expected'),0)
+      const document=collect(issues,()=>parseDraft(p.document),null as unknown as Draft)
+      throwIfIssues(issues)
+      payload={id:targetId,expected,document,reason};break
+    }
+    case'publish':case'plan':{
+      only(p,['id','expected','reason'])
+      const targetId=collect(issues,()=>id(p.id,'id'),'')
+      const expected=collect(issues,()=>num(p.expected,0,'expected'),0)
+      throwIfIssues(issues)
+      payload={id:targetId,expected,reason};break
+    }
     case'replace':{
-      only(p,['id','expected','version_ids','reason']);const versions=list(p.version_ids,5).map(id);if(versions.length!==5||new Set(versions).size!==5)fail()
-      payload={id:id(p.id),expected:num(p.expected,1),version_ids:versions,reason};break
+      only(p,['id','expected','version_ids','reason'])
+      const targetId=collect(issues,()=>id(p.id,'id'),'')
+      const expected=collect(issues,()=>num(p.expected,1,'expected'),1)
+      const versions=parseVersionSlots(p.version_ids,issues)
+      throwIfIssues(issues)
+      payload={id:targetId,expected,version_ids:versions,reason};break
     }
     case'schedule':{
-      only(p,['id','expected','day','version_ids','is_demo','scoring_version','reason']);const versions=list(p.version_ids,5).map(id);if(versions.length!==5||new Set(versions).size!==5)fail()
+      only(p,['id','expected','day','version_ids','is_demo','scoring_version','reason'])
       if((p.id===null)!==(p.expected===null))fail()
-      payload={id:p.id===null?null:id(p.id),expected:p.expected===null?null:num(p.expected,1),day:day(p.day),version_ids:versions,is_demo:bool(p.is_demo),scoring_version:str(p.scoring_version,80),reason};break
+      const targetId=p.id===null?null:collect(issues,()=>id(p.id,'id'),'')
+      const expected=p.expected===null?null:collect(issues,()=>num(p.expected,1,'expected'),1)
+      const playDay=collect(issues,()=>day(p.day,'day'),'')
+      const versions=parseVersionSlots(p.version_ids,issues)
+      const is_demo=collect(issues,()=>bool(p.is_demo,'is_demo'),false)
+      const scoring_version=collect(issues,()=>str(p.scoring_version,80,1,'scoring_version','Puanlama sürümü'),'')
+      throwIfIssues(issues)
+      payload={id:targetId,expected,day:playDay,version_ids:versions,is_demo,scoring_version,reason};break
     }
   }
   return{requestId,action,payload}
