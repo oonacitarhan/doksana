@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { createDatabase } from '../../scripts/database'
+import { importResearch } from '../../scripts/research'
 let db: Awaited<ReturnType<typeof createDatabase>>
 const version='ca000000-0000-4000-8000-000000000001', gameVersion='90000000-0000-4000-8000-000000000001'
 const quote=(v:string)=>"'"+v.replaceAll("'","''")+"'"
@@ -111,4 +112,68 @@ it('aynı puanlı ortak yazımda seçim tekrarlarda sabittir',()=>{
   const first=matches('Ortak')
   expect(first.map((v:{name:string})=>v.name)).toEqual(['1860 München','Amed Sportif Faaliyetler'])
   expect(matches('ORTAK')).toEqual(first)
+})
+it('uzun dizgelerde yeniden kullanılan bant hücreleri eski uzaklık sızdırmaz',()=>{
+  function reference(a:string,b:string){
+    const rows=Array.from({length:a.length+1},(_,i)=>Array.from({length:b.length+1},(_,j)=>i?j?0:i:j))
+    for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+      rows[i][j]=Math.min(rows[i-1][j]+1,rows[i][j-1]+1,rows[i-1][j-1]+Number(a[i-1]!==b[j-1]))
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])rows[i][j]=Math.min(rows[i][j],rows[i-2][j-2]+1)
+    }
+    return rows[a.length][b.length]
+  }
+  const pairs:[string,string][]=[
+    ['gheorghe popescu','gheorge popescu'],
+    ['gheorghe popescu','gheorghe popesuc'],
+    ['gheorghe popescu','gheorghep opescu'],
+    ['florin andone','florin andoen'],
+    ['florin andone','florin andonexx'],
+    ['florin andone','xflorin andonex'],
+    ['abcdefghijkl','abxdefghiykl'],
+    ['abcdefghijkl','abxdefghiykz'],
+    ['abcdefghijkl','bacdefghijlk'],
+    ['abcdefghijkl','abcdefghij'],
+    ['abcdefghijkl','abcdefghi'],
+    ['aaaaaaaaaaaa','aaabaaaaabaa'],
+    ['aaaaaaaaaaaa','aaabaaabaaab'],
+  ]
+  const cases=pairs.flatMap(([a,b])=>[[a,b],[b,a]] as [string,string][]).flatMap(([a,b])=>[0,1,2].map(limit=>({a,b,limit,expected:Math.min(reference(a,b),limit+1)})))
+  const values=cases.map(({a,b,limit},n)=>`(${n},${quote(a)},${quote(b)},${limit})`).join(',')
+  const actual=JSON.parse(db.sql(`select jsonb_agg(doksana_content.bounded_distance(a,b,k)order by n) from(values${values})t(n,a,b,k);`))
+  expect(actual).toEqual(cases.map(v=>v.expected))
+})
+it('taslak (points null) cevapları eşleştirmez',()=>{
+  db.sql(`with e as(insert into doksana_content.entities(kind,canonical_name)values('futbolcu','Taslak Oyuncu') returning id)
+    insert into doksana_content.answers(question_version_id,entity_id,display_name)
+    select '${version}',id,'Taslak Oyuncu' from e;`)
+  expect(matches('Taslak Oyuncu')).toEqual([])
+  expect(matches('Taslak')).toEqual([])
+})
+it('88 cevaplı geniş havuzda tam aramada indeks kullanır ve geçiş öncesiyle birebir aynı sonucu verir',async()=>{
+  const wideDb=await createDatabase('none',false,undefined,'202611150030_wide_answer_pool.sql')
+  try{
+    importResearch(wideDb.sql,readFileSync('research/soru_havuzu_50_otomatik.json','utf8'))
+    wideDb.sql(readFileSync('supabase/migrations/202611150030_wide_answer_pool.sql','utf8'))
+    const versionId=wideDb.sql("select id from doksana_content.question_versions where question_key='D58-12' limit 1;")
+    expect(wideDb.sql(`select count(*) from doksana_content.answers where question_version_id='${versionId}';`)).toBe('88')
+    const probes=['Gheorghe Hagi','Ümit Akdağ','Hagi','Popescu','Ilie','Gheorge Popescu','Florin Andoen','Gheorghe Hgia','Lionel Messi','2002']
+    const run=(input:string)=>JSON.parse(wideDb.sql(`select coalesce(jsonb_agg(jsonb_build_object('answer_id',answer_id,'kind',match_kind,'distance',distance,'rank',rank) order by rank),'[]')
+      from doksana_content.match_answers('${versionId}',${quote(input)});`))
+    const before=probes.map(input=>({input,result:run(input)}))
+    wideDb.sql(readFileSync('supabase/migrations/202611150031_optimize_match_answers.sql','utf8'))
+    wideDb.sql('analyze doksana_content.answers;')
+    const after=probes.map(input=>({input,result:run(input)}))
+    expect(after).toEqual(before)
+    const planText=wideDb.sql(`explain (format text) select a.id from doksana_content.answers a
+      where a.question_version_id='${versionId}' and a.points is not null and a.normalized_display_name='gheorghe hagi';`)
+    expect(planText).toContain('answers_question_version_normalized_display_name_idx')
+    for(const role of ['anon','authenticated','service_role']){
+      expect(()=>wideDb.sql(`set role ${role};select * from doksana_content.match_answers('${versionId}','Hagi');`)).toThrow(/permission denied/)
+      expect(()=>wideDb.sql(`set role ${role};select * from doksana_content.answer_match_keys('${versionId}');`)).toThrow(/permission denied/)
+      expect(()=>wideDb.sql(`set role ${role};select doksana_content.bounded_distance('hagi','hagi',1);`)).toThrow(/permission denied/)
+      expect(()=>wideDb.sql(`set role ${role};select * from doksana_content.default_short_forms('Gheorghe Hagi','futbolcu');`)).toThrow(/permission denied/)
+    }
+  }finally{
+    wideDb.close()
+  }
 })
