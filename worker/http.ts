@@ -16,7 +16,7 @@ export type GameBindings = {
 }
 export type GameEnv = { Bindings: GameBindings }
 export class GameError extends Error {
-  constructor(public status: 400 | 401 | 403 | 409 | 429 | 503, message: string) { super(message) }
+  constructor(public status: 400 | 401 | 403 | 409 | 429 | 503, message: string, public code?: string) { super(message) }
 }
 
 export function local(c: Context<GameEnv>) {
@@ -45,6 +45,13 @@ export async function databaseRpc(env: GameBindings, method: string, parameters:
     if (response.status === 403 || response.status === 404) throw new GameError(403, 'Tur bulunamadı.')
     if (response.status === 409) throw new GameError(409, 'İşlem güncel turla çakıştı. Durumu yenileyin.')
     if (response.status === 400) throw new GameError(400, 'Gönderim geçersiz.')
+    if (response.status === 503) {
+      let body: unknown = null
+      try { body = await response.json() } catch { /* JSON olmayan 503 gövdesi */ }
+      if (isRecord(body) && body.code === 'PT503') {
+        throw new GameError(503, 'Oyun hizmetine ulaşılamadı. Yeniden deneyin.', 'PT503')
+      }
+    }
     throw new GameError(503, 'Oyun hizmetine ulaşılamadı. Yeniden deneyin.')
   }
   return response.status === 204 ? null : response.json() as Promise<unknown>

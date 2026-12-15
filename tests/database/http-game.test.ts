@@ -106,4 +106,39 @@ describe('Hono → gerçek PostgREST → PostgreSQL', () => {
       headers: { Cookie: `__Host-doksana_guest=${'x'.repeat(43)}` },
     }, env)).status).toBe(403)
   })
+
+  it('bağlantı veya bugünün yayını yoksa çerez ve yetim misafir yazmadan { available: false } döndürür; gerçek DB hatasında 503 verir', async () => {
+    const env = { DATABASE_RPC_URL: game.rpcUrl, DATABASE_SERVICE_KEY: game.serviceKey, LOCAL_PROTOTYPE: 'true', RATE_LIMIT_SECRET: 'r'.repeat(43) }
+    const origin = 'https://doksana.example'
+
+    const missingBindings = await app.request(`${origin}/api/turlar`, { method: 'POST', headers: { Origin: origin } }, {})
+    expect(missingBindings.status).toBe(200)
+    expect(missingBindings.headers.get('set-cookie')).toBeNull()
+    expect(await missingBindings.json()).toEqual({ available: false })
+
+    const guestsBefore = game.db.sql('select count(*) from doksana_game.guests;')
+    game.db.sql(`alter table doksana_game.daily_publications disable trigger guard_daily_publication;
+      update doksana_game.daily_publications set status = 'draft', published_at = null where play_date = (clock_timestamp() at time zone 'Europe/Istanbul')::date;`)
+    try {
+      const unavailable = await app.request(`${origin}/api/turlar`, { method: 'POST', headers: { Origin: origin } }, env)
+      expect(unavailable.status).toBe(200)
+      expect(unavailable.headers.get('set-cookie')).toBeNull()
+      expect(await unavailable.json()).toEqual({ available: false })
+      expect(game.db.sql('select count(*) from doksana_game.guests;')).toBe(guestsBefore)
+    } finally {
+      game.db.sql(`update doksana_game.daily_publications set status = 'published', published_at = clock_timestamp() where play_date = (clock_timestamp() at time zone 'Europe/Istanbul')::date;
+        alter table doksana_game.daily_publications enable trigger guard_daily_publication;`)
+    }
+
+    const realFetch = globalThis.fetch
+    vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+      if (String(args[0]).endsWith('/doksana_open_round')) {
+        return Response.json({ code: 'PGRST000', message: 'db down' }, { status: 503 })
+      }
+      return realFetch(...args)
+    })
+    const outage = await app.request(`${origin}/api/turlar`, { method: 'POST', headers: { Origin: origin } }, env)
+    expect(outage.status).toBe(503)
+    expect(outage.headers.get('set-cookie')).toBeNull()
+  })
 })

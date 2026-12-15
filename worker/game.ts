@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { GameError, rpc, input, type GameEnv } from './http'
-import { identity } from './session'
+import { identity, resolveIdentity } from './session'
 import type { Context } from 'hono'
 import { parseAnswerResult, parseGameState, parseToday, uuidPattern } from '../shared/game'
 
@@ -23,8 +23,16 @@ game.get('/gun/bugun', async (c) => {
 })
 game.post('/turlar', async (c) => {
   await input(c, [])
-  const p_hash = await identity(c, true)
-  return c.json(parseGameState(await rpc(c, 'doksana_open_round', { p_hash })))
+  if (!c.env.DATABASE_RPC_URL || !c.env.DATABASE_SERVICE_KEY) return c.json({ available: false })
+  const { hash: p_hash, commit } = await resolveIdentity(c)
+  try {
+    const state = parseGameState(await rpc(c, 'doksana_open_round', { p_hash }))
+    commit()
+    return c.json(state)
+  } catch (error) {
+    if (error instanceof GameError && error.code === 'PT503') return c.json({ available: false })
+    throw error
+  }
 })
 game.get('/turlar/:id', async (c) => {
   const p_round = roundId(c); const p_hash = await identity(c)
