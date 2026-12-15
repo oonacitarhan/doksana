@@ -17,6 +17,10 @@
 .my-rank h2 { font-size:1rem; }
 .rank-note { color:#b0c1ce; font-size:.8rem; margin-top:2rem; }
 .profile { margin:2rem auto; padding:1.2rem 0; border-top:1px solid #536577; max-width:34rem; }
+.profile-streak { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin-bottom:1.5rem; text-align:left; }
+.profile-streak-card { background:#10202d; border:1px solid #263449; border-radius:12px; padding:.95rem 1.1rem; display:flex; flex-direction:column; gap:.35rem; }
+.profile-streak-label { color:#b0c1ce; font-size:.75rem; font-weight:600; }
+.profile-streak-value { display:inline-flex; align-items:center; gap:.4rem; color:#f3f4f6; font-size:1.35rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .profile h2 { font-size:1.2rem; }
 .profile p { font-size:.8rem; line-height:1.6; color:#b0c1ce; }
 .profile form { display:grid; gap:.7rem; text-align:left; }

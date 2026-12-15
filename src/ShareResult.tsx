@@ -27,7 +27,8 @@ export default function ShareResult({state}:{state:GameState}){
     catch{setMessage('Otomatik kopyalama açılamadı. Aşağıdaki metni seçip kopyalayabilirsin.')}
   }
   return<section className="share-result" aria-labelledby="share-title">
-    <h3 id="share-title">Sonucunu paylaş</h3><p>Cevap isimleri görsele ve paylaşım metnine eklenmez.</p>
+    <h3 id="share-title">Sonucunu paylaş</h3>
+    <p>{model.streakText?`Paylaşım kartında ${model.streakText} görünür; cevap isimleri gizli kalır.`:'Cevap isimleri görsele ve paylaşım metnine eklenmez.'}</p>
     <div className="share-actions"><button type="button" disabled={!image&&!failed} onClick={()=>void share()}>Sonucu paylaş</button>
       {image?<a href={image.url} download={model.filename}>PNG indir</a>:<span>{failed?'Görsel oluşturulamadı.':'Görsel hazırlanıyor…'}</span>}
       <button type="button" onClick={()=>void copy()}>Metni kopyala</button></div>

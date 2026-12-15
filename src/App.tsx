@@ -1,10 +1,13 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Game from './Game'
 import Account from './Account'
 import Archive from './Archive'
 import Leaderboard from './Leaderboard'
 import RarityGuide from './RarityGuide'
-import { uuidPattern } from '../shared/game'
+import { FlameIcon } from './FlameIcon'
+import { request } from './api'
+import { parseStreakSummary, uuidPattern } from '../shared/game'
+import type { StreakSummary } from '../shared/game'
 import './archive.css'
 
 const Admin = lazy(() => import('./admin/Admin'))
@@ -16,12 +19,31 @@ export default function App() {
   const leaderboardPage = path === '/siralama'
   const archivePage = path === '/arsiv'
   const round = path.startsWith('/arsiv/tur/') ? path.slice('/arsiv/tur/'.length) : null
+  const [streak, setStreak] = useState<StreakSummary | null>(null)
+  useEffect(() => {
+    let alive = true
+    request('/api/seri')
+      .then(({ value }) => parseStreakSummary(value))
+      .then((summary) => { if (alive) setStreak(summary) })
+      .catch(() => undefined)
+    return () => { alive = false }
+  }, [])
   return (
     <main className="stadium">
       <header className="masthead">
         <div className="brand"><a className="wordmark" href="/" aria-label="Doksana ana sayfa">doksana<span>.</span></a>
           <span className="edition">GÜNLÜK FUTBOL BİLMECESİ</span></div>
-        {!accountPage && <Account compact />}
+        <div className="masthead-actions">
+          {streak && streak.current_streak > 0 && (
+            <div className="header-streak" role="status"
+              aria-label={`${streak.current_streak} günlük seri, en iyi seri ${streak.best_streak} gün`}
+              title={`En iyi seri: ${streak.best_streak} gün`}>
+              <FlameIcon size={16} />
+              <span>{streak.current_streak} günlük seri</span>
+            </div>
+          )}
+          {!accountPage && <Account compact />}
+        </div>
       </header>
 
       <nav className="page-nav" aria-label="Ana menü">
@@ -48,7 +70,7 @@ export default function App() {
 
         <RarityGuide />
         <p className="content-cutoff">Sorular 2025–26 sezonu sonuna kadarki bilgileri kapsar.</p>
-        <Game />
+        <Game onStreakChange={setStreak} />
       </section></>}
 
       <footer>Türk futbolundan beş soru. <span>Her gün yeni bir maç.</span></footer>

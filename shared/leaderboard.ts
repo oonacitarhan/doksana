@@ -1,6 +1,6 @@
 import {isRecord} from './game'
 import {validDay} from './day'
-export interface Profile {nickname:string|null}
+export interface Profile {nickname:string|null;current_streak:number;best_streak:number}
 export interface RankRow {rank:number;nickname:string;total_points:number}
 interface BoardDate {play_date:string;server_now:string}
 export type Leaderboard=BoardDate&({available:false;reason:'demo'|'unpublished'}|{available:true;ready:false}|{available:true;ready:true;total_players:number;entries:RankRow[]})
@@ -12,8 +12,8 @@ function rankRow(v:unknown):RankRow{
   return{rank:v.rank,nickname:v.nickname,total_points:v.total_points}
 }
 export function parseProfile(v:unknown):Profile{
-  if(!isRecord(v)||!(v.nickname===null||nickname(v.nickname)))throw new Error('Geçersiz profil yanıtı.')
-  return{nickname:v.nickname}
+  if(!isRecord(v)||!(v.nickname===null||nickname(v.nickname))||!integer(v.current_streak)||!integer(v.best_streak)||v.best_streak<v.current_streak)throw new Error('Geçersiz profil yanıtı.')
+  return{nickname:v.nickname,current_streak:v.current_streak,best_streak:v.best_streak}
 }
 export function parseLeaderboard(v:unknown):Leaderboard{
   if(!isRecord(v)||typeof v.play_date!=='string'||!validDay(v.play_date)||typeof v.server_now!=='string'||!Number.isFinite(Date.parse(v.server_now)))throw new Error('Geçersiz sıralama tarihi.')

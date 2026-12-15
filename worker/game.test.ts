@@ -147,4 +147,29 @@ it('arşiv turunda günlük kapanış yoktur; soru yine en fazla 30 saniyedir', 
   const started = { ...practice, questions: practice.questions.map((q, n) => n ? q : { ...q, status:'active',prompt:'Geçmiş gün sorusu',scope_note:'Sentetik',started_at:'2026-11-07T12:00:00Z',deadline:'2026-11-07T12:00:30Z' }) }
   expect(parseGameState(started).questions[0].status).toBe('active')
   expect(() => parseGameState({ ...started, questions: started.questions.map((q,n)=>n?q:{...q,deadline:'2026-11-07T12:00:31Z'}) })).toThrow()
+  expect(() => parseGameState({ ...practice, streak: { current_streak: 2, best_streak: 2, last_play_date: '2026-11-06' } })).toThrow()
+})
+
+describe('Seri uç noktası', () => {
+  it('çerezi olmayan ziyaretçide misafir çerezi üretmeden sıfır seri döner', async () => {
+    const fetcher = vi.fn(); stubUpstream(fetcher)
+    const response = await app.request('https://doksana.example/api/seri', {}, bindings)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('set-cookie')).toBeNull()
+    expect(await response.json()).toEqual({ current_streak: 0, best_streak: 0, last_play_date: null })
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('mevcut misafir çereziyle sunucudan seriyi okur ve tutarsız yanıtı reddeder', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ current_streak: 3, best_streak: 5, last_play_date: '2026-11-06', extra: 'SECRET' }))
+      .mockResolvedValueOnce(Response.json({ current_streak: 6, best_streak: 5, last_play_date: '2026-11-06' }))
+    stubUpstream(fetcher)
+    const headers = { Cookie: `__Host-doksana_guest=${'a'.repeat(43)}` }
+    const ok = await app.request('https://doksana.example/api/seri', { headers }, bindings)
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get('set-cookie')).toBeNull()
+    expect(await ok.json()).toEqual({ current_streak: 3, best_streak: 5, last_play_date: '2026-11-06' })
+    const bad = await app.request('https://doksana.example/api/seri', { headers }, bindings)
+    expect(bad.status).toBe(503)
+  })
 })

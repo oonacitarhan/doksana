@@ -1,4 +1,5 @@
 import type { ShareModel } from './share'
+import { FLAME_PATH } from './streak'
 const colors=['#53d6f4','#97e1b1','#f4d35e','#ff9b54','#cfadff']
 /** Yalnız güvenli paylaşım modelini çizer; soru veya cevap adını kabul etmez. */
 export async function resultPng(canvas: HTMLCanvasElement, model: ShareModel): Promise<Blob> {
@@ -15,7 +16,13 @@ export async function resultPng(canvas: HTMLCanvasElement, model: ShareModel): P
   text(model.label,80,285,27,'#53d6f4',700)
   text(model.dateLabel,80,350,42,'#b0c1ce')
   text(String(model.total),80,610,220,'#ffd166',850);text('/ 500 PUAN',80,685,42,'#f3f4f6',700)
-  text('BEŞ PENALTI. BİR FUTBOL HAFIZASI.',80,790,30,'#b0c1ce',650)
+  if(model.streakText){
+    ctx.save();ctx.translate(80,715);ctx.scale(1.6,1.6);ctx.fillStyle='#ffd166';ctx.fill(new Path2D(FLAME_PATH));ctx.restore()
+    text(model.streakText,132,748,36,'#ffd166',750)
+    text('BEŞ PENALTI. BİR FUTBOL HAFIZASI.',80,818,30,'#b0c1ce',650)
+  }else{
+    text('BEŞ PENALTI. BİR FUTBOL HAFIZASI.',80,790,30,'#b0c1ce',650)
+  }
   const left=80,top=880,width=920,height=380
   ctx.strokeStyle='#c5d4df';ctx.lineWidth=7;ctx.strokeRect(left,top,width,height)
   ctx.strokeStyle='#466171';ctx.lineWidth=1

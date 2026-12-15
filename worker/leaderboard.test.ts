@@ -9,8 +9,9 @@ it('kamu sıralaması yalnız görünür alanları alır ve 1,1,3 bütünlüğü
   expect(parseLeaderboard({available:false,reason:'demo',play_date:board.play_date,server_now:board.server_now})).toMatchObject({available:false,reason:'demo'})
 })
 it('özel satır ve profil e-posta veya kimlik taşımaz; geçersiz durum reddedilir',()=>{
-  expect(parseProfile({nickname:null,email:'SECRET'})).toEqual({nickname:null})
+  expect(parseProfile({nickname:null,current_streak:2,best_streak:4,email:'SECRET'})).toEqual({nickname:null,current_streak:2,best_streak:4})
   expect(parseMyRank({eligible:true,play_date:'2026-11-06',rank:51,nickname:'Ada_1',total_points:20,player_id:'SECRET'})).toEqual({eligible:true,play_date:'2026-11-06',rank:51,nickname:'Ada_1',total_points:20})
-  expect(()=>parseProfile({nickname:'a'.repeat(100)})).toThrow()
+  expect(()=>parseProfile({nickname:'a'.repeat(100),current_streak:0,best_streak:0})).toThrow()
+  expect(()=>parseProfile({nickname:null,current_streak:5,best_streak:3})).toThrow()
   expect(()=>parseMyRank({eligible:false,play_date:'2026-11-06',reason:'SECRET'})).toThrow()
 })

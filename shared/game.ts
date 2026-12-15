@@ -23,6 +23,11 @@ export interface PublicationInfo {
   server_now: string
 }
 export type TodayInfo = { available: false } | ({ available: true; question_count: 5 } & PublicationInfo)
+export interface StreakSummary {
+  current_streak: number
+  best_streak: number
+  last_play_date: string | null
+}
 export interface GameState extends Omit<PublicationInfo, 'closes_at'> {
   closes_at: string | null
   id: string
@@ -32,6 +37,7 @@ export interface GameState extends Omit<PublicationInfo, 'closes_at'> {
   completed_at: string | null
   revision: number
   questions: QuestionState[]
+  streak?: StreakSummary
 }
 export type AnswerOutcome = 'wrong' | 'ambiguous' | 'goal' | 'expired' | 'finished'
 export interface AnswerResult { outcome: AnswerOutcome; duplicate: boolean; state: GameState }
@@ -44,6 +50,17 @@ const date = (value: unknown): value is string => typeof value === 'string' && N
 const nullableText = (value: unknown): value is string | null => value === null || typeof value === 'string'
 const integer = (value: unknown, min: number, max = Number.MAX_SAFE_INTEGER): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max
+const playDay = (value: unknown): value is string =>
+  typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
+
+export function parseStreakSummary(value: unknown): StreakSummary {
+  if (!isRecord(value) || !integer(value.current_streak, 0) || !integer(value.best_streak, 0)
+    || value.best_streak < value.current_streak
+    || !(value.last_play_date === null || playDay(value.last_play_date))
+    || (value.best_streak === 0 && value.last_play_date !== null)
+    || (value.best_streak > 0 && value.last_play_date === null)) throw new Error('Geçersiz seri yanıtı.')
+  return { current_streak: value.current_streak, best_streak: value.best_streak, last_play_date: value.last_play_date }
+}
 
 type RoundPublication = Omit<PublicationInfo, 'closes_at'> & { closes_at: string | null }
 function parsePublication(value: Record<string, unknown>, practice = false): RoundPublication {
@@ -100,8 +117,13 @@ export function parseGameState(value: unknown): GameState {
   if ((value.status === 'completed') !== (firstOpen === -1)
     || (value.status === 'completed') !== (value.completed_at !== null)
     || questions.reduce((sum, q) => sum + q.points, 0) !== value.total_points) throw new Error('Tutarsız tur toplamı.')
-  return { id: value.id, mode: value.mode as GameState['mode'], status: value.status as GameState['status'], ...publication,
+  const result: GameState = { id: value.id, mode: value.mode as GameState['mode'], status: value.status as GameState['status'], ...publication,
     total_points: value.total_points, completed_at: value.completed_at, revision: value.revision, questions }
+  if (value.streak !== undefined && value.streak !== null) {
+    if (result.mode !== 'official') throw new Error('Geçersiz tur yanıtı.')
+    result.streak = parseStreakSummary(value.streak)
+  }
+  return result
 }
 
 export function parseAnswerResult(value: unknown): AnswerResult {

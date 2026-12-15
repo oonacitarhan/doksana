@@ -2,9 +2,11 @@ import { request, ApiError } from './api'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { parseAnswerResult, parseGameState, parseToday } from '../shared/game'
-import type { GameState } from '../shared/game'
+import type { GameState, StreakSummary } from '../shared/game'
 import ShareResult from './ShareResult'
 import PenaltyScene, { ShotMap } from './PenaltyScene'
+import { FlameIcon } from './FlameIcon'
+import { formatCountdown } from './streak'
 import { penaltyView } from './penalty'
 import type { AttemptFeedback } from './penalty'
 import { usePlayViewport } from './usePlayViewport'
@@ -27,7 +29,7 @@ async function loadConnection(archiveRound: string | undefined, isAlive: () => b
   return { available: true, state: parseGameState(response.value), elapsed: response.elapsed }
 }
 
-export default function Game({ archiveRound }: { archiveRound?: string }) {
+export default function Game({ archiveRound, onStreakChange }: { archiveRound?: string; onStreakChange?: (streak: StreakSummary) => void }) {
   const Title = archiveRound ? 'h1' : 'h2'
   const [available, setAvailable] = useState(false)
   const [state, setState] = useState<GameState | null>(null)
@@ -49,9 +51,11 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
   const current = currentQuestion(state)
   const view = penaltyView(state, { feedback, submitting: busy, uncertain })
   const hasState = state !== null
-  const dayEnded = !!state?.closes_at && Date.parse(state.server_now) >= Date.parse(state.closes_at)
+  const dayEnded = !!state?.closes_at && (Date.parse(state.server_now) >= Date.parse(state.closes_at)
+    || (state.status === 'completed' && remaining === 0))
   const resultsReady = state?.status === 'completed' && !transition
   const running = state?.status === 'in_progress'
+  const countdownActive = state?.mode === 'official' && state.status === 'completed' && !!state.closes_at && !dayEnded
   const playing = available && engaged && (running || transition !== null)
   const panel = usePlayViewport(playing)
 
@@ -72,6 +76,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     }
     setState(next)
     setRemaining(Math.ceil(timing.current.remaining / 1000))
+    if (next.mode === 'official' && next.streak) onStreakChange?.(next.streak)
     if (changed || next.status === 'completed') {
       pending.current = null
       composing.current = false
@@ -80,7 +85,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       setUncertain(false)
       setMessage('')
     }
-  }, [])
+  }, [onStreakChange])
 
   const receiveConnection = useCallback((connection: Connection | null) => {
     if (!connection) return
@@ -133,19 +138,19 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     } finally { finishing.current = false }
   }, [apply, refresh])
   useEffect(() => {
-    if (!hasState || !running || dayEnded) return
+    if (!hasState || (!running && !countdownActive) || dayEnded) return
     let nextCheck = 0
     const timer = window.setInterval(() => {
       const left = Math.max(0, timing.current.remaining - (performance.now() - timing.current.received))
       setRemaining(Math.ceil(left / 1000))
-      if (left === 0 && performance.now() >= nextCheck) {
+      if (running && left === 0 && performance.now() >= nextCheck) {
         nextCheck = performance.now() + 1000
         void finish()
       }
     }, 200)
     return () => window.clearInterval(timer)
     // Sayaç monotonic saatle ilerler; soru ve İstanbul gün kapanışını API kesinleştirir.
-  }, [finish, hasState, running, dayEnded])
+  }, [finish, hasState, running, countdownActive, dayEnded])
 
   const start = useCallback(async (automatic = false) => {
     const question = currentQuestion(latest.current)
@@ -300,10 +305,37 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       <ul className="result-list">{state.questions.map((q) => <li key={q.position}>
         {q.position}. soru · {q.points} puan{q.answer ? ` · ${q.answer}` : ' · Süre doldu'}
       </li>)}</ul>
-      {archiveRound ? <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p> : dayEnded ? <button disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
-        : <p>Yeni oyun 00.00’da.</p>}
+      {archiveRound && <p><a href="/arsiv">Yeni deneme için arşive dön →</a></p>}
     </div>}
     </div>
+    {resultsReady && state && !archiveRound && (
+      <div className="result-summary-strip" aria-label="Seri ve sonraki maç">
+        <div className="result-streak-col">
+          <span className="result-flame-box" aria-hidden="true"><FlameIcon size={20} /></span>
+          <div>
+            <p className="result-streak-main">
+              {state.streak && state.streak.current_streak > 0 ? `${state.streak.current_streak} günlük seri` : 'Günlük seri: 0 gün'}
+            </p>
+            <p className="result-streak-sub">
+              En iyi seri: {state.streak?.best_streak ?? 0} gün{state.is_demo ? ' · Deneme seriye sayılmaz' : ''}
+            </p>
+          </div>
+        </div>
+        <div className="result-countdown-col">
+          {dayEnded ? (
+            <button className="primary" disabled={busy} onClick={reconnect}>Yeni günün oyununu aç</button>
+          ) : (
+            <div className="result-countdown">
+              <p className="countdown-label">Yeni maç</p>
+              <p className="countdown-value" role="timer" aria-live="off" aria-label={`Yeni maça kalan süre ${formatCountdown(remaining)}`}>
+                {formatCountdown(remaining)}
+              </p>
+              <p className="countdown-tz">00.00 TSİ</p>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
     {resultsReady && state && <><ShotMap questions={state.questions} /><ShareResult key={`${state.id}:${state.revision}`} state={state}/></>}
     <details className="tier-legend"><summary>Beş gol bölgesi</summary><ol>
       {['Ortaya', 'Açığa', 'Köşeye', 'Direk dibine', 'Doksana'].map((label, index) => <li key={label}><strong>{(index + 1) * 20}</strong> · {label}</li>)}
