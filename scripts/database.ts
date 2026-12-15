@@ -3,11 +3,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
 
 const image = 'postgres:16-alpine@sha256:0cefaabd882e42bcb2a2f3dc56d3ce4770560ba62fd7f197f1a2e008fd5731ab'
+export const POSTGRES_17_IMAGE = 'postgres:17-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac'
 
-function docker(args: string[], input?: string, maxMiB: 8 | 32 = 8) {
+export function docker(args: string[], { input, maxMiB = 8, fallbackError }: { input?: string; maxMiB?: 8 | 32; fallbackError?: string } = {}) {
   const result = spawnSync('docker', args, { input, encoding: 'utf8', maxBuffer: maxMiB * 1024 * 1024 })
   if (result.error) throw result.error
-  if (result.status !== 0) throw new Error(result.stderr || result.stdout)
+  if (result.status !== 0) throw new Error(result.stderr || (fallbackError ?? result.stdout))
   return result.stdout.trim()
 }
 
@@ -22,11 +23,11 @@ export async function createDatabase(network = 'none', manageSignals = true, pas
     '--tmpfs', '/var/lib/postgresql/data:rw,mode=1777',
     '--tmpfs', '/var/run/postgresql:rw,mode=1777', '--tmpfs', '/tmp:rw,mode=1777',
     '--env', 'PGDATA=/var/lib/postgresql/data/pgdata',
-    ...auth, serverMajor === 17 ? 'postgres:17-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac' : image])
+    ...auth, serverMajor === 17 ? POSTGRES_17_IMAGE : image])
 
   const credentials = password ? ['-e', `PGPASSWORD=${password}`] : []
   const sql = (input: string, maxMiB: 8 | 32 = 8) => docker(['exec', '-i', ...credentials, name, 'psql', '-X', '-q', '-A', '-t',
-    '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'], input, maxMiB)
+    '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'], { input, maxMiB })
   const sqlAsync = (input: string, applicationName: string) => new Promise<string>((resolve, reject) => {
     const child = spawn('docker', ['exec', '-i', ...credentials, '-e', `PGAPPNAME=${applicationName}`, name,
       'psql', '-X', '-q', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-h', '127.0.0.1', '-U', 'postgres'])

@@ -1,23 +1,17 @@
 import { createHmac, randomBytes } from 'node:crypto'
-import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
-import { createDatabase } from './database.ts'
+import { createDatabase, docker } from './database.ts'
 
 const image = 'postgrest/postgrest:v16.5@sha256:1347d7552b88f17832912c06afbf7c43209af6eeeb60834b04aae12c9bd9d5cc'
-function docker(args: string[]) {
-  const result = spawnSync('docker', args, { encoding: 'utf8' })
-  if (result.error) throw result.error
-  if (result.status !== 0) throw new Error(result.stderr || 'Yerel RPC işlemi başarısız.')
-  return result.stdout.trim()
-}
+const rpcDockerOptions = { fallbackError: 'Yerel RPC işlemi başarısız.' }
 
 /** PostgREST dışarıya açılmaz; yalnız rastgele bir loopback portu yayımlanır. */
 export async function createLocalGame() {
   const suffix = `${process.pid}-${Date.now()}`
   const network = `doksana-game-${suffix}`
   const rest = `doksana-rpc-${suffix}`
-  docker(['network', 'create', network])
+  docker(['network', 'create', network], rpcDockerOptions)
   let db: Awaited<ReturnType<typeof createDatabase>> | undefined
   let restStarted = false
   let closed = false
@@ -28,9 +22,9 @@ export async function createLocalGame() {
     if (closed) return
     closed = true
     detachSignals()
-    if (restStarted) docker(['stop', '--time', '2', rest])
+    if (restStarted) docker(['stop', '--time', '2', rest], rpcDockerOptions)
     db?.close()
-    docker(['network', 'rm', network])
+    docker(['network', 'rm', network], rpcDockerOptions)
   }
   const onSignal = () => {
     stopRequested = true
@@ -63,9 +57,9 @@ ${databasePassword}
       '--security-opt', 'no-new-privileges', '--pids-limit', '128', '--memory', '256m',
       '--env', `PGRST_DB_URI=postgresql://doksana_authenticator:${databasePassword}@${db.name}:5432/postgres`,
       '--env', 'PGRST_DB_SCHEMAS=public', '--env', 'PGRST_DB_ANON_ROLE=anon',
-      '--env', `PGRST_JWT_SECRET=${secret}`, '--env', 'PGRST_LOG_LEVEL=crit', '--env', 'GHCRTS=-N2', image])
+      '--env', `PGRST_JWT_SECRET=${secret}`, '--env', 'PGRST_LOG_LEVEL=crit', '--env', 'GHCRTS=-N2', image], rpcDockerOptions)
     restStarted = true
-    const port = docker(['port', rest, '3000/tcp']).split(':').at(-1)!
+    const port = docker(['port', rest, '3000/tcp'], rpcDockerOptions).split(':').at(-1)!
     const rpcUrl = `http://127.0.0.1:${port}/rpc`
     let ready = false
     for (let attempt = 0; attempt < 100; attempt++) {
