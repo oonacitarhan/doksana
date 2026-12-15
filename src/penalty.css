@@ -15,8 +15,8 @@
 .goal-points span { margin-top:5px; font-size:11px; text-transform:uppercase; letter-spacing:2px; }
 .game-panel .shot-answer { margin:10px 0; font-weight:600; color:#f3f4f6; }
 .rarity-meter { display:flex; justify-content:center; gap:5px; }
-.rarity-meter span { flex:1; height:4px; background:#ffffff12; }
-.rarity-meter [data-lit=true] { background:var(--rarity-color,#ffd166); }
+.rarity-meter span { flex:1; height:6px; background:transparent; border:1px solid var(--meter-track); }
+.rarity-meter [data-lit=true] { background:var(--rarity-color,#ffd166); border-color:var(--rarity-color,#ffd166); }
 .scene-goal[data-tier="5"] .shot-caption { box-shadow:4px 4px 0 #816536; }
 .scene-goal .penalty-pitch { animation:goal-glow 1.1s .5s ease-out; }
 .goal-celebration { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
@@ -55,7 +55,7 @@
 .answer-form,.round-result { grid-area:answer; }
 .tier-legend { margin-top:18px; font-size:12px; color:#b0c1ce; }
 .tier-legend ol { display:flex; list-style:none; padding:0; gap:8px; flex-wrap:wrap; }
-.tier-legend li { border:1px solid #536577; padding:8px; border-radius:6px; }
+.tier-legend li { border:1px solid var(--border-ui); padding:8px; border-radius:6px; }
 .tier-legend strong { color:#ffd166; }
 .game-panel .answer-form { position:relative; align-self:end; background:#101f2d; padding:0; gap:8px; grid-template-columns:minmax(0,1fr) 96px; }
 .answer-form label,.answer-form .game-score { grid-column:1/-1; }
@@ -147,7 +147,7 @@
   .is-playing .goal-rarity { font-size:9px; letter-spacing:.6px; margin:0; }
   .is-playing .shot-answer { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:3px 0; }
   .is-playing .rarity-meter { gap:4px; }
-  .is-playing .rarity-meter span { height:3px; }
+  .is-playing .rarity-meter span { height:5px; }
   .is-playing .answer-form { align-self:stretch; gap:6px; padding:0; }
   .is-playing .game-score { font-size:12px; line-height:1.3; }
   .is-playing .game-feedback { flex:none; max-height:28px; overflow:hidden; }

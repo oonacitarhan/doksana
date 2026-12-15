@@ -4,6 +4,7 @@ import type { QuestionState } from '../shared/game'
 import { shotMapMarkers } from './penalty'
 import type { PenaltyView } from './penalty'
 import { rarityLevel } from './rarity'
+import RarityMeter from './RarityMeter'
 import PixelPitch, { PixelKeeper, PixelBall } from './PixelPitch'
 import './penalty.css'
 
@@ -66,7 +67,7 @@ export default function PenaltyScene({ view }: { view: PenaltyView }) {
           <p key={`${view.key}-points`} className="goal-points"><strong>+{goal.points}</strong><span>puan</span></p>
         </div>
         <p className="shot-description shot-answer" title={goal.answer}>{goal.answer}</p>
-        <div className="rarity-meter" aria-label={`${rarity.label}, ${goal.points} puan`}>{[1, 2, 3, 4, 5].map(tier => <span key={tier} data-lit={tier <= goal.tier} />)}</div>
+        <RarityMeter tier={goal.tier} label={rarity.label} points={goal.points} />
       </> : <><p className="shot-verdict">{view.title}</p>{view.description && <p className="shot-description">{view.description}</p>}</>}
     </figcaption>
   </figure>

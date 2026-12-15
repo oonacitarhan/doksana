@@ -2,6 +2,8 @@
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   color: #f3f4f6;
   background: #0b1420;
+  --border-ui: #718598;
+  --meter-track: #718598;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -57,7 +59,7 @@ button:disabled { opacity: .65; cursor: wait; }
 button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px solid #53d6f4; outline-offset: 4px; }
 .primary { background: #ffd166; color: #0b1420; border-color: #ffd166; font-weight: 800; }
 .secondary { font-size: 14px; }
-.game-panel { position:relative; text-align: left; border: 1px solid #536577; border-radius: 16px; padding: clamp(20px,4vw,32px); background: #101f2d; scroll-margin-top: 16px; }
+.game-panel { position:relative; text-align: left; border: 1px solid var(--border-ui); border-radius: 16px; padding: clamp(20px,4vw,32px); background: #101f2d; scroll-margin-top: 16px; }
 .game-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .play-focus-toggle,.focused-total { display:none; }
 .match-summary { margin-bottom:18px; }
@@ -83,7 +85,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible { outline: 3px so
 .final-score small { font-size:18px; font-weight:500; }
 .game-date { color:#b0c1ce; font-size:12px; }
 .question-progress { list-style:none; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
-.question-progress li { display:flex; flex-direction:column; gap:8px; border:1px solid #536577; border-radius:8px; padding:10px 3px; text-align:center; font-size:11px; }
+.question-progress li { display:flex; flex-direction:column; gap:8px; border:1px solid var(--border-ui); border-radius:8px; padding:10px 3px; text-align:center; font-size:11px; }
 .question-progress li[aria-current] { border-color:#53d6f4; }
 .question-progress .scored { color:#97e1b1; border-color:#5b9c74; }
 .question-progress .missed { color:#e0b3b8; }

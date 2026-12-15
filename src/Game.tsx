@@ -238,7 +238,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
     <div className="game-panel-heading"><div>
     <span className="badge">{archiveRound ? (state?.is_demo ? 'SENTETİK ARŞİV ANTRENMANI' : 'ARŞİV ANTRENMANI') : state?.is_demo ? 'SENTETİK BEŞLİ DENEMESİ' : 'BUGÜNÜN BEŞLİSİ'}</span>
     <Title id="game-title">{resultsReady ? (archiveRound ? 'Antrenman sonucu' : 'Bugünün sonucu') : `Soru ${transition?.position ?? current?.position ?? 1} / 5`}</Title>
-    </div><span className="focused-total" aria-label={`Toplam ${state?.total_points ?? 0} / 500 puan`}>{state?.total_points ?? 0}<small> / 500</small></span>
+    </div><span className="focused-total"><span className="sr-only">Toplam </span>{state?.total_points ?? 0}<small> / 500</small><span className="sr-only"> puan</span></span>
     {(running || transition) && (playing || state?.questions.some(q => q.started_at !== null)) && <button className="play-focus-toggle" type="button"
       aria-label={playing ? 'Sayfaya dön; başlamış sorunun süresi devam eder' : 'Oyuna odaklan'}
       onClick={() => {
@@ -272,7 +272,7 @@ export default function Game({ archiveRound }: { archiveRound?: string }) {
       if (current?.status === 'ready') void start()
       else void submit()
     }}>
-        <div className="game-score"><span role={current?.status === 'active' ? 'timer' : undefined} aria-label={current?.status === 'active' ? 'Kalan süre' : 'Soru süresi'}>{transition ? '—' : `${current?.status === 'active' ? remaining : 30} sn`}</span>
+        <div className="game-score"><span role={current?.status === 'active' ? 'timer' : undefined}><span className="sr-only">{current?.status === 'active' ? 'Kalan süre: ' : 'Soru süresi: '}</span>{transition ? '—' : `${current?.status === 'active' ? remaining : 30} sn`}</span>
           <span>{transition ? (state?.status === 'completed' ? 'Maç tamamlandı.' : 'Sıradaki soru geliyor…') : uncertain ? 'Yanıt bekleniyor' : busy ? 'Kontrol ediliyor…' : current?.status === 'active' ? 'Nadir cevabı bul.' : 'Süre başlatınca başlar.'}</span></div>
         <label className="sr-only" htmlFor="answer">Cevabın</label>
         <input ref={input} id="answer" name="game-answer" type="search" inputMode="text" enterKeyHint="send" autoComplete="off" aria-autocomplete="none"
