@@ -61,6 +61,11 @@ export async function accountIdentity(c: Context<GameEnv>) {
   await actorRate(c, session.owner_hash)
   return session.owner_hash
 }
+export async function requiredAccount(c: Context<GameEnv>, message = 'Google ile giriş yapın.'): Promise<string> {
+  const hash = await accountIdentity(c)
+  if (!hash) throw new GameError(401, message)
+  return hash
+}
 export async function identity(c: Context<GameEnv>, create = false) {
   const account = await accountIdentity(c)
   if (account) return account

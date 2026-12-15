@@ -2,15 +2,14 @@ import{parseOperations}from'../shared/operations'
 import{deletionAvailable}from'./deletion'
 import{Hono}from'hono'
 import type{Context}from'hono'
-import{accountIdentity}from'./session'
+import{requiredAccount}from'./session'
 import{GameError,input,rpc,type GameEnv}from'./http'
 import{uuidPattern,isRecord}from'../shared/game'
 import{validDay}from'../shared/day'
 import{parseDashboard}from'../shared/dashboard'
 import{parseAdminCommand,parseAdminVersion,parseVersionPage,parseCalendar,parseAudit}from'../shared/admin'
-async function account(c:Context<GameEnv>){const hash=await accountIdentity(c);if(!hash)throw new GameError(401,'Google ile giriş yapın.');return hash}
 async function call(c:Context<GameEnv>,method:string,parameters:Record<string,unknown>){
-  try{return await rpc(c,method,{p_hash:await account(c),...parameters})}
+  try{return await rpc(c,method,{p_hash:await requiredAccount(c),...parameters})}
   catch(error){
     if(error instanceof GameError&&error.status===403)throw new GameError(403,'Yönetici yetkisi yok veya kayıt bulunamadı.')
     if(error instanceof GameError&&error.status===409)throw new GameError(409,parameters.p_action==='replace'?'Beşli değişmiş, bir oyun başlamış veya yayın koşulları eksik. Yönetimi yeniden yükleyin.':'Kayıt değişmiş, kilitli veya yayın koşulları eksik. Son durumu yeniden yükleyin.')
